@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { X, Sparkles, AlertTriangle, Send, Check } from "lucide-react";
+import { X, Sparkles, AlertTriangle, AlertCircle, Send, Check } from "lucide-react";
 import { StumbleItem } from "@/features/classrooms/types";
+import { reinforceClassroomApi } from "@/services/api";
 
 interface StumbleReinforcementDrawerProps {
   isOpen: boolean;
   onClose: () => void;
+  classroomId: string;
   stumbles: StumbleItem[];
   classroomName: string;
   studentsCount: number;
@@ -16,6 +18,7 @@ interface StumbleReinforcementDrawerProps {
 export function StumbleReinforcementDrawer({
   isOpen,
   onClose,
+  classroomId,
   stumbles,
   classroomName,
   studentsCount,
@@ -26,6 +29,8 @@ export function StumbleReinforcementDrawer({
   );
   const [selectedGame, setSelectedGame] = useState("match");
   const [targetDuration, setTargetDuration] = useState("5");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
@@ -39,9 +44,32 @@ export function StumbleReinforcementDrawer({
     );
   };
 
-  const handleLaunch = () => {
+  const handleLaunch = async () => {
+    if (!classroomId) {
+      setError("Selecciona un aula válida antes de enviar el refuerzo.");
+      return;
+    }
+    setIsSubmitting(true);
+    setError(null);
+
+    const res = await reinforceClassroomApi(classroomId, {
+      terms: selectedTerms.map((term) => ({ term })),
+      game_key: selectedGame,
+      title: `Refuerzo Express (${targetDuration} min) — ${classroomName}`,
+      message: `Se programaron ${selectedTerms.length} término(s) críticos para repasar hoy.`,
+    });
+
+    if (res.error || !res.data) {
+      setError(
+        res.error || "No se pudo programar la sesión de refuerzo en el aula."
+      );
+      setIsSubmitting(false);
+      return;
+    }
+
+    setIsSubmitting(false);
     triggerToast(
-      `¡Desafío de refuerzo (${selectedTerms.length} términos) enviado a los ${studentsCount} alumnos de "${classroomName}"!`
+      `Refuerzo programado para ${res.data.students_affected} alumno(s) (${res.data.devices_notified} aviso(s) Push)`
     );
     onClose();
   };
@@ -56,19 +84,19 @@ export function StumbleReinforcementDrawer({
                 <Sparkles className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-white flex items-center gap-1.5">
-                  <span>Sesión de Refuerzo Express</span>
-                  <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                    Demo
-                  </span>
+                <h3 className="text-sm font-bold text-white">
+                  Sesión de Refuerzo Express
                 </h3>
-                <p className="text-[11px] text-slate-muted">Aula: {classroomName}</p>
+                <p className="text-[11px] text-slate-muted">
+                  Aula: {classroomName} ({studentsCount} alumnos)
+                </p>
               </div>
             </div>
             <button
               type="button"
+              disabled={isSubmitting}
               onClick={onClose}
-              className="text-slate-muted hover:text-white p-1 cursor-pointer"
+              className="text-slate-muted hover:text-white p-1 cursor-pointer disabled:opacity-50"
             >
               <X className="w-4 h-4" />
             </button>
@@ -169,18 +197,28 @@ export function StumbleReinforcementDrawer({
 
         {/* Acciones del Drawer */}
         <div className="pt-4 border-t border-border-default space-y-2">
+          {error && (
+            <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-400 flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
           <button
             type="button"
-            onClick={handleLaunch}
-            className="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-canvas font-bold text-xs flex items-center justify-center gap-2 shadow-lg transition-colors cursor-pointer"
+            disabled={isSubmitting || selectedTerms.length === 0}
+            onClick={() => void handleLaunch()}
+            className="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-canvas font-bold text-xs flex items-center justify-center gap-2 shadow-lg transition-colors cursor-pointer disabled:opacity-50"
           >
             <Send className="w-3.5 h-3.5" />
-            <span>Lanzar Desafío a la Cohorte</span>
+            <span>
+              {isSubmitting ? "Programando..." : "Lanzar Desafío a la Cohorte"}
+            </span>
           </button>
           <button
             type="button"
+            disabled={isSubmitting}
             onClick={onClose}
-            className="w-full py-2 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 hover:bg-red-500 hover:text-white font-semibold text-xs transition-colors cursor-pointer"
+            className="w-full py-2 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 hover:bg-red-500 hover:text-white font-semibold text-xs transition-colors cursor-pointer disabled:opacity-50"
           >
             Cancelar
           </button>

@@ -10,7 +10,6 @@ import { AdminStudentsView } from "./students-view";
 export function StudentsAccessGate() {
   const { isLoading, hasPermission } = useMyPermissions();
   const canView = hasPermission(RBAC_PERMISSION.STUDENTS_VIEW_DIRECTORY);
-  const canManage = hasPermission(RBAC_PERMISSION.STUDENTS_MANAGE_STATUS);
 
   if (isLoading) {
     return (
@@ -53,5 +52,10 @@ export function StudentsAccessGate() {
     );
   }
 
-  return <AdminStudentsView canManageStatus={canManage} />;
+  return (
+    <AdminStudentsView
+      canConfigureSm2={false}
+      basePath="/moderator/students"
+    />
+  );
 }

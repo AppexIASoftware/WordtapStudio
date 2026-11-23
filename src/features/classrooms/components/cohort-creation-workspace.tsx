@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Sparkles, Save, Pencil } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowRight } from "lucide-react";
 import { Classroom, COHORT_TAB } from "@/features/classrooms/types";
 import { createClassroomApi, updateClassroomApi } from "@/services/api/classroom";
 import { useCohortForm } from "../hooks/use-cohort-form";
@@ -11,6 +12,9 @@ import { CohortIdentityCard } from "./cohort-identity-card";
 import { CohortCurriculumPanel } from "./cohort-curriculum-panel";
 import { CohortCourseSelector } from "./cohort-course-selector";
 import { CohortGoalSelector } from "./cohort-goal-selector";
+import { CohortStumbleCards } from "./cohort-stumble-cards";
+import { CohortGamesTab } from "./cohort-games-tab";
+import { StumbleReinforcementDrawer } from "./stumble-reinforcement-drawer";
 import { NotificationHistoryPanel } from "./notifications/panel";
 import {
   CohortStudentFilter,
@@ -35,6 +39,7 @@ export function CohortCreationWorkspace({
   initialClassroom,
   initialMode = "create",
 }: CohortCreationWorkspaceProps) {
+  const router = useRouter();
   const {
     isExisting,
     isEditing,
@@ -49,7 +54,6 @@ export function CohortCreationWorkspace({
     selectedCourseIds,
     selectedLessonIds,
     selectedGameTypes,
-    customGames,
     weeklyGoal,
     setWeeklyGoal,
     activeTab,
@@ -58,7 +62,6 @@ export function CohortCreationWorkspace({
     toggleCourse,
     toggleLesson,
     toggleAllLessonsForCourse,
-    toggleGame,
     handleCancelEdit,
     handleTabChange,
     simulatedCode,
@@ -67,6 +70,7 @@ export function CohortCreationWorkspace({
 
   const [studentFilter, setStudentFilter] = useState<CohortStudentFilter>("all");
   const [studentSearch, setStudentSearch] = useState("");
+  const [showReinforcementDrawer, setShowReinforcementDrawer] = useState(false);
   const classroomStudents = initialClassroom?.students ?? [];
   const filteredClassroomStudents = filterClassroomStudents(
     classroomStudents,
@@ -199,6 +203,7 @@ export function CohortCreationWorkspace({
         selectedCourseCount={selectedCourseIds.length}
         selectedLessonCount={selectedLessonIds.length}
         studentsCount={classroomStudents.length}
+        gamesCount={initialClassroom?.activeGames?.length || selectedGameTypes.length}
         isSubmitting={isSubmitting}
         onCancel={onCancel}
         onEnableEdit={() => {
@@ -298,16 +303,50 @@ export function CohortCreationWorkspace({
           onSubmit={handleSubmit}
         />
       ) : activeTab === COHORT_TAB.STUDENTS && initialClassroom ? (
-        <CohortStudentTable
-          students={filteredClassroomStudents}
-          totalStudents={classroomStudents.length}
-          stats={initialClassroom.stats}
+        <div className="space-y-6">
+          <CohortStumbleCards
+            stumbles={initialClassroom.stumble}
+            studentsCount={initialClassroom.studentsCount}
+            isDemo={initialClassroom.isDemo}
+            onOpenReinforcementDrawer={() => setShowReinforcementDrawer(true)}
+          />
+          <CohortStudentTable
+            students={filteredClassroomStudents}
+            totalStudents={classroomStudents.length}
+            stats={initialClassroom.stats}
+            classroomName={initialClassroom.name}
+            isDemo={initialClassroom.isDemo}
+            filter={studentFilter}
+            onFilterChange={setStudentFilter}
+            searchQuery={studentSearch}
+            onSearchChange={setStudentSearch}
+            onSelectStudent={(st) =>
+              router.push(`/teacher/students/${st.studentId || st.id}`)
+            }
+          />
+          <StumbleReinforcementDrawer
+            key={initialClassroom.id}
+            isOpen={showReinforcementDrawer}
+            onClose={() => setShowReinforcementDrawer(false)}
+            classroomId={initialClassroom.id}
+            stumbles={initialClassroom.stumble}
+            classroomName={initialClassroom.name}
+            studentsCount={initialClassroom.studentsCount}
+            triggerToast={triggerToast}
+          />
+        </div>
+      ) : activeTab === COHORT_TAB.GAMES && initialClassroom ? (
+        <CohortGamesTab
+          activeGameSlugs={initialClassroom.activeGames}
           classroomName={initialClassroom.name}
+          classroomId={initialClassroom.id}
           isDemo={initialClassroom.isDemo}
-          filter={studentFilter}
-          onFilterChange={setStudentFilter}
-          searchQuery={studentSearch}
-          onSearchChange={setStudentSearch}
+          onUpdateActiveGames={(games) => {
+            if (onClassroomUpdated) {
+              onClassroomUpdated({ ...initialClassroom, activeGames: games });
+            }
+          }}
+          triggerToast={triggerToast}
         />
       ) : (
         <NotificationHistoryPanel

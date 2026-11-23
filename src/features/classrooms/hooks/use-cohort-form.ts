@@ -52,6 +52,7 @@ export function useCohortForm({
     if (raw === COHORT_TAB.CURRICULUM) return COHORT_TAB.CURRICULUM;
     if (raw === COHORT_TAB.HISTORY) return COHORT_TAB.HISTORY;
     if (raw === COHORT_TAB.STUDENTS) return COHORT_TAB.STUDENTS;
+    if (raw === COHORT_TAB.GAMES) return COHORT_TAB.GAMES;
     return COHORT_TAB.GENERAL;
   };
   const [activeTab, setActiveTab] = useState<CohortTab>(

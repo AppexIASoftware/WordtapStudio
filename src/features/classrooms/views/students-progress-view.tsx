@@ -1,18 +1,17 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { ToastNotification } from "@/components/ui/toast-notification";
 import { useStudentsProgress } from "../hooks/use-students-progress";
 import { CohortCardsGrid } from "../components/cohort-cards-grid";
-import { CohortStumbleCards } from "../components/cohort-stumble-cards";
 import { ClassroomsHeader } from "../components/classrooms-header";
-import { CohortManagementPanel } from "../components/cohort-management-panel";
 import { CohortsSkeleton } from "../components/cohorts-skeleton";
 import { GlobalStudentsTable } from "../components/global-students-table";
 import { CohortCreationWorkspace } from "../components/cohort-creation-workspace";
-import { StumbleReinforcementDrawer } from "../components/stumble-reinforcement-drawer";
 import { BroadcastClassroomModal } from "../components/broadcast-classroom-modal";
 
 export function StudentsProgressView() {
+  const router = useRouter();
   const s = useStudentsProgress();
 
   if (s.viewMode === "create" || s.viewMode === "detail") {
@@ -63,46 +62,15 @@ export function StudentsProgressView() {
         s.isLoadingClassrooms ? (
           <CohortsSkeleton />
         ) : (
-          <div className="space-y-6">
-            <CohortCardsGrid
-              classrooms={s.classrooms}
-              selectedClassId={s.selectedClassId}
-              onSelectClassroom={s.setSelectedClassId}
-              onCopyCode={s.copyCode}
-              onShareWhatsApp={s.shareWhatsApp}
-              onOpenClassroomDetail={s.handleOpenDetail}
-              onBroadcast={s.handleOpenBroadcast}
-            />
-
-            {s.classrooms.length > 0 && (
-              <>
-                <CohortStumbleCards
-                  stumbles={s.selectedClass.stumble}
-                  studentsCount={s.selectedClass.studentsCount}
-                  isDemo={s.selectedClass.isDemo}
-                  onOpenReinforcementDrawer={() => s.setShowReinforcementDrawer(true)}
-                />
-
-                <CohortManagementPanel
-                  selectedClass={s.selectedClass}
-                  cohortSubTab={s.cohortSubTab}
-                  onSubTabChange={s.setCohortSubTab}
-                  filteredStudents={s.filteredStudents}
-                  cohortFilter={s.cohortFilter}
-                  onFilterChange={s.setCohortFilter}
-                  cohortSearch={s.cohortSearch}
-                  onSearchChange={s.setCohortSearch}
-                  onAssignMoreCourses={s.handleOpenCreate}
-                  onUpdateActiveGames={(games) => {
-                    s.setClassrooms((prev) =>
-                      prev.map((c) => (c.id === s.selectedClass.id ? { ...c, activeGames: games } : c))
-                    );
-                  }}
-                  triggerToast={s.triggerToast}
-                />
-              </>
-            )}
-          </div>
+          <CohortCardsGrid
+            classrooms={s.classrooms}
+            selectedClassId={s.selectedClassId}
+            onSelectClassroom={s.setSelectedClassId}
+            onCopyCode={s.copyCode}
+            onShareWhatsApp={s.shareWhatsApp}
+            onOpenClassroomDetail={s.handleOpenDetail}
+            onBroadcast={s.handleOpenBroadcast}
+          />
         )
       )}
 
@@ -123,18 +91,10 @@ export function StudentsProgressView() {
           courseFilter={s.globalStudentsState.courseFilter}
           onCourseFilterChange={s.globalStudentsState.setCourseFilter}
           allowCoursePurchaseFilter
+          onSelectStudent={(st) => router.push(`/teacher/students/${st.id}`)}
           isLoading={s.globalStudentsState.isLoading}
         />
       )}
-
-      <StumbleReinforcementDrawer
-        isOpen={s.showReinforcementDrawer}
-        onClose={() => s.setShowReinforcementDrawer(false)}
-        stumbles={s.selectedClass.stumble}
-        classroomName={s.selectedClass.name}
-        studentsCount={s.selectedClass.studentsCount}
-        triggerToast={s.triggerToast}
-      />
 
       <BroadcastClassroomModal
         classroom={s.broadcastClassroom}

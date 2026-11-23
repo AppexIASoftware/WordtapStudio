@@ -1,8 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { Download, RefreshCw, AlertCircle, GraduationCap } from "lucide-react";
+import {
+  Activity,
+  Download,
+  RefreshCw,
+  AlertCircle,
+  GraduationCap,
+  Users,
+} from "lucide-react";
 import {
   getAdminDashboardApi,
   getTeacherGlobalStudentsApi,
@@ -11,19 +19,30 @@ import { useGlobalStudents } from "@/features/classrooms/hooks/use-global-studen
 import { GlobalStudentsTable } from "@/features/classrooms/components/global-students-table";
 import { ToastNotification } from "@/components/ui/toast-notification";
 import { StudentKpis } from "../components/kpis";
-import { StudentDetailDrawer } from "../components/detail-drawer";
+import { AdminDiagnosticsPanel } from "../components/diagnostics-panel";
+
+export const ADMIN_STUDENTS_TAB = {
+  DIRECTORY: "directory",
+  DIAGNOSTICS: "diagnostics",
+} as const;
+
+type AdminStudentsTab =
+  (typeof ADMIN_STUDENTS_TAB)[keyof typeof ADMIN_STUDENTS_TAB];
 
 interface AdminStudentsViewProps {
-  canManageStatus?: boolean;
+  canConfigureSm2?: boolean;
+  basePath?: string;
 }
 
 export function AdminStudentsView({
-  canManageStatus = true,
+  canConfigureSm2 = true,
+  basePath = "/admin/students",
 }: AdminStudentsViewProps = {}) {
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [selectedStudentId, setSelectedStudentId] = useState<string | null>(
-    null
+  const router = useRouter();
+  const [activeTab, setActiveTab] = useState<AdminStudentsTab>(
+    ADMIN_STUDENTS_TAB.DIRECTORY
   );
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
 
   const {
@@ -180,47 +199,73 @@ export function AdminStudentsView({
         </div>
       )}
 
-      <StudentKpis stats={dashboardData?.users} isLoading={isStatsLoading} />
+      <div className="flex items-center gap-1.5 p-1 rounded-xl bg-card border border-border-default w-fit">
+        <button
+          type="button"
+          onClick={() => setActiveTab(ADMIN_STUDENTS_TAB.DIRECTORY)}
+          className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
+            activeTab === ADMIN_STUDENTS_TAB.DIRECTORY
+              ? "bg-purple-600 text-white"
+              : "text-slate-muted hover:text-white"
+          }`}
+        >
+          <Users className="w-3.5 h-3.5" />
+          <span>Directorio</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab(ADMIN_STUDENTS_TAB.DIAGNOSTICS)}
+          className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
+            activeTab === ADMIN_STUDENTS_TAB.DIAGNOSTICS
+              ? "bg-purple-600 text-white"
+              : "text-slate-muted hover:text-white"
+          }`}
+        >
+          <Activity className="w-3.5 h-3.5" />
+          <span>Diagnóstico Global &amp; Repaso</span>
+        </button>
+      </div>
 
-      {globalStudentsState.error && (
-        <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-400 flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 shrink-0" />
-          <span>{globalStudentsState.error}</span>
-        </div>
+      {activeTab === ADMIN_STUDENTS_TAB.DIRECTORY ? (
+        <>
+          <StudentKpis stats={dashboardData?.users} isLoading={isStatsLoading} />
+
+          {globalStudentsState.error && (
+            <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-400 flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{globalStudentsState.error}</span>
+            </div>
+          )}
+
+          <GlobalStudentsTable
+            students={globalStudentsState.students}
+            courses={globalStudentsState.courses}
+            total={globalStudentsState.total}
+            page={globalStudentsState.page}
+            pageSize={globalStudentsState.pageSize}
+            onPageChange={globalStudentsState.setPage}
+            searchQuery={globalStudentsState.searchQuery}
+            onSearchChange={globalStudentsState.setSearchQuery}
+            planFilter={globalStudentsState.planFilter}
+            onPlanFilterChange={globalStudentsState.setPlanFilter}
+            levelFilter={globalStudentsState.levelFilter}
+            onLevelFilterChange={globalStudentsState.setLevelFilter}
+            courseFilter={globalStudentsState.courseFilter}
+            onCourseFilterChange={globalStudentsState.setCourseFilter}
+            showStatusColumn
+            statusFilter={globalStudentsState.statusFilter}
+            onStatusFilterChange={globalStudentsState.setStatusFilter}
+            onSelectStudent={(st) => router.push(`${basePath}/${st.id}`)}
+            isLoading={globalStudentsState.isLoading}
+          />
+        </>
+      ) : (
+        <AdminDiagnosticsPanel
+          canConfigureSm2={canConfigureSm2}
+          basePath={basePath}
+          onPolicySaved={triggerToast}
+        />
       )}
-
-      <GlobalStudentsTable
-        students={globalStudentsState.students}
-        courses={globalStudentsState.courses}
-        total={globalStudentsState.total}
-        page={globalStudentsState.page}
-        pageSize={globalStudentsState.pageSize}
-        onPageChange={globalStudentsState.setPage}
-        searchQuery={globalStudentsState.searchQuery}
-        onSearchChange={globalStudentsState.setSearchQuery}
-        planFilter={globalStudentsState.planFilter}
-        onPlanFilterChange={globalStudentsState.setPlanFilter}
-        levelFilter={globalStudentsState.levelFilter}
-        onLevelFilterChange={globalStudentsState.setLevelFilter}
-        courseFilter={globalStudentsState.courseFilter}
-        onCourseFilterChange={globalStudentsState.setCourseFilter}
-        showStatusColumn
-        statusFilter={globalStudentsState.statusFilter}
-        onStatusFilterChange={globalStudentsState.setStatusFilter}
-        onSelectStudent={(st) => setSelectedStudentId(st.id)}
-        isLoading={globalStudentsState.isLoading}
-      />
-
-      <StudentDetailDrawer
-        studentId={selectedStudentId}
-        canManageStatus={canManageStatus}
-        onClose={() => setSelectedStudentId(null)}
-        onStatusUpdated={(msg) => {
-          triggerToast(msg);
-          void globalStudentsState.refresh();
-          void refetchStats();
-        }}
-      />
     </div>
   );
 }

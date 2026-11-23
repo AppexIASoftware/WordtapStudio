@@ -40,6 +40,7 @@ interface CohortStudentTableProps {
   onFilterChange: (filter: "all" | "subscription" | "trial" | "free" | "stumbled") => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
+  onSelectStudent?: (student: ClassroomStudent) => void;
 }
 
 export function CohortStudentTable({
@@ -52,6 +53,7 @@ export function CohortStudentTable({
   onFilterChange,
   searchQuery,
   onSearchChange,
+  onSelectStudent,
 }: CohortStudentTableProps) {
   const filterTabs = [
     { id: "all", label: "Todos", count: totalStudents },
@@ -133,7 +135,13 @@ export function CohortStudentTable({
               </thead>
               <tbody className="divide-y divide-border-default">
                 {students.map((st) => (
-                  <tr key={st.id} className="hover:bg-card-hover/40 transition-colors">
+                  <tr
+                    key={st.id}
+                    onClick={onSelectStudent ? () => onSelectStudent(st) : undefined}
+                    className={`hover:bg-card-hover/40 transition-colors ${
+                      onSelectStudent ? "cursor-pointer" : ""
+                    }`}
+                  >
                     <td className="p-3.5">
                       <div className="flex items-center gap-2.5">
                         <div className="w-8 h-8 rounded-full bg-emerald-brand/20 text-emerald-brand flex items-center justify-center font-bold text-xs font-mono">

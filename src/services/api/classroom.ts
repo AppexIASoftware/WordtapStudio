@@ -69,3 +69,32 @@ export async function joinClassroomApi(payload: JoinClassroomPayload): Promise<{
   });
   return unwrapResponse(res);
 }
+
+export interface ReinforceClassroomResult {
+  students_affected: number;
+  terms_scheduled: number;
+  devices_notified: number;
+}
+
+// POST /api/v1/teacher/classrooms/:id/reinforce
+export async function reinforceClassroomApi(
+  classroomId: string,
+  payload: {
+    terms: Array<{ term: string; item_id?: string; item_kind?: string }>;
+    game_key?: string;
+    title?: string;
+    message?: string;
+  }
+): Promise<{
+  data: ReinforceClassroomResult | null;
+  error: string | null;
+}> {
+  const res = await apiRequest<ReinforceClassroomResult>(
+    `${API_V1_URL}/teacher/classrooms/${encodeURIComponent(classroomId)}/reinforce`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }
+  );
+  return unwrapResponse(res);
+}

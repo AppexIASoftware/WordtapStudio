@@ -3,6 +3,7 @@ export const COHORT_TAB = {
   CURRICULUM: "curriculum",
   HISTORY: "history",
   STUDENTS: "students",
+  GAMES: "games",
 } as const;
 
 export type CohortTab = (typeof COHORT_TAB)[keyof typeof COHORT_TAB];
@@ -22,6 +23,7 @@ export interface ClassroomStudent {
   name: string;
   email: string;
   initials: string;
+  studentId?: string;
   avatarColor: "emerald" | "blue" | "purple" | "amber" | "slate";
   level: string;
   streak: string;
@@ -70,6 +72,7 @@ export interface GlobalStudent {
   name: string;
   email: string;
   initials: string;
+  studentId?: string;
   avatarColor: "emerald" | "blue" | "purple" | "amber" | "slate";
   course: string;
   cefr: string;

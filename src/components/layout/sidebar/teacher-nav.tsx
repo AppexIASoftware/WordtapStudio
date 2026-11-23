@@ -6,7 +6,6 @@ import {
   Boxes,
   Gamepad2,
   Users,
-  Flame,
   GitPullRequest,
   UserCircle,
 } from "lucide-react";
@@ -81,13 +80,6 @@ export function TeacherNav({ collapsed = false }: TeacherNavProps) {
             href="/teacher/students"
             label="Aulas & Cohortes"
             icon={Users}
-            collapsed={collapsed}
-            roleTheme="instructor"
-          />
-          <NavItem
-            href="/teacher#heatmap"
-            label="Diagnóstico"
-            icon={Flame}
             collapsed={collapsed}
             roleTheme="instructor"
           />

@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { TeacherKpiGrid } from "@/features/dashboard/components/teacher-kpi-grid";
-import { TeacherDifficultyHeatmap } from "@/features/dashboard/components/teacher-difficulty-heatmap";
 import { TeacherPipeline } from "@/features/dashboard/components/teacher-pipeline";
 
 export default function TeacherDashboardPage() {
@@ -75,15 +74,8 @@ export default function TeacherDashboardPage() {
       {/* Cuadrícula de tarjetas KPI */}
       <TeacherKpiGrid period={period} />
 
-      {/* Sección de mapa de calor y pipeline de cursos */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-8">
-          <TeacherDifficultyHeatmap />
-        </div>
-        <div className="lg:col-span-4">
-          <TeacherPipeline onNewCourse={() => router.push("/teacher/builder")} />
-        </div>
-      </div>
+      {/* Pipeline de cursos */}
+      <TeacherPipeline onNewCourse={() => router.push("/teacher/builder")} />
     </div>
   );
 }

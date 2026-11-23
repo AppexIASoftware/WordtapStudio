@@ -144,6 +144,30 @@ export interface ApiAdminStudentClassroom {
   enrolled_at: string;
 }
 
+export interface ApiAdminStudentWeakTerm {
+  item_id: string;
+  item_kind: string;
+  term: string;
+  translation: string;
+  times_seen: number;
+  times_correct: number;
+  fail_rate_percent: number;
+  ease_factor: number;
+  interval_days: number;
+  repetition_number: number;
+  is_difficult: boolean;
+  next_review_date?: string | null;
+  last_reviewed_at?: string | null;
+}
+
+export interface ApiAdminStudentSM2Summary {
+  total_tracked: number;
+  due_count: number;
+  mastered_count: number;
+  accuracy_percent: number;
+  weak_terms: ApiAdminStudentWeakTerm[];
+}
+
 export interface ApiAdminStudentDetail {
   id: string;
   name: string;
@@ -153,12 +177,20 @@ export interface ApiAdminStudentDetail {
   is_active: boolean;
   created_at: string;
   current_streak_days: number;
+  longest_streak_days: number;
   total_points: number;
+  total_stars: number;
+  lives_remaining: number;
   lessons_completed: number;
+  games_completed: number;
   words_learned: number;
+  accuracy_percent: number;
+  push_devices_count: number;
+  notifications_sent_count: number;
   last_activity_date?: string | null;
   courses: ApiAdminStudentCourseProgress[];
   classrooms: ApiAdminStudentClassroom[];
+  sm2_summary?: ApiAdminStudentSM2Summary;
 }
 
 export interface ApiAdminStudentStatusResult {

@@ -6,7 +6,6 @@ import { Classroom } from "@/features/classrooms/types";
 import { getTeacherClassroomsApi } from "@/services/api/classroom";
 import { useUrlParam } from "@/hooks/use-url-params";
 import { useGlobalStudents } from "./use-global-students";
-import { filterClassroomStudents } from "../components/cohort-student-table";
 
 const STUDENT_MAIN_TABS = ["cohorts", "global"] as const;
 
@@ -47,12 +46,6 @@ export function useStudentsProgress() {
     STUDENT_MAIN_TABS,
     "cohorts"
   );
-  const [cohortSubTab, setCohortSubTab] = useState<"students" | "courses" | "games">("students");
-  const [cohortFilter, setCohortFilter] = useState<
-    "all" | "subscription" | "trial" | "free" | "stumbled"
-  >("all");
-  const [cohortSearch, setCohortSearch] = useState("");
-  const [showReinforcementDrawer, setShowReinforcementDrawer] = useState(false);
   const [broadcastClassroom, setBroadcastClassroom] = useState<Classroom | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const globalStudentsState = useGlobalStudents(mainTab === "global");
@@ -198,12 +191,6 @@ export function useStudentsProgress() {
     }
   };
 
-  const filteredStudents = filterClassroomStudents(
-    selectedClass.students,
-    cohortFilter,
-    cohortSearch
-  );
-
   const handleExportCsv = () => {
     const rows =
       mainTab === "global"
@@ -215,7 +202,7 @@ export function useStudentsProgress() {
           ]
         : [
             ["Nombre", "Correo", "Nivel", "Racha", "Precision", "Plan", "Ultima Actividad"],
-            ...filteredStudents.map((st) => [
+            ...selectedClass.students.map((st) => [
               st.name, st.email, st.level, st.streak, st.accuracy, st.payLabel, st.lastActive,
             ]),
           ];
@@ -246,15 +233,6 @@ export function useStudentsProgress() {
     setDetailClassroom,
     mainTab,
     setMainTab,
-    cohortSubTab,
-    setCohortSubTab,
-    cohortFilter,
-    setCohortFilter,
-    cohortSearch,
-    setCohortSearch,
-    filteredStudents,
-    showReinforcementDrawer,
-    setShowReinforcementDrawer,
     broadcastClassroom,
     toastMessage,
     globalStudentsState,

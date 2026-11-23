@@ -12,6 +12,7 @@ interface CohortWorkspaceHeaderProps {
   selectedCourseCount: number;
   selectedLessonCount: number;
   studentsCount?: number;
+  gamesCount?: number;
   isSubmitting: boolean;
   onCancel: () => void;
   onEnableEdit: () => void;
@@ -29,6 +30,7 @@ export function CohortWorkspaceHeader({
   selectedCourseCount,
   selectedLessonCount,
   studentsCount = 0,
+  gamesCount = 6,
   isSubmitting,
   onCancel,
   onEnableEdit,
@@ -185,6 +187,21 @@ export function CohortWorkspaceHeader({
               <span>4. Estudiantes</span>
               <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-black/20">
                 {studentsCount}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onTabChange(COHORT_TAB.GAMES)}
+              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
+                activeTab === COHORT_TAB.GAMES
+                  ? "bg-emerald-brand text-canvas shadow-sm"
+                  : "bg-card border border-border-default text-slate-400 hover:text-white"
+              }`}
+            >
+              <span>5. Minijuegos</span>
+              <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-black/20">
+                {gamesCount}
               </span>
             </button>
           </>

@@ -3,12 +3,10 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { UserRole, UserProfile, AuthContextValue, USER_ROLE, ROLE_HOME_PATH } from "./types";
-import { DEMO_ACCOUNTS } from "./hooks/use-login";
 import { mapBackendUserToProfile } from "./utils/map-user-profile";
 import {
   loginWithGoogleApi,
   getMeApi,
-  devLoginApi,
   logoutApi,
   clearStoredTokens,
   getStoredAccessToken,
@@ -21,15 +19,14 @@ import { applyTeacherApi } from "@/services/api/teacher-applications";
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 function buildFallbackProfile(role: UserRole): UserProfile {
-  const acc = DEMO_ACCOUNTS[role];
   return {
-    id: acc.id,
-    name: acc.name,
-    email: acc.email,
-    role: acc.id,
-    title: acc.title,
-    avatarInitials: acc.avatarInitials,
-    scope: acc.scope,
+    id: "",
+    name: "",
+    email: "",
+    role,
+    title: "",
+    avatarInitials: "",
+    scope: "",
   };
 }
 
@@ -107,38 +104,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return profile;
   };
 
-  // Explicit development demo role switcher (DemoLoginModal).
-  const switchRole = (role: UserRole) => {
-    const demoEmail = DEMO_ACCOUNTS[role]?.email;
-    const apiRole = role === USER_ROLE.CANDIDATE ? "student" : role;
-    void devLoginApi(apiRole, demoEmail)
-      .then(({ data }) => {
-        if (data?.user && data.access_token) {
-          const profile = applyAuthenticatedUser(data.user, data.access_token, data.refresh_token);
-          router.push(ROLE_HOME_PATH[profile.role]);
-        }
-      })
-      .catch(() => {});
-  };
-
-  // Explicit development demo login (/login demo selector).
-  const login = async (
-    role: UserRole = USER_ROLE.INSTRUCTOR
-  ): Promise<{ success: boolean; error?: string }> => {
-    const demoEmail = DEMO_ACCOUNTS[role]?.email;
-    const apiRole = role === USER_ROLE.CANDIDATE ? "student" : role;
-    const { data, error } = await devLoginApi(apiRole, demoEmail);
-    if (error || !data?.user || !data.access_token) {
-      clearStoredTokens();
-      setIsAuthenticated(false);
-      return { success: false, error: error || "No se pudo iniciar la sesión de prueba." };
-    }
-
-    const profile = applyAuthenticatedUser(data.user, data.access_token, data.refresh_token);
-    router.push(ROLE_HOME_PATH[profile.role]);
-    return { success: true };
-  };
-
   const loginWithGoogleToken = async (idToken: string) => {
     const { data, error } = await loginWithGoogleApi(idToken);
     if (error || !data) {
@@ -193,8 +158,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         currentRole,
         isAuthenticated,
         isLoading,
-        switchRole,
-        login,
         loginWithGoogleToken,
         logout,
         refreshSession,

@@ -1,51 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { DemoAccount, UserRole } from "../types";
 import { useAuth } from "../auth-context";
-
-export const DEMO_ACCOUNTS: Record<UserRole, DemoAccount> = {
-  instructor: {
-    id: "instructor",
-    label: "Docente",
-    name: "JOSE JUNIOR VIDARTE CRUZ",
-    email: "vcruzjosejunior@uss.edu.pe",
-    roleHint: "Docente Autorizado • Autoría de cursos, cohortes y bancos propios",
-    title: "Docente Autorizado",
-    avatarInitials: "JV",
-    scope: "Portal Docente: studio.wordtap.app",
-  },
-  moderator: {
-    id: "moderator",
-    label: "Moderadora",
-    name: "Lic. Elena Ramos",
-    email: "elena.ramos@wordtap.app",
-    roleHint: "Moderadora Oficial • Cola de aprobación, auditoría y calidad",
-    title: "Moderadora Oficial (Calidad)",
-    avatarInitials: "ER",
-    scope: "Consola de Revisión: approvals.wordtap.app",
-  },
-  admin: {
-    id: "admin",
-    label: "Admin",
-    name: "Carlos Morales",
-    email: "admin@wordtap.app",
-    roleHint: "Super Administrador • Gobernanza, Stripe, AdMob y RBAC",
-    title: "Super Administrador",
-    avatarInitials: "CM",
-    scope: "Consola de Gobernanza: admin.wordtap.app",
-  },
-  candidate: {
-    id: "candidate",
-    label: "Postulante",
-    name: "Lic. Andrea Vega",
-    email: "andrea.vega@gmail.com",
-    roleHint: "Postulante Docente • Cuenta en revisión pedagógica",
-    title: "Postulante Docente",
-    avatarInitials: "AV",
-    scope: "En espera de Aprobación",
-  },
-};
 
 export function useLogin() {
   const auth = useAuth();
@@ -55,33 +11,9 @@ export function useLogin() {
   }, [auth]);
 
   const isGoogleInitialized = useRef(false);
-  const [selectedRole, setSelectedRole] = useState<UserRole>("instructor");
   const [isLoading, setIsLoading] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [googleClientReady, setGoogleClientReady] = useState(false);
-
-  const selectRole = (role: UserRole) => {
-    setSelectedRole(role);
-    setStatusMessage(null);
-  };
-
-  const loginWithDemo = async (roleOverride?: UserRole) => {
-    const role = roleOverride || selectedRole;
-    setIsLoading(true);
-    setStatusMessage(`Iniciando sesión en sandbox como ${DEMO_ACCOUNTS[role].label}...`);
-
-    try {
-      const res = await auth.login(role);
-      if (res && !res.success) {
-        setStatusMessage(res.error || "Acceso denegado.");
-      }
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Error inesperado de autenticación";
-      setStatusMessage(message);
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   const initGoogleIdentity = useCallback((clientId: string) => {
     if (isGoogleInitialized.current) return;
@@ -176,13 +108,9 @@ export function useLogin() {
   }, [renderGoogleButton]);
 
   return {
-    selectedRole,
     isLoading,
     statusMessage,
     googleClientReady,
-    currentDemo: DEMO_ACCOUNTS[selectedRole],
-    selectRole,
-    loginWithDemo,
     handleGoogleSso,
   };
 }

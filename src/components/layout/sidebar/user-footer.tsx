@@ -1,6 +1,6 @@
 "use client";
 
-import { UserCheck, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { UserRole } from "@/features/auth/types";
 
 export interface UserFooterProps {
@@ -12,21 +12,18 @@ export interface UserFooterProps {
   };
   currentRole: UserRole;
   collapsed: boolean;
-  onOpenDemoModal?: () => void;
   onOpenProfileModal?: () => void;
   onLogout: () => void;
 }
 
-/** Pie de barra lateral con perfil del usuario activo y conmutador de login demo. */
+/** Pie de barra lateral con perfil del usuario activo. */
 export function UserFooter({
   user,
   currentRole,
   collapsed,
-  onOpenDemoModal,
   onOpenProfileModal,
   onLogout,
 }: UserFooterProps) {
-  const handleProfileClick = onOpenProfileModal ?? onOpenDemoModal;
   const subtitle =
     currentRole === "instructor" && user.specialty
       ? user.specialty
@@ -36,9 +33,11 @@ export function UserFooter({
     <div className="p-2 border-t border-border-default bg-card/60">
       <div className="flex items-center justify-between gap-1.5">
         <div
-          onClick={handleProfileClick}
-          className="flex items-center gap-2 min-w-0 flex-1 cursor-pointer hover:opacity-85 transition-opacity"
-          title={onOpenProfileModal ? "Editar perfil académico docente" : "Ver perfil o cambiar usuario (Login Demo)"}
+          onClick={onOpenProfileModal}
+          className={`flex items-center gap-2 min-w-0 flex-1 ${
+            onOpenProfileModal ? "cursor-pointer hover:opacity-85 transition-opacity" : ""
+          }`}
+          title={onOpenProfileModal ? "Editar perfil académico docente" : undefined}
         >
           <div
             className={`w-7 h-7 rounded-full flex items-center justify-center text-canvas font-bold text-xs flex-shrink-0 shadow-sm ${

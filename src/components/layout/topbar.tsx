@@ -7,7 +7,6 @@ import { checkApiHealth } from "@/lib/api-client";
 import { Search, Sun, Moon, Menu } from "lucide-react";
 
 interface TopbarProps {
-  onOpenDemoModal?: () => void;
   onToggleMobileMenu?: () => void;
 }
 

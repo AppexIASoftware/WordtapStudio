@@ -4,11 +4,9 @@ import React, { useState } from "react";
 import { usePathname } from "next/navigation";
 import { Sidebar } from "@/components/layout/sidebar";
 import { Topbar } from "@/components/layout/topbar";
-import { DemoLoginModal } from "@/components/layout/demo-login-modal";
 import { RoleGuard } from "@/features/auth/components/role-guard";
 
 export default function StudioLayout({ children }: { children: React.ReactNode }) {
-  const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const pathname = usePathname();
 
@@ -19,7 +17,6 @@ export default function StudioLayout({ children }: { children: React.ReactNode }
       <div className="flex h-screen w-screen overflow-hidden bg-canvas text-slate-100">
         {/* Barra lateral de navegación */}
         <Sidebar
-          onOpenDemoModal={() => setIsDemoModalOpen(true)}
           isMobileOpen={isMobileMenuOpen}
           onCloseMobile={() => setIsMobileMenuOpen(false)}
         />
@@ -28,7 +25,6 @@ export default function StudioLayout({ children }: { children: React.ReactNode }
         <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
           {/* Barra superior */}
           <Topbar
-            onOpenDemoModal={() => setIsDemoModalOpen(true)}
             onToggleMobileMenu={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           />
 
@@ -45,12 +41,6 @@ export default function StudioLayout({ children }: { children: React.ReactNode }
             </main>
           )}
         </div>
-
-        {/* Modal de conmutación de cuentas demo */}
-        <DemoLoginModal
-          isOpen={isDemoModalOpen}
-          onClose={() => setIsDemoModalOpen(false)}
-        />
       </div>
     </RoleGuard>
   );

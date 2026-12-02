@@ -17,7 +17,6 @@ import { ModeratorNav } from "./moderator-nav";
 import { UserFooter } from "./user-footer";
 
 export interface SidebarProps {
-  onOpenDemoModal?: () => void;
   onOpenProfileModal?: () => void;
   isMobileOpen?: boolean;
   onCloseMobile?: () => void;
@@ -29,7 +28,6 @@ export interface SidebarProps {
  * Shell orquestador único y modular de navegación lateral para los 3 roles.
  */
 export function Sidebar({
-  onOpenDemoModal,
   onOpenProfileModal,
   isMobileOpen = false,
   onCloseMobile,
@@ -178,7 +176,6 @@ export function Sidebar({
           user={user}
           currentRole={currentRole}
           collapsed={collapsed}
-          onOpenDemoModal={onOpenDemoModal}
           onOpenProfileModal={onOpenProfileModal}
           onLogout={logout}
         />

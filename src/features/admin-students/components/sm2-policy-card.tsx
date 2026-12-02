@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { AlertCircle, BellRing, Lock, Save, Sliders, X } from "lucide-react";
+import { CollapseToggleButton } from "@/features/reinforcement/components/collapse-toggle-button";
+import { usePersistedCollapse } from "@/hooks/use-persisted-collapse";
 import { ApiSm2Policy, saveAdminSm2PolicyApi } from "@/services/api";
 
 interface Sm2PolicyCardProps {
@@ -19,6 +21,7 @@ export function Sm2PolicyCard({
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isCollapsed, toggleCollapsed] = usePersistedCollapse("wordtap_ui_collapsed_sm2_policy");
 
   const handleConfirmSave = async () => {
     setIsSubmitting(true);
@@ -43,8 +46,13 @@ export function Sm2PolicyCard({
               <Sliders className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white">
-                Política Global de Repaso y Recordatorios Automáticos
+              <h3 className="text-sm font-bold text-white flex flex-wrap items-center gap-2">
+                <span>Política Global de Repaso y Recordatorios Automáticos</span>
+                {isCollapsed && (
+                  <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-canvas border border-border-default text-purple-300">
+                    Umbral ≥ {draft.critical_fail_threshold}% · {draft.auto_reminder_enabled ? "Aviso activo" : "Aviso pausado"}
+                  </span>
+                )}
               </h3>
               <p className="text-xs text-slate-muted">
                 Intervalos del algoritmo de repetición espaciada, umbral de
@@ -53,27 +61,34 @@ export function Sm2PolicyCard({
             </div>
           </div>
 
-          {!canConfigureSm2 ? (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-canvas border border-border-default text-[11px] font-mono text-slate-muted">
-              <Lock className="w-3.5 h-3.5" />
-              <span>Solo lectura</span>
-            </span>
-          ) : (
-            <button
-              type="button"
-              onClick={() => {
-                setError(null);
-                setConfirmOpen(true);
-              }}
-              className="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs font-semibold text-white flex items-center gap-1.5 cursor-pointer shrink-0"
-            >
-              <Save className="w-3.5 h-3.5" />
-              <span>Guardar configuración</span>
-            </button>
-          )}
+          <div className="flex items-center gap-2 shrink-0">
+            {!canConfigureSm2 ? (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-canvas border border-border-default text-[11px] font-mono text-slate-muted">
+                <Lock className="w-3.5 h-3.5" />
+                <span>Solo lectura</span>
+              </span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setError(null);
+                  setConfirmOpen(true);
+                }}
+                className="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs font-semibold text-white flex items-center gap-1.5 cursor-pointer shrink-0"
+              >
+                <Save className="w-3.5 h-3.5" />
+                <span>Guardar configuración</span>
+              </button>
+            )}
+            <CollapseToggleButton
+              collapsed={isCollapsed}
+              onToggle={toggleCollapsed}
+            />
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        {!isCollapsed && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
           <label className="p-3 rounded-xl bg-canvas border border-border-default space-y-1.5">
             <span className="text-[11px] text-slate-muted block">
               Facilidad inicial (1.5 – 3.0)
@@ -242,6 +257,7 @@ export function Sm2PolicyCard({
             </button>
           </div>
         </div>
+        )}
       </div>
 
       {confirmOpen && (

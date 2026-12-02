@@ -22,6 +22,8 @@ import {
   CEFR_FILTER_LEVELS,
   STUMBLE_THRESHOLD_OPTIONS,
 } from "@/features/reinforcement/constants";
+import { CollapseToggleButton } from "@/features/reinforcement/components/collapse-toggle-button";
+import { usePersistedCollapse } from "@/hooks/use-persisted-collapse";
 import { Sm2PolicyCard } from "./sm2-policy-card";
 
 interface DiagnosticsPanelProps {
@@ -40,6 +42,8 @@ export function AdminDiagnosticsPanel({
   const [courseFilter, setCourseFilter] = useState("");
   const [levelFilter, setLevelFilter] = useState("");
   const [minFailFilter, setMinFailFilter] = useState<number | undefined>(undefined);
+  const [isTermsCollapsed, toggleTermsCollapsed] = usePersistedCollapse("wordtap_ui_collapsed_global_terms");
+  const [isRiskCollapsed, toggleRiskCollapsed] = usePersistedCollapse("wordtap_ui_collapsed_global_risk");
 
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["admin", "students", "global-diagnostics"],
@@ -188,12 +192,17 @@ export function AdminDiagnosticsPanel({
         }}
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         <div className="p-5 rounded-2xl bg-card border border-border-default space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h3 className="text-sm font-bold text-white">
-                Términos Críticos Globales
+              <h3 className="text-sm font-bold text-white flex flex-wrap items-center gap-2">
+                <span>Términos Críticos Globales</span>
+                {isTermsCollapsed && (
+                  <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-canvas border border-border-default text-amber-300">
+                    {displayedTerms.length} término{displayedTerms.length === 1 ? "" : "s"}
+                  </span>
+                )}
               </h3>
               <p className="text-xs text-slate-muted">
                 Palabras con fallo{" "}
@@ -201,18 +210,26 @@ export function AdminDiagnosticsPanel({
                 la plataforma.
               </p>
             </div>
-            {canSendReinforce && (
-              <Link
-                href={reinforceHref}
-                className="px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 text-xs font-semibold flex items-center gap-1.5 transition-colors shrink-0"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Generar Sesión de Refuerzo</span>
-              </Link>
-            )}
+            <div className="flex items-center gap-2 shrink-0">
+              {canSendReinforce && (
+                <Link
+                  href={reinforceHref}
+                  className="px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 text-xs font-semibold flex items-center gap-1.5 transition-colors shrink-0"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Generar Sesión de Refuerzo</span>
+                </Link>
+              )}
+              <CollapseToggleButton
+                collapsed={isTermsCollapsed}
+                onToggle={toggleTermsCollapsed}
+              />
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border-default">
+          {!isTermsCollapsed && (
+            <>
+              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border-default">
             {courseOptions.length > 0 && (
               <select
                 aria-label="Filtrar términos críticos por curso"
@@ -298,20 +315,35 @@ export function AdminDiagnosticsPanel({
               ))}
             </div>
           )}
+            </>
+          )}
         </div>
 
         <div className="p-5 rounded-2xl bg-card border border-border-default space-y-4">
-          <div>
-            <h3 className="text-sm font-bold text-white">
-              Alumnos que Requieren Atención
-            </h3>
-            <p className="text-xs text-slate-muted">
-              Estudiantes con 3 o más repasos pendientes hoy o precisión inferior
-              al 70%.
-            </p>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h3 className="text-sm font-bold text-white flex flex-wrap items-center gap-2">
+                <span>Alumnos que Requieren Atención</span>
+                {isRiskCollapsed && (
+                  <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-canvas border border-border-default text-amber-300">
+                    {diagnostics.at_risk_students.length} alumno{diagnostics.at_risk_students.length === 1 ? "" : "s"}
+                  </span>
+                )}
+              </h3>
+              <p className="text-xs text-slate-muted">
+                Estudiantes con 3 o más repasos pendientes hoy o precisión inferior
+                al 70%.
+              </p>
+            </div>
+            <CollapseToggleButton
+              collapsed={isRiskCollapsed}
+              onToggle={toggleRiskCollapsed}
+            />
           </div>
 
-          {diagnostics.at_risk_students.length === 0 ? (
+          {!isRiskCollapsed && (
+            <>
+              {diagnostics.at_risk_students.length === 0 ? (
             <div className="p-4 rounded-xl bg-canvas border border-border-default flex items-center gap-2 text-xs text-slate-300">
               <CheckCircle2 className="w-4 h-4 text-emerald-brand shrink-0" />
               <span>Ningún estudiante presenta rezago crítico hoy.</span>
@@ -344,6 +376,8 @@ export function AdminDiagnosticsPanel({
                 </Link>
               ))}
             </div>
+          )}
+            </>
           )}
         </div>
       </div>

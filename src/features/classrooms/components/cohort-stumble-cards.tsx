@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { AlertTriangle, Sparkles, CheckCircle2, RefreshCw, Users } from "lucide-react";
 import { ClassroomCourseOption, StumbleItem } from "@/features/classrooms/types";
 import { STUMBLE_THRESHOLD_OPTIONS } from "@/features/reinforcement/constants";
+import { CollapseToggleButton } from "@/features/reinforcement/components/collapse-toggle-button";
+import { usePersistedCollapse } from "@/hooks/use-persisted-collapse";
 import { getClassroomStumblesApi } from "@/services/api/classroom";
 
 interface CohortStumbleCardsProps {
@@ -29,6 +31,7 @@ export function CohortStumbleCards({
   const [isLoading, setIsLoading] = useState(false);
   const [filterError, setFilterError] = useState<string | null>(null);
   const [fallbackActive, setFallbackActive] = useState(false);
+  const [isCollapsed, toggleCollapsed] = usePersistedCollapse("wordtap_ui_collapsed_teacher_stumbles");
 
   useEffect(() => {
     if (!classroomId || isDemo || initialStumbles.length > 0) return;
@@ -79,8 +82,13 @@ export function CohortStumbleCards({
             <AlertTriangle className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
+            <h3 className="text-sm font-bold text-white flex flex-wrap items-center gap-2">
               <span>Diagnóstico Pedagógico del Aula: Términos Críticos</span>
+              {isCollapsed && (
+                <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-canvas border border-border-default text-amber-300">
+                  {stumbles.length} término{stumbles.length === 1 ? "" : "s"}
+                </span>
+              )}
               {isDemo && (
                 <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
                   Demo
@@ -93,18 +101,26 @@ export function CohortStumbleCards({
           </div>
         </div>
 
-        <button
-          type="button"
-          disabled={isDemo}
-          onClick={() => onOpenReinforcement({ courseId: selectedCourseId, minFail })}
-          className="px-3.5 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 disabled:opacity-45 disabled:cursor-not-allowed text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer flex-shrink-0"
-        >
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>Generar Sesión de Refuerzo</span>
-        </button>
+        <div className="flex items-center gap-2 flex-shrink-0">
+          <button
+            type="button"
+            disabled={isDemo}
+            onClick={() => onOpenReinforcement({ courseId: selectedCourseId, minFail })}
+            className="px-3.5 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 disabled:opacity-45 disabled:cursor-not-allowed text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer flex-shrink-0"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Generar Sesión de Refuerzo</span>
+          </button>
+          <CollapseToggleButton
+            collapsed={isCollapsed}
+            onToggle={toggleCollapsed}
+          />
+        </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-border-default/60">
+      {!isCollapsed && (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-border-default/60">
         <div className="flex flex-wrap items-center gap-2">
           {courses.length > 0 && (
             <select
@@ -207,6 +223,8 @@ export function CohortStumbleCards({
             </div>
           ))}
         </div>
+      )}
+        </>
       )}
     </div>
   );

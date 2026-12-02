@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import {
   AlertCircle,
@@ -37,6 +38,7 @@ interface StudentFullViewProps {
   canManageStatus?: boolean;
   canSendReinforce?: boolean;
   showDeviceCounters?: boolean;
+  showClassrooms?: boolean;
   fetchDetail?: typeof getAdminStudentDetailApi;
   fetchVocabulary?: typeof getAdminStudentVocabularyApi;
   sendReinforce?: typeof reinforceAdminStudentApi;
@@ -50,10 +52,18 @@ export function StudentFullView({
   canManageStatus = true,
   canSendReinforce = true,
   showDeviceCounters = true,
+  showClassrooms = false,
   fetchDetail = getAdminStudentDetailApi,
   fetchVocabulary = getAdminStudentVocabularyApi,
   sendReinforce = reinforceAdminStudentApi,
 }: StudentFullViewProps) {
+  const searchParams = useSearchParams();
+  const classId = searchParams.get("classId");
+  const backHref =
+    classId && basePath === "/teacher/students"
+      ? `${basePath}?view=detail&classId=${encodeURIComponent(classId)}&tab=students`
+      : basePath;
+
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [statusAction, setStatusAction] = useState<StudentStatusAction | null>(
     null
@@ -61,6 +71,7 @@ export function StudentFullView({
   const [showReinforceModal, setShowReinforceModal] = useState(false);
   const [vocabFilter, setVocabFilter] = useState<VocabFilter>(VOCAB_FILTER.ALL);
   const [vocabSearch, setVocabSearch] = useState("");
+  const [vocabCourseId, setVocabCourseId] = useState("");
   const [vocabPage, setVocabPage] = useState(1);
 
   const triggerToast = (msg: string) => {
@@ -89,6 +100,7 @@ export function StudentFullView({
       studentId,
       vocabFilter,
       vocabSearch,
+      vocabCourseId,
       vocabPage,
     ],
     enabled: Boolean(detailQuery.data),
@@ -96,6 +108,7 @@ export function StudentFullView({
       const res = await fetchVocabulary(studentId, {
         filter: vocabFilter,
         q: vocabSearch,
+        course_id: vocabCourseId || undefined,
         limit: VOCAB_PAGE_SIZE,
         offset: (vocabPage - 1) * VOCAB_PAGE_SIZE,
       });
@@ -120,6 +133,7 @@ export function StudentFullView({
 
   const handleConfirmReinforce = async (payload: {
     terms: ApiReinforceTermInput[];
+    game_key: string;
     title: string;
     message: string;
   }) => {
@@ -142,13 +156,17 @@ export function StudentFullView({
     vocabQuery.data?.items?.length
       ? vocabQuery.data.items
       : student?.sm2_summary?.weak_terms ?? []
-  ).map((t) => ({
-    item_id: t.item_id,
-    item_kind: t.item_kind,
-    term: t.term,
-    translation: t.translation,
-    fail_rate_percent: t.fail_rate_percent,
-  }));
+  )
+    .map((t) => ({
+      item_id: t.item_id,
+      item_kind: t.item_kind,
+      term: t.term,
+      translation: t.translation,
+      fail_rate_percent: t.fail_rate_percent,
+      status:
+        "status" in t && typeof t.status === "string" ? t.status : "difficult",
+    }))
+    .sort((a, b) => Number(a.status === "mastered") - Number(b.status === "mastered"));
 
   return (
     <div className="p-6 md:p-8 max-w-7xl mx-auto space-y-6">
@@ -157,9 +175,9 @@ export function StudentFullView({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Link
-            href={basePath}
+            href={backHref}
             className="p-2 rounded-xl bg-card border border-border-default text-slate-muted hover:text-white"
-            aria-label="Volver al directorio"
+            aria-label={classId ? "Volver al aula" : "Volver al directorio"}
           >
             <ArrowLeft className="w-4 h-4" />
           </Link>
@@ -251,6 +269,8 @@ export function StudentFullView({
             pageSize={VOCAB_PAGE_SIZE}
             filter={vocabFilter}
             search={vocabSearch}
+            courses={vocabQuery.data?.courses}
+            selectedCourseId={vocabCourseId}
             isLoading={vocabQuery.isLoading}
             onFilterChange={(next) => {
               setVocabFilter(next);
@@ -260,12 +280,17 @@ export function StudentFullView({
               setVocabSearch(next);
               setVocabPage(1);
             }}
+            onCourseChange={(next) => {
+              setVocabCourseId(next);
+              setVocabPage(1);
+            }}
             onPageChange={setVocabPage}
           />
 
           <FullEnrollmentsGrid
             courses={student.courses}
             classrooms={student.classrooms}
+            showClassrooms={showClassrooms}
           />
         </>
       )}

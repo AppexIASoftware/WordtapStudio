@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AlertCircle, Check, Send, Sparkles, X } from "lucide-react";
 import { ApiReinforceTermInput } from "@/services/api";
+import { REINFORCE_GAME_MODES } from "@/features/reinforcement/constants";
 
 interface ReinforceOption {
   item_id: string;
@@ -10,7 +11,15 @@ interface ReinforceOption {
   term: string;
   translation: string;
   fail_rate_percent: number;
+  status?: string;
 }
+
+const MODAL_STATUS_LABEL: Record<string, { label: string; className: string }> = {
+  mastered: { label: "Dominada", className: "text-emerald-brand bg-emerald-brand/10 border-emerald-brand/25" },
+  difficult: { label: "Dificultad", className: "text-rose-400 bg-rose-500/10 border-rose-500/25" },
+  due: { label: "Pendiente", className: "text-amber-400 bg-amber-500/10 border-amber-500/25" },
+  learning: { label: "En curso", className: "text-blue-400 bg-blue-500/10 border-blue-500/25" },
+};
 
 interface ReinforceModalProps {
   studentName: string;
@@ -18,6 +27,7 @@ interface ReinforceModalProps {
   terms: ReinforceOption[];
   onConfirm: (payload: {
     terms: ApiReinforceTermInput[];
+    game_key: string;
     title: string;
     message: string;
   }) => Promise<void>;
@@ -32,8 +42,12 @@ export function ReinforceModal({
   onClose,
 }: ReinforceModalProps) {
   const [selectedKeys, setSelectedKeys] = useState<string[]>(() =>
-    terms.slice(0, 6).map((t) => `${t.item_kind}:${t.item_id}:${t.term}`)
+    terms
+      .filter((t) => t.status !== "mastered")
+      .slice(0, 6)
+      .map((t) => `${t.item_kind}:${t.item_id}:${t.term}`)
   );
+  const [selectedGame, setSelectedGame] = useState("match");
   const [title, setTitle] = useState("Refuerzo recomendado listo para hoy");
   const [message, setMessage] = useState(
     "Programamos términos prioritarios para tu práctica de hoy."
@@ -65,6 +79,7 @@ export function ReinforceModal({
           item_kind: p.item_kind,
           term: p.term,
         })),
+        game_key: selectedGame,
         title: title.trim(),
         message: message.trim(),
       });
@@ -144,10 +159,19 @@ export function ReinforceModal({
                           : "bg-canvas border-border-default text-slate-muted hover:text-white"
                       }`}
                     >
-                      <div className="min-w-0">
-                        <span className="font-semibold truncate block">
-                          {t.term}
-                        </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2">
+                          <span className="font-semibold truncate">
+                            {t.term}
+                          </span>
+                          {t.status && MODAL_STATUS_LABEL[t.status] ? (
+                            <span
+                              className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono border shrink-0 ${MODAL_STATUS_LABEL[t.status].className}`}
+                            >
+                              {MODAL_STATUS_LABEL[t.status].label}
+                            </span>
+                          ) : null}
+                        </div>
                         <span className="text-[11px] text-slate-muted truncate block">
                           {t.translation || "Sin traducción"} · {t.fail_rate_percent}% fallos
                         </span>
@@ -166,6 +190,29 @@ export function ReinforceModal({
                 })}
               </div>
             )}
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-xs font-semibold text-white block">
+              Modo de juego recomendado
+            </label>
+            <div className="grid grid-cols-2 gap-1.5 text-xs">
+              {REINFORCE_GAME_MODES.map((g) => (
+                <button
+                  key={g.id}
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={() => setSelectedGame(g.id)}
+                  className={`p-2 rounded-xl border text-left cursor-pointer transition-colors text-[11px] ${
+                    selectedGame === g.id
+                      ? "bg-emerald-brand/10 border-emerald-brand text-white font-bold"
+                      : "bg-canvas border-border-default text-slate-muted hover:text-white"
+                  }`}
+                >
+                  {g.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="space-y-2">

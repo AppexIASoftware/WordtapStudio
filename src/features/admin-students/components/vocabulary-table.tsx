@@ -33,6 +33,26 @@ const STATUS_BADGE: Record<string, { label: string; className: string }> = {
   },
 };
 
+function getFailRateClass(percent: number): string {
+  if (percent === 0) return "text-emerald-brand";
+  if (percent < 40) return "text-amber-400";
+  return "text-rose-400";
+}
+
+function getEaseLabel(easeFactor: number): string {
+  if (easeFactor >= 2.5) return "Retención alta";
+  if (easeFactor >= 2.3) return "Retención media";
+  return "Retención baja";
+}
+
+function getIntervalHint(row: ApiAdminStudentVocabularyItem): string {
+  if (row.status === VOCAB_FILTER.MASTERED) return "Meta alcanzada";
+  if (row.repetition_number > 0) {
+    return `Racha ${Math.min(row.repetition_number, 3)}/3 para dominar`;
+  }
+  return "Requiere refuerzo";
+}
+
 interface StudentVocabularyTableProps {
   items: ApiAdminStudentVocabularyItem[];
   total: number;
@@ -40,9 +60,12 @@ interface StudentVocabularyTableProps {
   pageSize: number;
   filter: VocabFilter;
   search: string;
+  courses?: Array<{ id: string; title: string }>;
+  selectedCourseId?: string;
   isLoading: boolean;
   onFilterChange: (next: VocabFilter) => void;
   onSearchChange: (next: string) => void;
+  onCourseChange?: (next: string) => void;
   onPageChange: (next: number) => void;
 }
 
@@ -53,38 +76,59 @@ export function StudentVocabularyTable({
   pageSize,
   filter,
   search,
+  courses,
+  selectedCourseId = "",
   isLoading,
   onFilterChange,
   onSearchChange,
+  onCourseChange,
   onPageChange,
 }: StudentVocabularyTableProps) {
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   return (
     <div className="rounded-2xl bg-card border border-border-default overflow-hidden">
-      <div className="p-5 border-b border-border-default flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div className="p-5 border-b border-border-default flex flex-col gap-3.5">
         <div>
           <h2 className="text-sm font-bold text-white">
             Historial de Vocabulario y Repaso Espaciado
           </h2>
           <p className="text-xs text-slate-muted">
-            {total} términos registrados con historial de aciertos, intervalos y
-            próxima revisión.
+            {total} términos · Historial acumulado (se domina con 3 repasos
+            seguidos e intervalo ≥ 7 días).
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-muted absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Buscar palabra o traducción..."
-              className="pl-8 pr-3 py-1.5 rounded-xl bg-canvas border border-border-default text-xs text-white outline-none focus:border-purple-500 w-56"
-            />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            {courses && courses.length > 0 && onCourseChange ? (
+              <select
+                aria-label="Filtrar por curso"
+                value={selectedCourseId}
+                onChange={(e) => onCourseChange(e.target.value)}
+                className="h-9 px-3 rounded-xl bg-canvas border border-border-default text-xs text-white outline-none focus:border-purple-500 cursor-pointer max-w-[220px]"
+              >
+                <option value="">Todos mis cursos</option>
+                {courses.map((course) => (
+                  <option key={course.id} value={course.id}>
+                    {course.title}
+                  </option>
+                ))}
+              </select>
+            ) : null}
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 text-slate-muted absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => onSearchChange(e.target.value)}
+                placeholder="Buscar palabra o traducción..."
+                className="h-9 pl-8 pr-3 rounded-xl bg-canvas border border-border-default text-xs text-white outline-none focus:border-purple-500 w-60"
+              />
+            </div>
           </div>
-          <div className="flex items-center gap-1 bg-canvas p-1 rounded-xl border border-border-default">
+
+          <div className="flex items-center gap-1 bg-canvas p-1 rounded-xl border border-border-default h-9">
             {FILTER_LABELS.map((tab) => (
               <button
                 key={tab.key}
@@ -133,6 +177,10 @@ export function StudentVocabularyTable({
             <tbody className="divide-y divide-border-default">
               {items.map((row) => {
                 const badge = STATUS_BADGE[row.status] ?? STATUS_BADGE.learning;
+                const accuracyPct =
+                  row.times_seen > 0
+                    ? Math.round((row.times_correct / row.times_seen) * 100)
+                    : 0;
                 return (
                   <tr key={row.id} className="hover:bg-card-hover/40">
                     <td className="px-4 py-3">
@@ -148,17 +196,36 @@ export function StudentVocabularyTable({
                         {badge.label}
                       </span>
                     </td>
-                    <td className="px-4 py-3 font-mono text-slate-light">
-                      {row.times_correct}/{row.times_seen}
+                    <td className="px-4 py-3">
+                      <p className="font-mono text-slate-light font-semibold">
+                        {accuracyPct}% acierto
+                      </p>
+                      <p className="text-[11px] text-slate-muted font-mono">
+                        {row.times_correct}/{row.times_seen} intentos
+                      </p>
                     </td>
-                    <td className="px-4 py-3 font-mono text-rose-400">
+                    <td
+                      className={`px-4 py-3 font-mono font-semibold ${getFailRateClass(
+                        row.fail_rate_percent
+                      )}`}
+                    >
                       {row.fail_rate_percent}%
                     </td>
-                    <td className="px-4 py-3 font-mono text-slate-light">
-                      {row.ease_factor.toFixed(2)}
+                    <td className="px-4 py-3">
+                      <p className="font-mono text-slate-light">
+                        {row.ease_factor.toFixed(2)}
+                      </p>
+                      <p className="text-[11px] text-slate-muted">
+                        {getEaseLabel(row.ease_factor)}
+                      </p>
                     </td>
-                    <td className="px-4 py-3 font-mono text-slate-muted">
-                      {row.interval_days} días (x{row.repetition_number})
+                    <td className="px-4 py-3">
+                      <p className="font-mono text-slate-light">
+                        {row.interval_days} días (x{row.repetition_number})
+                      </p>
+                      <p className="text-[11px] text-slate-muted">
+                        {getIntervalHint(row)}
+                      </p>
                     </td>
                     <td className="px-4 py-3 text-[11px] text-slate-muted">
                       {row.next_review_date

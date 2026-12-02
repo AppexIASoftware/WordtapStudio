@@ -21,6 +21,7 @@ export default function TeacherStudentDetailPage({
       canManageStatus={false}
       canSendReinforce
       showDeviceCounters={false}
+      showClassrooms
       fetchDetail={getTeacherStudentDetailApi}
       fetchVocabulary={getTeacherStudentVocabularyApi}
       sendReinforce={reinforceTeacherStudentApi}

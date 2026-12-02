@@ -12,9 +12,9 @@ import { CohortIdentityCard } from "./cohort-identity-card";
 import { CohortCurriculumPanel } from "./cohort-curriculum-panel";
 import { CohortCourseSelector } from "./cohort-course-selector";
 import { CohortGoalSelector } from "./cohort-goal-selector";
+import { CohortAutoReinforceCard } from "./cohort-auto-reinforce-card";
 import { CohortStumbleCards } from "./cohort-stumble-cards";
 import { CohortGamesTab } from "./cohort-games-tab";
-import { StumbleReinforcementDrawer } from "./stumble-reinforcement-drawer";
 import { NotificationHistoryPanel } from "./notifications/panel";
 import {
   CohortStudentFilter,
@@ -56,6 +56,14 @@ export function CohortCreationWorkspace({
     selectedGameTypes,
     weeklyGoal,
     setWeeklyGoal,
+    autoReinforceEnabled,
+    setAutoReinforceEnabled,
+    autoReinforceMinFail,
+    setAutoReinforceMinFail,
+    autoReinforceCooldownH,
+    setAutoReinforceCooldownH,
+    autoReinforceGameKey,
+    setAutoReinforceGameKey,
     activeTab,
     isSubmitting,
     setIsSubmitting,
@@ -70,8 +78,13 @@ export function CohortCreationWorkspace({
 
   const [studentFilter, setStudentFilter] = useState<CohortStudentFilter>("all");
   const [studentSearch, setStudentSearch] = useState("");
-  const [showReinforcementDrawer, setShowReinforcementDrawer] = useState(false);
   const classroomStudents = initialClassroom?.students ?? [];
+  const classroomCourses =
+    initialClassroom?.courses !== undefined
+      ? initialClassroom.courses
+      : availableCourses
+          .filter((c) => c.status === "published" && selectedCourseIds.includes(c.id))
+          .map((c) => ({ id: c.id, title: c.title }));
   const filteredClassroomStudents = filterClassroomStudents(
     classroomStudents,
     studentFilter,
@@ -111,6 +124,13 @@ export function CohortCreationWorkspace({
         assignedLessons: selectedLessonIds,
         activeGames: selectedGameTypes,
         weeklyGoalWords: weeklyGoal,
+        autoReinforce: {
+          enabled: autoReinforceEnabled,
+          minFail: autoReinforceMinFail,
+          cooldownHours: autoReinforceCooldownH,
+          gameKey: autoReinforceGameKey,
+          lastRunAt: initialClassroom.autoReinforce?.lastRunAt,
+        },
       };
 
       try {
@@ -123,6 +143,10 @@ export function CohortCreationWorkspace({
           game_ids: selectedGameTypes,
           weekly_goal_words: weeklyGoal,
           description: description.trim() || undefined,
+          auto_reinforce_enabled: autoReinforceEnabled,
+          auto_reinforce_min_fail: autoReinforceMinFail,
+          auto_reinforce_cooldown_hours: autoReinforceCooldownH,
+          auto_reinforce_game_key: autoReinforceGameKey,
         });
 
         if (res.data) {
@@ -156,10 +180,14 @@ export function CohortCreationWorkspace({
         course_id: selectedCourseIds[0],
         course_ids: selectedCourseIds,
         lesson_ids: selectedLessonIds,
-        game_ids: selectedGameTypes,
-        weekly_goal_words: weeklyGoal,
-        description: description.trim() || undefined,
-      });
+          game_ids: selectedGameTypes,
+          weekly_goal_words: weeklyGoal,
+          description: description.trim() || undefined,
+          auto_reinforce_enabled: autoReinforceEnabled,
+          auto_reinforce_min_fail: autoReinforceMinFail,
+          auto_reinforce_cooldown_hours: autoReinforceCooldownH,
+          auto_reinforce_game_key: autoReinforceGameKey,
+        });
 
       if (res.data) {
         onClassroomCreated({
@@ -245,6 +273,19 @@ export function CohortCreationWorkspace({
               onSelectGoal={isEditing ? setWeeklyGoal : () => {}}
             />
 
+            <CohortAutoReinforceCard
+              enabled={autoReinforceEnabled}
+              minFail={autoReinforceMinFail}
+              cooldownHours={autoReinforceCooldownH}
+              gameKey={autoReinforceGameKey}
+              lastRunAt={initialClassroom?.autoReinforce?.lastRunAt}
+              isEditing={isEditing}
+              onChangeEnabled={setAutoReinforceEnabled}
+              onChangeMinFail={setAutoReinforceMinFail}
+              onChangeCooldown={setAutoReinforceCooldownH}
+              onChangeGameKey={setAutoReinforceGameKey}
+            />
+
             <div className="p-4 rounded-2xl bg-card border border-border-default flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
               <div>
                 <p className="text-xs font-bold text-white">¿Deseas inspeccionar la ruta pedagógica?</p>
@@ -305,10 +346,21 @@ export function CohortCreationWorkspace({
       ) : activeTab === COHORT_TAB.STUDENTS && initialClassroom ? (
         <div className="space-y-6">
           <CohortStumbleCards
+            key={initialClassroom.id}
+            classroomId={initialClassroom.id}
             stumbles={initialClassroom.stumble}
+            courses={classroomCourses}
             studentsCount={initialClassroom.studentsCount}
             isDemo={initialClassroom.isDemo}
-            onOpenReinforcementDrawer={() => setShowReinforcementDrawer(true)}
+            onOpenReinforcement={({ courseId, minFail }) => {
+              const params = new URLSearchParams();
+              if (courseId) params.set("courseId", courseId);
+              if (minFail !== 40) params.set("minFail", String(minFail));
+              const qs = params.toString();
+              router.push(
+                `/teacher/classrooms/${encodeURIComponent(initialClassroom.id)}/reinforce${qs ? `?${qs}` : ""}`
+              );
+            }}
           />
           <CohortStudentTable
             students={filteredClassroomStudents}
@@ -321,18 +373,10 @@ export function CohortCreationWorkspace({
             searchQuery={studentSearch}
             onSearchChange={setStudentSearch}
             onSelectStudent={(st) =>
-              router.push(`/teacher/students/${st.studentId || st.id}`)
+              router.push(
+                `/teacher/students/${st.studentId || st.id}?classId=${encodeURIComponent(initialClassroom.id)}`
+              )
             }
-          />
-          <StumbleReinforcementDrawer
-            key={initialClassroom.id}
-            isOpen={showReinforcementDrawer}
-            onClose={() => setShowReinforcementDrawer(false)}
-            classroomId={initialClassroom.id}
-            stumbles={initialClassroom.stumble}
-            classroomName={initialClassroom.name}
-            studentsCount={initialClassroom.studentsCount}
-            triggerToast={triggerToast}
           />
         </div>
       ) : activeTab === COHORT_TAB.GAMES && initialClassroom ? (

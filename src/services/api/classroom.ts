@@ -47,15 +47,59 @@ export async function updateClassroomApi(
   return unwrapResponse(res);
 }
 
+interface RawClassroomStumble {
+  id?: string;
+  item_id?: string;
+  item_kind?: string;
+  term?: string;
+  translation?: string;
+  fail_rate?: number;
+  total_attempts?: number;
+  affected_students?: number;
+  course_id?: string;
+  course_title?: string;
+  notes?: string | null;
+}
+
 // GET /api/v1/teacher/classrooms/:id/stumbles
-export async function getClassroomStumblesApi(id: string): Promise<{
+export async function getClassroomStumblesApi(
+  id: string,
+  options?: { courseId?: string; minFail?: number }
+): Promise<{
   data: StumbleItem[] | null;
   error: string | null;
 }> {
-  const res = await apiRequest<StumbleItem[]>(`${API_V1_URL}/teacher/classrooms/${id}/stumbles`, {
+  const params = new URLSearchParams();
+  if (options?.courseId) {
+    params.set("course_id", options.courseId);
+  }
+  if (typeof options?.minFail === "number") {
+    params.set("min_fail", String(options.minFail));
+  }
+  const qs = params.toString();
+  const url = `${API_V1_URL}/teacher/classrooms/${encodeURIComponent(id)}/stumbles${qs ? `?${qs}` : ""}`;
+  const res = await apiRequest<RawClassroomStumble[]>(url, {
     cache: "no-store",
   });
-  return unwrapResponse(res);
+  const unwrapped = unwrapResponse(res);
+  if (!unwrapped.data) {
+    return { data: null, error: unwrapped.error };
+  }
+  return {
+    data: unwrapped.data.map((raw) => ({
+      itemId: raw.item_id,
+      itemKind: raw.item_kind,
+      term: raw.term || "",
+      failRate: `${raw.fail_rate ?? 0}%`,
+      desc: raw.notes?.trim() || raw.translation?.trim() || "",
+      affectedStudents: raw.affected_students,
+      totalAttempts: raw.total_attempts,
+      courseId: raw.course_id,
+      courseTitle: raw.course_title,
+      isDemo: false,
+    })),
+    error: unwrapped.error,
+  };
 }
 
 // POST /api/v1/classrooms/join
@@ -81,6 +125,7 @@ export async function reinforceClassroomApi(
   classroomId: string,
   payload: {
     terms: Array<{ term: string; item_id?: string; item_kind?: string }>;
+    target?: "all" | "struggling";
     game_key?: string;
     title?: string;
     message?: string;

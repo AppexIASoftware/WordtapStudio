@@ -48,6 +48,18 @@ export function useCohortForm({
     ];
   });
   const [weeklyGoal, setWeeklyGoal] = useState(initialClassroom?.weeklyGoalWords || 50);
+  const [autoReinforceEnabled, setAutoReinforceEnabled] = useState(
+    Boolean(initialClassroom?.autoReinforce?.enabled)
+  );
+  const [autoReinforceMinFail, setAutoReinforceMinFail] = useState(
+    initialClassroom?.autoReinforce?.minFail ?? 40
+  );
+  const [autoReinforceCooldownH, setAutoReinforceCooldownH] = useState(
+    initialClassroom?.autoReinforce?.cooldownHours ?? 48
+  );
+  const [autoReinforceGameKey, setAutoReinforceGameKey] = useState(
+    initialClassroom?.autoReinforce?.gameKey || "match"
+  );
   const resolveTab = (raw: string | null): CohortTab => {
     if (raw === COHORT_TAB.CURRICULUM) return COHORT_TAB.CURRICULUM;
     if (raw === COHORT_TAB.HISTORY) return COHORT_TAB.HISTORY;
@@ -79,6 +91,10 @@ export function useCohortForm({
         setSelectedGameTypes(initialClassroom.activeGames);
       }
       setWeeklyGoal(initialClassroom.weeklyGoalWords || 50);
+      setAutoReinforceEnabled(Boolean(initialClassroom.autoReinforce?.enabled));
+      setAutoReinforceMinFail(initialClassroom.autoReinforce?.minFail ?? 40);
+      setAutoReinforceCooldownH(initialClassroom.autoReinforce?.cooldownHours ?? 48);
+      setAutoReinforceGameKey(initialClassroom.autoReinforce?.gameKey || "match");
       setIsEditing(initialMode !== "view");
     }
   }
@@ -229,6 +245,10 @@ export function useCohortForm({
       setName(initialClassroom.name);
       setLevel(initialClassroom.level);
       setWeeklyGoal(initialClassroom.weeklyGoalWords || 50);
+      setAutoReinforceEnabled(Boolean(initialClassroom.autoReinforce?.enabled));
+      setAutoReinforceMinFail(initialClassroom.autoReinforce?.minFail ?? 40);
+      setAutoReinforceCooldownH(initialClassroom.autoReinforce?.cooldownHours ?? 48);
+      setAutoReinforceGameKey(initialClassroom.autoReinforce?.gameKey || "match");
       const assigned =
         initialClassroom.assignedCourses && initialClassroom.assignedCourses.length > 0
           ? initialClassroom.assignedCourses
@@ -268,6 +288,14 @@ export function useCohortForm({
     customGames,
     weeklyGoal,
     setWeeklyGoal,
+    autoReinforceEnabled,
+    setAutoReinforceEnabled,
+    autoReinforceMinFail,
+    setAutoReinforceMinFail,
+    autoReinforceCooldownH,
+    setAutoReinforceCooldownH,
+    autoReinforceGameKey,
+    setAutoReinforceGameKey,
     activeTab,
     isSubmitting,
     setIsSubmitting,

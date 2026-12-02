@@ -15,6 +15,30 @@ export function StudentsProgressView() {
   const s = useStudentsProgress();
 
   if (s.viewMode === "create" || s.viewMode === "detail") {
+    if (s.viewMode === "detail" && !s.detailClassroom) {
+      return (
+        <div className="p-6 md:p-8 max-w-7xl mx-auto space-y-6">
+          <ToastNotification message={s.toastMessage} variant="emerald" />
+          {s.isLoadingClassrooms ? (
+            <CohortsSkeleton />
+          ) : (
+            <div className="p-8 rounded-2xl bg-card border border-border-default text-center space-y-3">
+              <p className="text-sm font-semibold text-white">
+                No se encontró el aula solicitada.
+              </p>
+              <button
+                type="button"
+                onClick={s.handleCloseWorkspace}
+                className="px-4 py-2 rounded-xl bg-emerald-brand text-canvas text-xs font-bold cursor-pointer"
+              >
+                Volver a Aulas
+              </button>
+            </div>
+          )}
+        </div>
+      );
+    }
+
     return (
       <div className="p-6 md:p-8 max-w-7xl mx-auto space-y-6">
         <ToastNotification message={s.toastMessage} variant="emerald" />

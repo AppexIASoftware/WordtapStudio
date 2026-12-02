@@ -37,10 +37,29 @@ export interface ClassroomStudent {
 }
 
 export interface StumbleItem {
+  itemId?: string;
+  itemKind?: string;
   term: string;
   failRate: string;
   desc: string;
+  affectedStudents?: number;
+  totalAttempts?: number;
+  courseId?: string;
+  courseTitle?: string;
   isDemo?: boolean;
+}
+
+export interface ClassroomCourseOption {
+  id: string;
+  title: string;
+}
+
+export interface AutoReinforceConfig {
+  enabled: boolean;
+  minFail: number;
+  cooldownHours: number;
+  gameKey: string;
+  lastRunAt?: string | null;
 }
 
 export interface Classroom {
@@ -49,10 +68,12 @@ export interface Classroom {
   code: string;
   courseId: string;
   courseTitle: string;
+  courses?: ClassroomCourseOption[];
   assignedCourses?: string[];
   assignedLessons?: string[] | null;
   activeGames?: string[];
   weeklyGoalWords?: number;
+  autoReinforce?: AutoReinforceConfig;
   level: string;
   created: string;
   studentsCount: number;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import {
   Activity,
@@ -31,17 +31,39 @@ type AdminStudentsTab =
 
 interface AdminStudentsViewProps {
   canConfigureSm2?: boolean;
+  canSendReinforce?: boolean;
   basePath?: string;
 }
 
 export function AdminStudentsView({
   canConfigureSm2 = true,
+  canSendReinforce = false,
   basePath = "/admin/students",
 }: AdminStudentsViewProps = {}) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<AdminStudentsTab>(
-    ADMIN_STUDENTS_TAB.DIRECTORY
-  );
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const tabFromUrl = searchParams.get("tab") === ADMIN_STUDENTS_TAB.DIAGNOSTICS
+    ? ADMIN_STUDENTS_TAB.DIAGNOSTICS
+    : ADMIN_STUDENTS_TAB.DIRECTORY;
+  const [activeTab, setActiveTab] = useState<AdminStudentsTab>(tabFromUrl);
+  const [prevTabFromUrl, setPrevTabFromUrl] = useState(tabFromUrl);
+  if (prevTabFromUrl !== tabFromUrl) {
+    setPrevTabFromUrl(tabFromUrl);
+    setActiveTab(tabFromUrl);
+  }
+
+  const handleTabChange = (nextTab: AdminStudentsTab) => {
+    setActiveTab(nextTab);
+    const params = new URLSearchParams(searchParams.toString());
+    if (nextTab === ADMIN_STUDENTS_TAB.DIRECTORY) {
+      params.delete("tab");
+    } else {
+      params.set("tab", nextTab);
+    }
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  };
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
 
@@ -202,7 +224,7 @@ export function AdminStudentsView({
       <div className="flex items-center gap-1.5 p-1 rounded-xl bg-card border border-border-default w-fit">
         <button
           type="button"
-          onClick={() => setActiveTab(ADMIN_STUDENTS_TAB.DIRECTORY)}
+          onClick={() => handleTabChange(ADMIN_STUDENTS_TAB.DIRECTORY)}
           className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
             activeTab === ADMIN_STUDENTS_TAB.DIRECTORY
               ? "bg-purple-600 text-white"
@@ -214,7 +236,7 @@ export function AdminStudentsView({
         </button>
         <button
           type="button"
-          onClick={() => setActiveTab(ADMIN_STUDENTS_TAB.DIAGNOSTICS)}
+          onClick={() => handleTabChange(ADMIN_STUDENTS_TAB.DIAGNOSTICS)}
           className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
             activeTab === ADMIN_STUDENTS_TAB.DIAGNOSTICS
               ? "bg-purple-600 text-white"
@@ -262,6 +284,7 @@ export function AdminStudentsView({
       ) : (
         <AdminDiagnosticsPanel
           canConfigureSm2={canConfigureSm2}
+          canSendReinforce={canSendReinforce}
           basePath={basePath}
           onPolicySaved={triggerToast}
         />

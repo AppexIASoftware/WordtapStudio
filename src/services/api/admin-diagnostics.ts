@@ -30,6 +30,19 @@ export interface ApiAdminGlobalCriticalTerm {
   total_attempts: number;
   fail_rate_percent: number;
   avg_ease_factor: number;
+  course_id?: string;
+  course_title?: string;
+}
+
+export interface ApiGlobalStumblesResponse {
+  terms: ApiAdminGlobalCriticalTerm[];
+  courses: Array<{ id: string; title: string }>;
+  policy?: ApiSm2Policy;
+  target_counts: {
+    all: number;
+    struggling: number;
+  };
+  threshold: number;
 }
 
 export interface ApiAdminAtRiskStudent {
@@ -38,6 +51,7 @@ export interface ApiAdminAtRiskStudent {
   email: string;
   learning_level: string;
   due_count: number;
+  total_attempts?: number;
   accuracy_percent: number;
   last_activity_date?: string | null;
 }
@@ -49,6 +63,7 @@ export interface ApiAdminGlobalDiagnostics {
   avg_accuracy_percent: number;
   at_risk_students_count: number;
   critical_threshold: number;
+  courses?: Array<{ id: string; title: string }>;
   critical_terms: ApiAdminGlobalCriticalTerm[];
   at_risk_students: ApiAdminAtRiskStudent[];
 }
@@ -81,6 +96,7 @@ export interface ApiAdminStudentVocabularyPage {
   total: number;
   limit: number;
   offset: number;
+  courses?: Array<{ id: string; title: string }>;
 }
 
 export interface ApiReinforceTermInput {
@@ -121,21 +137,58 @@ export async function saveAdminSm2PolicyApi(payload: ApiSm2Policy): Promise<{
 function buildVocabularyQueryPath(
   prefix: string,
   studentId: string,
-  params: { filter?: VocabFilter; q?: string; limit?: number; offset?: number }
+  params: { filter?: VocabFilter; q?: string; course_id?: string; limit?: number; offset?: number }
 ): string {
   const qs = new URLSearchParams();
   if (params.filter) qs.set("filter", params.filter);
   if (params.q) qs.set("q", params.q);
+  if (params.course_id) qs.set("course_id", params.course_id);
   if (params.limit) qs.set("limit", String(params.limit));
   if (typeof params.offset === "number") qs.set("offset", String(params.offset));
   const query = qs.toString();
   return `${API_V1_URL}/${prefix}/${encodeURIComponent(studentId)}/vocabulary${query ? `?${query}` : ""}`;
 }
 
+export async function getAdminGlobalStumblesApi(
+  params: { courseId?: string; level?: string; minFail?: number; q?: string } = {}
+): Promise<{
+  data: ApiGlobalStumblesResponse | null;
+  error: string | null;
+}> {
+  const qs = new URLSearchParams();
+  if (params.courseId) qs.set("course_id", params.courseId);
+  if (params.level) qs.set("level", params.level);
+  if (typeof params.minFail === "number") qs.set("min_fail", String(params.minFail));
+  if (params.q) qs.set("q", params.q);
+  const query = qs.toString();
+  return apiRequest<ApiGlobalStumblesResponse>(
+    `${API_V1_URL}/admin/students/stumbles${query ? `?${query}` : ""}`,
+    { cache: "no-store" }
+  );
+}
+
+export async function bulkReinforceAdminStudentsApi(payload: {
+  terms: ApiReinforceTermInput[];
+  course_id?: string;
+  level?: string;
+  target: "all" | "struggling";
+  game_key?: string;
+  title?: string;
+  message?: string;
+}): Promise<{
+  data: ApiReinforceResult | null;
+  error: string | null;
+}> {
+  return apiRequest<ApiReinforceResult>(`${API_V1_URL}/admin/students/reinforce`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
 async function postStudentReinforce(
   prefix: string,
   studentId: string,
-  payload: { terms: ApiReinforceTermInput[]; title?: string; message?: string }
+  payload: { terms: ApiReinforceTermInput[]; game_key?: string; title?: string; message?: string }
 ): Promise<{ data: ApiReinforceResult | null; error: string | null }> {
   return apiRequest<ApiReinforceResult>(
     `${API_V1_URL}/${prefix}/${encodeURIComponent(studentId)}/reinforce`,
@@ -145,7 +198,7 @@ async function postStudentReinforce(
 
 export async function getAdminStudentVocabularyApi(
   studentId: string,
-  params: { filter?: VocabFilter; q?: string; limit?: number; offset?: number } = {}
+  params: { filter?: VocabFilter; q?: string; course_id?: string; limit?: number; offset?: number } = {}
 ): Promise<{
   data: ApiAdminStudentVocabularyPage | null;
   error: string | null;
@@ -158,7 +211,7 @@ export async function getAdminStudentVocabularyApi(
 
 export async function reinforceAdminStudentApi(
   studentId: string,
-  payload: { terms: ApiReinforceTermInput[]; title?: string; message?: string }
+  payload: { terms: ApiReinforceTermInput[]; game_key?: string; title?: string; message?: string }
 ): Promise<{
   data: ApiReinforceResult | null;
   error: string | null;
@@ -178,7 +231,7 @@ export async function getTeacherStudentDetailApi(studentId: string): Promise<{
 
 export async function getTeacherStudentVocabularyApi(
   studentId: string,
-  params: { filter?: VocabFilter; q?: string; limit?: number; offset?: number } = {}
+  params: { filter?: VocabFilter; q?: string; course_id?: string; limit?: number; offset?: number } = {}
 ): Promise<{
   data: ApiAdminStudentVocabularyPage | null;
   error: string | null;
@@ -191,7 +244,7 @@ export async function getTeacherStudentVocabularyApi(
 
 export async function reinforceTeacherStudentApi(
   studentId: string,
-  payload: { terms: ApiReinforceTermInput[]; title?: string; message?: string }
+  payload: { terms: ApiReinforceTermInput[]; game_key?: string; title?: string; message?: string }
 ): Promise<{
   data: ApiReinforceResult | null;
   error: string | null;

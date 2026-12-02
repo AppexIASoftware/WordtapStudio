@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -9,22 +10,37 @@ import {
   Brain,
   CheckCircle2,
   Clock,
+  RefreshCw,
+  Sparkles,
   Users,
 } from "lucide-react";
-import { getAdminGlobalDiagnosticsApi } from "@/services/api";
+import {
+  getAdminGlobalDiagnosticsApi,
+  getAdminGlobalStumblesApi,
+} from "@/services/api";
+import {
+  CEFR_FILTER_LEVELS,
+  STUMBLE_THRESHOLD_OPTIONS,
+} from "@/features/reinforcement/constants";
 import { Sm2PolicyCard } from "./sm2-policy-card";
 
 interface DiagnosticsPanelProps {
   canConfigureSm2: boolean;
+  canSendReinforce?: boolean;
   basePath: string;
   onPolicySaved: (msg: string) => void;
 }
 
 export function AdminDiagnosticsPanel({
   canConfigureSm2,
+  canSendReinforce = false,
   basePath,
   onPolicySaved,
 }: DiagnosticsPanelProps) {
+  const [courseFilter, setCourseFilter] = useState("");
+  const [levelFilter, setLevelFilter] = useState("");
+  const [minFailFilter, setMinFailFilter] = useState<number | undefined>(undefined);
+
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["admin", "students", "global-diagnostics"],
     queryFn: async () => {
@@ -33,6 +49,31 @@ export function AdminDiagnosticsPanel({
         throw new Error(
           res.error || "No se pudo cargar el diagnóstico global."
         );
+      }
+      return res.data;
+    },
+  });
+
+  const hasCustomFilter = Boolean(courseFilter || levelFilter || minFailFilter !== undefined);
+
+  const stumblesQuery = useQuery({
+    queryKey: [
+      "admin",
+      "students",
+      "global-stumbles",
+      courseFilter,
+      levelFilter,
+      minFailFilter ?? "default",
+    ],
+    enabled: Boolean(data) && hasCustomFilter,
+    queryFn: async () => {
+      const res = await getAdminGlobalStumblesApi({
+        courseId: courseFilter || undefined,
+        level: levelFilter || undefined,
+        minFail: minFailFilter,
+      });
+      if (res.error || !res.data) {
+        throw new Error(res.error || "No se pudieron filtrar los términos críticos.");
       }
       return res.data;
     },
@@ -69,6 +110,17 @@ export function AdminDiagnosticsPanel({
   }
 
   const { diagnostics, policy } = data;
+  const activeThreshold = minFailFilter ?? diagnostics.critical_threshold;
+  const displayedTerms = hasCustomFilter
+    ? stumblesQuery.data?.terms ?? diagnostics.critical_terms
+    : diagnostics.critical_terms;
+  const courseOptions = stumblesQuery.data?.courses ?? diagnostics.courses ?? [];
+  const reinforceQuery = new URLSearchParams();
+  if (courseFilter) reinforceQuery.set("courseId", courseFilter);
+  if (levelFilter) reinforceQuery.set("level", levelFilter);
+  if (minFailFilter !== undefined) reinforceQuery.set("minFail", String(minFailFilter));
+  const reinforceQs = reinforceQuery.toString();
+  const reinforceHref = `${basePath}/reinforce${reinforceQs ? `?${reinforceQs}` : ""}`;
 
   return (
     <div className="space-y-6">
@@ -138,26 +190,93 @@ export function AdminDiagnosticsPanel({
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="p-5 rounded-2xl bg-card border border-border-default space-y-4">
-          <div>
-            <h3 className="text-sm font-bold text-white">
-              Términos Críticos Globales
-            </h3>
-            <p className="text-xs text-slate-muted">
-              Palabras con tasa de fallo igual o superior al{" "}
-              {diagnostics.critical_threshold}% en toda la plataforma.
-            </p>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 className="text-sm font-bold text-white">
+                Términos Críticos Globales
+              </h3>
+              <p className="text-xs text-slate-muted">
+                Palabras con fallo{" "}
+                {activeThreshold < 0 ? "o marcadas con dificultad" : `≥ ${activeThreshold}%`} en
+                la plataforma.
+              </p>
+            </div>
+            {canSendReinforce && (
+              <Link
+                href={reinforceHref}
+                className="px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 text-xs font-semibold flex items-center gap-1.5 transition-colors shrink-0"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Generar Sesión de Refuerzo</span>
+              </Link>
+            )}
           </div>
 
-          {diagnostics.critical_terms.length === 0 ? (
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border-default">
+            {courseOptions.length > 0 && (
+              <select
+                aria-label="Filtrar términos críticos por curso"
+                value={courseFilter}
+                onChange={(e) => setCourseFilter(e.target.value)}
+                className="px-2.5 py-1.5 rounded-xl bg-canvas border border-border-default text-xs text-white outline-none focus:border-purple-400 max-w-[200px]"
+              >
+                <option value="">Todos los cursos ({courseOptions.length})</option>
+                {courseOptions.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.title}
+                  </option>
+                ))}
+              </select>
+            )}
+            <select
+              aria-label="Filtrar términos críticos por nivel"
+              value={levelFilter}
+              onChange={(e) => setLevelFilter(e.target.value)}
+              className="px-2.5 py-1.5 rounded-xl bg-canvas border border-border-default text-xs text-white outline-none focus:border-purple-400"
+            >
+              <option value="">Todos los niveles</option>
+              {CEFR_FILTER_LEVELS.map((lvl) => (
+                <option key={lvl} value={lvl}>
+                  Nivel {lvl}
+                </option>
+              ))}
+            </select>
+            <div className="flex items-center gap-1 bg-canvas border border-border-default rounded-xl p-0.5">
+              {STUMBLE_THRESHOLD_OPTIONS.map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setMinFailFilter(opt.value)}
+                  className={`px-2 py-1 rounded-lg text-[11px] font-medium cursor-pointer ${
+                    activeThreshold === opt.value
+                      ? "bg-amber-500/20 text-amber-300 font-bold"
+                      : "text-slate-muted hover:text-white"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => void (hasCustomFilter ? stumblesQuery.refetch() : refetch())}
+              className="p-1.5 rounded-xl bg-canvas border border-border-default text-slate-300 hover:text-white cursor-pointer"
+              title="Actualizar términos"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${stumblesQuery.isFetching ? "animate-spin" : ""}`} />
+            </button>
+          </div>
+
+          {displayedTerms.length === 0 ? (
             <div className="p-4 rounded-xl bg-canvas border border-border-default flex items-center gap-2 text-xs text-slate-300">
               <CheckCircle2 className="w-4 h-4 text-emerald-brand shrink-0" />
               <span>
-                Sin términos críticos sobre el umbral configurado actualmente.
+                Sin términos críticos para los filtros actuales.
               </span>
             </div>
           ) : (
             <div className="space-y-2">
-              {diagnostics.critical_terms.map((ct) => (
+              {displayedTerms.map((ct) => (
                 <div
                   key={`${ct.item_kind}:${ct.item_id}:${ct.term}`}
                   className="p-3 rounded-xl bg-canvas border border-border-default flex items-center justify-between gap-3 text-xs"
@@ -169,7 +288,7 @@ export function AdminDiagnosticsPanel({
                     <p className="text-[11px] text-slate-muted truncate">
                       {ct.translation || "Sin traducción"} ·{" "}
                       {ct.affected_students} alumno(s) · {ct.total_attempts}{" "}
-                      intentos
+                      intentos{ct.course_title ? ` · ${ct.course_title}` : ""}
                     </p>
                   </div>
                   <span className="px-2.5 py-1 rounded-full text-[11px] font-mono bg-rose-500/10 text-rose-400 border border-rose-500/20 shrink-0">
@@ -218,7 +337,7 @@ export function AdminDiagnosticsPanel({
                       {st.due_count} pendientes
                     </span>
                     <span className="px-2 py-0.5 rounded-full text-[11px] font-mono bg-card border border-border-default text-slate-light">
-                      {st.accuracy_percent}%
+                      {st.total_attempts === 0 ? "Sin intentos" : `${st.accuracy_percent}%`}
                     </span>
                     <ArrowUpRight className="w-3.5 h-3.5 text-slate-muted" />
                   </div>

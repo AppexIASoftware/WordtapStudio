@@ -248,6 +248,10 @@ export interface CreateClassroomPayload {
   game_ids?: string[];
   weekly_goal_words?: number;
   description?: string;
+  auto_reinforce_enabled?: boolean;
+  auto_reinforce_min_fail?: number;
+  auto_reinforce_cooldown_hours?: number;
+  auto_reinforce_game_key?: string;
 }
 
 export interface UpdateClassroomPayload {
@@ -259,6 +263,10 @@ export interface UpdateClassroomPayload {
   game_ids?: string[];
   weekly_goal_words?: number;
   description?: string;
+  auto_reinforce_enabled?: boolean;
+  auto_reinforce_min_fail?: number;
+  auto_reinforce_cooldown_hours?: number;
+  auto_reinforce_game_key?: string;
 }
 
 export interface JoinClassroomPayload {

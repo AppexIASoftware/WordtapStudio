@@ -1,72 +1,113 @@
 "use client";
 
 import { DollarSign } from "lucide-react";
-import { AdminMonetizationConfig, TeacherCoursePricing } from "../types";
+import {
+  AdminBillingPaymentsSummary,
+  AdminMonetizationConfig,
+  TeacherCoursePricing,
+} from "../types";
 
-/** Sub-tab 3: liquidación de regalías y precios de cursos. */
+/** Sub-tab 3: liquidación de regalías, pagos reales y precios de cursos. */
 interface EarningsTabProps {
   config: AdminMonetizationConfig;
   courses: TeacherCoursePricing[];
+  paymentsSummary: AdminBillingPaymentsSummary | null;
   onSelectCourse: (course: TeacherCoursePricing) => void;
-  onRequestPayout: () => void;
 }
 
-export function EarningsTab({ config, courses, onSelectCourse, onRequestPayout }: EarningsTabProps) {
+export function EarningsTab({
+  config,
+  courses,
+  paymentsSummary,
+  onSelectCourse,
+}: EarningsTabProps) {
+  const usdTotal = ((paymentsSummary?.total_approved_usd_cents ?? 0) / 100).toFixed(2);
+  const penTotal = ((paymentsSummary?.total_approved_pen_cents ?? 0) / 100).toFixed(2);
+  const activeSubs = paymentsSummary?.active_subscriptions ?? 0;
+  const trialingSubs = paymentsSummary?.trialing_subscriptions ?? 0;
+  const payments = paymentsSummary?.payments ?? [];
   return (
     <div className="space-y-6">
       {/* 3 Metric Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         <div className="p-5 rounded-2xl bg-card border border-border-default space-y-2 shadow-card-soft">
           <span className="text-[10px] font-mono text-slate-subtle uppercase">
-            Saldo Acumulado Disponible
+            Suscripciones PayPal Activas / Trial
           </span>
-          <h3 className="text-2xl font-black text-emerald-brand font-mono">$1,245.80 USD</h3>
-          <p className="text-xs text-slate-400">Listo para liquidación</p>
+          <h3 className="text-2xl font-black text-emerald-brand font-mono">
+            {activeSubs} / {trialingSubs}
+          </h3>
+          <p className="text-xs text-slate-400">Activas vs en prueba gratuita</p>
         </div>
         <div className="p-5 rounded-2xl bg-card border border-border-default space-y-2 shadow-card-soft">
           <span className="text-[10px] font-mono text-slate-subtle uppercase">
-            Ventas Directas de Cursos
+            Ingresos Suscripción (PayPal USD)
           </span>
-          <h3 className="text-2xl font-black text-white font-mono">$890.00 USD</h3>
+          <h3 className="text-2xl font-black text-white font-mono">${usdTotal} USD</h3>
           <p className="text-xs text-mint-brand font-medium">
-            Comisión {config.teacherSplit}% neta
+            Tarifa actual: ${config.subPriceUsd.toFixed(2)} USD / mes
           </p>
         </div>
         <div className="p-5 rounded-2xl bg-card border border-border-default space-y-2 shadow-card-soft">
           <span className="text-[10px] font-mono text-slate-subtle uppercase">
-            Pool de Suscripción Global
+            Ventas Directas (PEN)
           </span>
-          <h3 className="text-2xl font-black text-amber-brand font-mono">$355.80 USD</h3>
-          <p className="text-xs text-slate-400">Por 1,420 lecciones completadas</p>
+          <h3 className="text-2xl font-black text-amber-brand font-mono">S/ {penTotal} PEN</h3>
+          <p className="text-xs text-slate-400">Split docente {config.teacherSplit}%</p>
         </div>
       </div>
 
-      {/* Estado de Cuenta Stripe Connect */}
-      <div className="p-6 rounded-2xl bg-card border border-border-default shadow-card-soft flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-purple-500/10 border border-purple-500/30 text-purple-400 flex items-center justify-center font-bold font-mono text-lg flex-shrink-0">
-            S
-          </div>
+      {/* Historial Real de Pagos */}
+      <div className="p-6 rounded-2xl bg-card border border-border-default shadow-card-soft space-y-4">
+        <div className="flex items-center justify-between">
           <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold text-white">Cuenta Stripe Connect Activa</h3>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-brand/20 text-emerald-brand font-bold">
-                Verificada
-              </span>
-            </div>
+            <h3 className="text-sm font-bold text-white flex items-center gap-2">
+              <DollarSign size={16} className="text-emerald-brand" />
+              <span>Pagos y Suscripciones Recientes (WordtapAPI)</span>
+            </h3>
             <p className="text-xs text-slate-muted mt-0.5">
-              Liquidaciones directas a BBVA Banco Continental • Cuenta terminada en 4482
+              Movimientos reales registrados en orders y subscriptions.
             </p>
           </div>
         </div>
-
-        <button
-          type="button"
-          onClick={onRequestPayout}
-          className="px-5 py-2.5 rounded-xl bg-emerald-brand text-canvas font-bold text-xs hover:bg-mint-brand transition-colors cursor-pointer shadow-glow-emerald"
-        >
-          Solicitar Liquidación ($1,245.80)
-        </button>
+        <div className="rounded-xl border border-border-default overflow-hidden">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-card-hover/80 text-slate-subtle border-b border-border-default font-mono uppercase text-[10px]">
+              <tr>
+                <th className="p-3">Estudiante</th>
+                <th className="p-3">Concepto</th>
+                <th className="p-3">Pasarela</th>
+                <th className="p-3">Monto</th>
+                <th className="p-3">Estado</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border-default font-medium">
+              {payments.length === 0 ? (
+                <tr>
+                  <td colSpan={5} className="p-4 text-center text-slate-400">
+                    Aún no hay pagos registrados en el servidor.
+                  </td>
+                </tr>
+              ) : (
+                payments.map((p) => (
+                  <tr key={p.id} className="hover:bg-card-hover/50 transition-colors">
+                    <td className="p-3">
+                      <div className="font-bold text-white">{p.user_name || p.user_id}</div>
+                      {p.user_email && <div className="text-[11px] text-slate-400">{p.user_email}</div>}
+                    </td>
+                    <td className="p-3 text-slate-200">{p.product_title}</td>
+                    <td className="p-3 font-mono uppercase text-emerald-brand">{p.provider}</td>
+                    <td className="p-3 font-mono font-bold text-white">
+                      {p.currency === "USD" ? "$" : "S/ "}
+                      {(p.amount_cents / 100).toFixed(2)} {p.currency}
+                    </td>
+                    <td className="p-3 font-mono text-[11px]">{p.status}</td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {/* Cursos de mi Autoría: Precios Standalone & Split */}

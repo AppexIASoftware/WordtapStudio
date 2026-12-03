@@ -62,7 +62,7 @@ export function PricingTierFields({
                   Suscripción Pro
                 </span>
                 <span className="text-[10px] text-amber-200/80 mt-0.5 block">
-                  $9.99/mes Stripe
+                  Suscripción vía PayPal
                 </span>
               </div>
             </button>
@@ -100,7 +100,7 @@ export function PricingTierFields({
                 <span>Incluido en Suscripción Pro Mensual</span>
               </div>
               <p className="leading-snug text-slate-300">
-                Desbloqueado automáticamente para todos los estudiantes con membresía Pro ($9.99/mes).
+                Desbloqueado automáticamente para todos los estudiantes con membresía WordTap Pro activa vía PayPal.
               </p>
             </div>
           ) : (

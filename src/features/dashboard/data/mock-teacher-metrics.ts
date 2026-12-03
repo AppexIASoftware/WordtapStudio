@@ -36,12 +36,12 @@ export const TEACHER_KPIS: TeacherKPI[] = [
   {
     id: "kpi-revenue",
     title: "Ventas & Suscripciones",
-    badgeText: "Stripe",
+    badgeText: "PayPal",
     badgeVariant: "emerald",
     value: "$6,480",
     subValue: "USD",
     footerDotColor: "bg-emerald-brand",
-    footerText: "Cursos $19.99 + Mensual $9.99",
+    footerText: "Cursos + Mensual vía PayPal",
   },
 ];
 

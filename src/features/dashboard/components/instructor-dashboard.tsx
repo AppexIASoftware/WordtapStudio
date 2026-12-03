@@ -116,7 +116,7 @@ export function InstructorDashboard() {
           <div className="flex items-center justify-between text-slate-muted text-xs font-medium">
             <span>Ventas & Suscripciones</span>
             <span className="text-emerald-brand bg-emerald-brand/10 px-2 py-0.5 rounded-full font-mono text-[10px] font-bold">
-              Stripe
+              PayPal
             </span>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
@@ -125,7 +125,7 @@ export function InstructorDashboard() {
           </div>
           <div className="mt-3 flex items-center gap-1.5 text-[11px] text-slate-muted">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-brand" />
-            <span>Cursos $19.99 + Mensual $9.99</span>
+            <span>Cursos + Mensual vía PayPal</span>
           </div>
         </div>
       </div>

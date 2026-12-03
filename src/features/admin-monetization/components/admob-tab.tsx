@@ -89,7 +89,7 @@ export function AdmobTab({ admob, setAdmob, onSavePolicy, onSimulateAd, onToast 
             <div>
               <h4 className="text-xs font-bold text-white">Banners Inferiores en Catálogo (320x50)</h4>
               <p className="text-[11px] text-slate-muted">
-                Muestra banners fijos al pie de la pantalla en la vista Home y Catálogo de lecciones para usuarios gratuitos.
+                Muestra banners fijos al pie de la pantalla en la vista Home y detalle de cursos para usuarios gratuitos.
               </p>
             </div>
             <label className="relative inline-flex items-center cursor-pointer">

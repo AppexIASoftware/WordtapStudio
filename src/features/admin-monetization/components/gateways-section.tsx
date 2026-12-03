@@ -1,6 +1,6 @@
 "use client";
 
-import { Play, CreditCard } from "lucide-react";
+import { CreditCard } from "lucide-react";
 import { AdminMonetizationConfig, GatewayFilter } from "../types";
 
 /** Mapeo de precios canónicos a los identificadores de cada pasarela. */
@@ -21,12 +21,23 @@ export function GatewaysSection({ config, setConfig, selectedGateway, setSelecte
             <span>Configuración de Pasarelas de Pago & Identificadores de Tienda</span>
           </h3>
           <p className="text-xs text-slate-muted mt-0.5">
-            Vinculación entre el precio base canónico (${config.subPrice.toFixed(2)} USD) y los identificadores de producto en cada pasarela.
+            Tarifa visible S/ {config.subPrice.toFixed(2)} PEN • Cobro PayPal ${config.subPriceUsd.toFixed(2)} USD (tasa {config.exchangeRatePen.toFixed(2)}).
           </p>
         </div>
 
         {/* Selector de Pasarelas */}
         <div className="flex items-center gap-1 bg-canvas p-1 rounded-xl border border-border-default text-xs font-mono">
+          <button
+            type="button"
+            onClick={() => setSelectedGateway("paypal")}
+            className={`px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
+              selectedGateway === "paypal"
+                ? "bg-emerald-brand text-canvas"
+                : "text-slate-muted hover:text-white"
+            }`}
+          >
+            PayPal
+          </button>
           <button
             type="button"
             onClick={() => setSelectedGateway("stripe")}
@@ -76,6 +87,53 @@ export function GatewaysSection({ config, setConfig, selectedGateway, setSelecte
 
       {/* Grid de Cards de Pasarelas */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {/* PayPal Subscriptions */}
+        {(selectedGateway === "all" || selectedGateway === "paypal") && (
+          <div className="p-4 rounded-2xl bg-canvas border border-emerald-brand/40 space-y-3 relative">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="w-6 h-6 rounded-lg bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold font-mono text-xs">
+                  P
+                </span>
+                <strong className="text-white text-xs font-bold">PayPal Subscriptions</strong>
+              </div>
+              <span className="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-emerald-brand/20 text-emerald-brand border border-emerald-brand/30">
+                Suscripción Activa
+              </span>
+            </div>
+
+            <div className="space-y-2 text-xs font-mono">
+              <div>
+                <label className="block text-[9px] text-slate-subtle mb-0.5 uppercase">
+                  Modo de Cobro:
+                </label>
+                <div className="w-full bg-card border border-border-default rounded-lg px-2.5 py-1.5 text-[11px] text-slate-200">
+                  {config.gateways.paypal?.mode || "subscriptions"} ({config.gateways.paypal?.currency || "USD"})
+                </div>
+              </div>
+              <div>
+                <label className="block text-[9px] text-slate-subtle mb-0.5 uppercase">
+                  Precio Dinámico PayPal (USD):
+                </label>
+                <div className="w-full bg-card border border-border-default rounded-lg px-2.5 py-1.5 text-[11px] text-emerald-brand font-bold">
+                  ${config.subPriceUsd.toFixed(2)} USD (Trial {config.trialDays}d a $0.00)
+                </div>
+              </div>
+            </div>
+
+            <div className="pt-2 border-t border-border-default text-[10px] space-y-1 text-slate-400">
+              <div className="flex justify-between">
+                <span>Webhook Endpoint:</span>
+                <span className="text-slate-200 font-mono">/webhooks/payments/paypal</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Secretos:</span>
+                <span className="text-white font-mono">Solo en WordtapAPI (.env)</span>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Stripe */}
         {(selectedGateway === "all" || selectedGateway === "stripe") && (
           <div className="p-4 rounded-2xl bg-canvas border border-border-default space-y-3 relative">

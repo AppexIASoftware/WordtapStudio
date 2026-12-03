@@ -9,6 +9,16 @@ interface PlanTiersGridProps {
 }
 
 export function PlanTiersGrid({ config, setConfig }: PlanTiersGridProps) {
+  const updateSubscriptionRates = (nextPen: number, nextFx: number) => {
+    const safeFx = nextFx > 0 ? nextFx : 3.75;
+    setConfig({
+      ...config,
+      subPrice: nextPen,
+      exchangeRatePen: nextFx,
+      subPriceUsd: Math.max(1, Number((nextPen / safeFx).toFixed(2))),
+    });
+  };
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
       {/* Tier 1: Free */}
@@ -52,11 +62,11 @@ export function PlanTiersGrid({ config, setConfig }: PlanTiersGridProps) {
           <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-400">
             TIER 2 • TRIAL
           </span>
-          <span className="text-xs font-bold text-amber-400 font-mono">$0 Hold</span>
+          <span className="text-xs font-bold text-amber-400 font-mono">$0 PayPal Trial</span>
         </div>
         <h3 className="text-base font-bold text-white">Prueba Gratuita (Trial)</h3>
         <p className="text-xs text-slate-muted leading-relaxed">
-          Requiere tarjeta con hold de $0 (SetupIntent). Auto-renueva a mensual.
+          Validación en PayPal ($0.00 hoy). Auto-renueva a mensual al vencer.
         </p>
         <div className="pt-2 border-t border-border-default space-y-2 text-xs">
           <div>
@@ -78,8 +88,8 @@ export function PlanTiersGrid({ config, setConfig }: PlanTiersGridProps) {
             </div>
           </div>
           <div className="text-[11px] text-emerald-brand space-y-0.5 pt-1">
-            <div>• Hold $0 validación pasarela</div>
-            <div>• Reversión a Free si cancela</div>
+            <div>• $0.00 USD hoy vía PayPal Subscriptions</div>
+            <div>• 1 trial único por estudiante</div>
           </div>
         </div>
       </div>
@@ -91,41 +101,58 @@ export function PlanTiersGrid({ config, setConfig }: PlanTiersGridProps) {
             TIER 3 • RECURRENTE
           </span>
           <span className="text-xs font-bold text-emerald-brand font-mono">
-            ${config.subPrice.toFixed(2)} / mes
+            S/ {config.subPrice.toFixed(2)} / mes
           </span>
         </div>
         <h3 className="text-base font-bold text-white">Suscripción Mensual</h3>
         <p className="text-xs text-slate-muted leading-relaxed">
-          Acceso total sin anuncios a todo el catálogo y pool de regalías docentes.
+          Acceso total sin anuncios. Referencia visible en S/ y cobro vía PayPal en USD.
         </p>
         <div className="pt-2 border-t border-border-default space-y-2 text-xs">
-          <div>
-            <label className="block text-[10px] font-mono text-slate-subtle mb-1 uppercase">
-              Precio Base Canónico (USD):
-            </label>
-            <div className="relative">
-              <span className="absolute left-2.5 top-1.5 text-slate-400 font-mono font-bold text-xs">
-                $
-              </span>
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="block text-[9px] font-mono text-slate-subtle mb-1 uppercase">
+                Precio (S/ PEN):
+              </label>
+              <div className="relative">
+                <span className="absolute left-2 top-1.5 text-slate-400 font-mono font-bold text-[11px]">
+                  S/
+                </span>
+                <input
+                  type="number"
+                  step="0.50"
+                  min="5.00"
+                  max="500.00"
+                  value={config.subPrice}
+                  onChange={(e) => {
+                    const nextPen = parseFloat(e.target.value) || 29.9;
+                    updateSubscriptionRates(nextPen, config.exchangeRatePen);
+                  }}
+                  className="w-full bg-canvas border border-border-default rounded-lg pl-7 pr-2 py-1.5 text-xs text-white font-mono font-bold focus:border-emerald-brand focus:outline-none"
+                />
+              </div>
+            </div>
+            <div>
+              <label className="block text-[9px] font-mono text-slate-subtle mb-1 uppercase">
+                Tasa PEN / USD:
+              </label>
               <input
                 type="number"
-                step="0.50"
-                min="2.99"
-                max="49.99"
-                value={config.subPrice}
-                onChange={(e) =>
-                  setConfig({
-                    ...config,
-                    subPrice: parseFloat(e.target.value) || 9.99,
-                  })
-                }
-                className="w-full bg-canvas border border-border-default rounded-lg pl-6 pr-2.5 py-1.5 text-xs text-white font-mono font-bold focus:border-emerald-brand focus:outline-none"
+                step="0.05"
+                min="1.00"
+                max="20.00"
+                value={config.exchangeRatePen}
+                onChange={(e) => {
+                  const nextFx = parseFloat(e.target.value) || 3.75;
+                  updateSubscriptionRates(config.subPrice, nextFx);
+                }}
+                className="w-full bg-canvas border border-border-default rounded-lg px-2.5 py-1.5 text-xs text-amber-300 font-mono font-bold focus:border-emerald-brand focus:outline-none"
               />
             </div>
           </div>
           <div className="text-[11px] text-mint-brand space-y-0.5 pt-1">
-            <div>• Vidas infinitas</div>
-            <div>• Sincronización offline y repaso adaptativo</div>
+            <div>• Cobro PayPal: ${config.subPriceUsd.toFixed(2)} USD / mes</div>
+            <div>• Vidas infinitas y catálogo completo</div>
           </div>
         </div>
       </div>

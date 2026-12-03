@@ -1,14 +1,20 @@
 import { AdminMonetizationConfig, AdMobConfig, TeacherCoursePricing } from "../types";
 
 export const INITIAL_MONETIZATION_CONFIG: AdminMonetizationConfig = {
-  subPrice: 9.99,
+  subPrice: 29.9,
+  subPriceUsd: 7.97,
+  exchangeRatePen: 3.75,
   trialDays: 7,
   freeLives: 5,
-  courseMin: 4.99,
-  courseMax: 99.99,
+  courseMin: 20.0,
+  courseMax: 199.9,
   teacherSplit: 70,
   platformSplit: 30,
   gateways: {
+    paypal: {
+      mode: "subscriptions",
+      currency: "USD",
+    },
     stripe: {
       subPriceId: "price_1PqX99WordtapMonthly",
       trialHoldId: "seti_1PqX88WordtapTrialHold",

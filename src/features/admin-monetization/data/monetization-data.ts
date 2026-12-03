@@ -15,18 +15,6 @@ export const INITIAL_MONETIZATION_CONFIG: AdminMonetizationConfig = {
       mode: "subscriptions",
       currency: "USD",
     },
-    stripe: {
-      subPriceId: "price_1PqX99WordtapMonthly",
-      trialHoldId: "seti_1PqX88WordtapTrialHold",
-    },
-    apple: {
-      productId: "com.wordtap.subscription.monthly.tier1",
-      tier: "10",
-    },
-    google: {
-      productId: "wordtap_sub_monthly",
-      basePlanId: "monthly-auto-renewing",
-    },
   },
 };
 

@@ -73,7 +73,7 @@ export function MonetizationHeader({ activeTab, onTabChange, onDeployRules }: Mo
             }`}
           >
             <Wallet size={13} />
-            <span>Mis Ganancias & Stripe (Docente)</span>
+            <span>Mis Ganancias & PayPal (Docente)</span>
           </button>
         </div>
 

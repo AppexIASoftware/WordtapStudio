@@ -1,21 +1,19 @@
 "use client";
 
 import { DollarSign } from "lucide-react";
-import { AdminMonetizationConfig, GatewayFilter } from "../types";
+import { AdminMonetizationConfig } from "../types";
 import { PlanTiersGrid } from "./plan-tiers-grid";
 import { RevenueSplitBox } from "./revenue-split-box";
 import { GatewaysSection } from "./gateways-section";
 
-/** Sub-tab 1: planes, reparto de ingresos y mapeo de pasarelas. */
+/** Sub-tab 1: planes, reparto de ingresos y pasarela activa. */
 interface PlansTabProps {
   config: AdminMonetizationConfig;
   setConfig: (next: AdminMonetizationConfig) => void;
-  selectedGateway: GatewayFilter;
-  setSelectedGateway: (next: GatewayFilter) => void;
   onDeployRules: () => void;
 }
 
-export function PlansTab({ config, setConfig, selectedGateway, setSelectedGateway, onDeployRules }: PlansTabProps) {
+export function PlansTab({ config, setConfig, onDeployRules }: PlansTabProps) {
   return (
     <div className="space-y-6">
       {/* Notice Bar */}
@@ -26,13 +24,13 @@ export function PlansTab({ config, setConfig, selectedGateway, setSelectedGatewa
           </div>
           <div>
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <span>Configuración Canónica de Precios & Mapeo de Pasarelas</span>
+              <span>Configuración Canónica de Precios & Pasarela PayPal</span>
               <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-emerald-brand/20 text-emerald-brand font-bold">
                 Dinámico
               </span>
             </h3>
             <p className="text-[11px] text-slate-muted">
-              Edita tarifas base sin alterar manualmente la BD y sincroniza los SKUs con Stripe, Apple StoreKit y Google Play.
+              Edita tarifas base y tipo de cambio referencial sin alterar manualmente la BD; todos los cobros operan vía PayPal Subscriptions.
             </p>
           </div>
         </div>
@@ -46,12 +44,7 @@ export function PlansTab({ config, setConfig, selectedGateway, setSelectedGatewa
       </div>
       <PlanTiersGrid config={config} setConfig={setConfig} />
       <RevenueSplitBox config={config} setConfig={setConfig} />
-      <GatewaysSection
-        config={config}
-        setConfig={setConfig}
-        selectedGateway={selectedGateway}
-        setSelectedGateway={setSelectedGateway}
-      />
+      <GatewaysSection config={config} />
     </div>
   );
 }

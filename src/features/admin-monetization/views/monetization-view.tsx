@@ -5,7 +5,6 @@ import {
   AdminBillingPaymentsSummary,
   AdminMonetizationConfig,
   AdMobConfig,
-  GatewayFilter,
   TeacherCoursePricing,
 } from "../types";
 import {
@@ -35,7 +34,6 @@ export function MonetizationView() {
     MONETIZATION_TABS,
     "plans"
   );
-  const [selectedGateway, setSelectedGateway] = useState<GatewayFilter>("paypal");
 
   // Configuración de Planes
   const [config, setConfig] = useState<AdminMonetizationConfig>(INITIAL_MONETIZATION_CONFIG);
@@ -66,8 +64,10 @@ export function MonetizationView() {
             ...prev,
             ...plans_config,
             gateways: {
-              ...prev.gateways,
-              ...(plans_config.gateways ?? {}),
+              paypal: {
+                ...prev.gateways.paypal,
+                ...(plans_config.gateways?.paypal ?? {}),
+              },
             },
           }));
           if (admob_config) {
@@ -170,8 +170,6 @@ export function MonetizationView() {
         <PlansTab
           config={config}
           setConfig={setConfig}
-          selectedGateway={selectedGateway}
-          setSelectedGateway={setSelectedGateway}
           onDeployRules={handleDeployRules}
         />
       )}

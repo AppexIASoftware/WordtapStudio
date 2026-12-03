@@ -3,18 +3,6 @@ export interface GatewayConfig {
     mode: string;
     currency: string;
   };
-  stripe: {
-    subPriceId: string;
-    trialHoldId: string;
-  };
-  apple: {
-    productId: string;
-    tier: string;
-  };
-  google: {
-    productId: string;
-    basePlanId: string;
-  };
 }
 
 export interface AdminMonetizationConfig {
@@ -71,6 +59,3 @@ export interface TeacherCoursePricing {
 
 /** Sub-tab activo de la sección. */
 export type MonetizationTab = "plans" | "admob" | "teacher";
-
-/** Pasarela que se está inspeccionando en el mapeo de precios. */
-export type GatewayFilter = "all" | "paypal" | "stripe" | "apple" | "google";

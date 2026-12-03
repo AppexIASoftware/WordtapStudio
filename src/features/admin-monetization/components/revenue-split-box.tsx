@@ -64,13 +64,13 @@ export function RevenueSplitBox({ config, setConfig }: RevenueSplitBoxProps) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1 text-xs">
         <div className="p-3 rounded-xl bg-canvas border border-border-default space-y-1">
           <span className="text-slate-subtle font-mono text-[10px]">
-            PAGO AL DOCENTE (STRIPE CONNECT):
+            LIQUIDACIÓN AL DOCENTE (PAYPAL):
           </span>
           <p className="text-sm font-bold text-white">
             {config.teacherSplit}% del valor neto recaudado
           </p>
           <p className="text-[11px] text-slate-400">
-            Transferencias automatizadas quincenales vía Stripe Connect Payouts.
+            Liquidación quincenal neta sobre ventas gestionadas mediante PayPal.
           </p>
         </div>
         <div className="p-3 rounded-xl bg-canvas border border-border-default space-y-1">

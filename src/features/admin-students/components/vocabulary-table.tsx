@@ -198,7 +198,7 @@ export function StudentVocabularyTable({
                     </td>
                     <td className="px-4 py-3">
                       <p className="font-mono text-slate-light font-semibold">
-                        {accuracyPct}% acierto
+                        {row.times_seen > 0 ? `${accuracyPct}% acierto` : "Sin intentos"}
                       </p>
                       <p className="text-[11px] text-slate-muted font-mono">
                         {row.times_correct}/{row.times_seen} intentos

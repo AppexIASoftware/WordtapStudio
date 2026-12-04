@@ -29,6 +29,7 @@ export interface ClassroomStudent {
   streak: string;
   words: number;
   accuracy: string;
+  hasActivity?: boolean;
   enrolledAt: string;
   lastActive: string;
   payStatus: "subscription" | "trial" | "free" | "course_purchased";

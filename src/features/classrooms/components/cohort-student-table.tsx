@@ -5,6 +5,11 @@ import { ClassroomStudent } from "@/features/classrooms/types";
 
 export type CohortStudentFilter = "all" | "subscription" | "trial" | "free" | "stumbled";
 
+export function isClassroomStudentStruggling(st: ClassroomStudent): boolean {
+  const hasActivity = st.hasActivity ?? (st.words > 0 || parseInt(st.accuracy, 10) > 0);
+  return hasActivity && parseInt(st.accuracy, 10) < 75;
+}
+
 /** Filters classroom students by subscription plan, stumble threshold, and search query. */
 export function filterClassroomStudents(
   students: ClassroomStudent[],
@@ -15,7 +20,7 @@ export function filterClassroomStudents(
     if (filter === "subscription" && st.payStatus !== "subscription") return false;
     if (filter === "trial" && st.payStatus !== "trial") return false;
     if (filter === "free" && st.payStatus !== "free") return false;
-    if (filter === "stumbled" && parseInt(st.accuracy) >= 75) return false;
+    if (filter === "stumbled" && !isClassroomStudentStruggling(st)) return false;
 
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
@@ -60,7 +65,7 @@ export function CohortStudentTable({
     { id: "subscription", label: "Suscripción Activa", count: stats.sub },
     { id: "trial", label: "En Prueba", count: stats.trial },
     { id: "free", label: "Plan Gratuito", count: stats.free },
-    { id: "stumbled", label: "Rezagados (<75%)", count: students.filter((s) => parseInt(s.accuracy) < 75).length },
+    { id: "stumbled", label: "Rezagados (<75%)", count: students.filter(isClassroomStudentStruggling).length },
   ] as const;
 
   return (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AlertTriangle, Sparkles, CheckCircle2, RefreshCw, Users } from "lucide-react";
 import { ClassroomCourseOption, StumbleItem } from "@/features/classrooms/types";
 import { STUMBLE_THRESHOLD_OPTIONS } from "@/features/reinforcement/constants";
@@ -30,28 +30,12 @@ export function CohortStumbleCards({
   const [minFail, setMinFail] = useState<number>(40);
   const [isLoading, setIsLoading] = useState(false);
   const [filterError, setFilterError] = useState<string | null>(null);
-  const [fallbackActive, setFallbackActive] = useState(false);
   const [isCollapsed, toggleCollapsed] = usePersistedCollapse("wordtap_ui_collapsed_teacher_stumbles");
-
-  useEffect(() => {
-    if (!classroomId || isDemo || initialStumbles.length > 0) return;
-    let cancelled = false;
-    getClassroomStumblesApi(classroomId, { minFail: -1 }).then((res) => {
-      if (cancelled || res.error || !res.data || res.data.length === 0) return;
-      setStumbles(res.data);
-      setMinFail(-1);
-      setFallbackActive(true);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [classroomId, isDemo, initialStumbles.length]);
 
   const fetchFiltered = async (nextCourseId: string, nextMinFail: number) => {
     if (!classroomId || isDemo) return;
     setIsLoading(true);
     setFilterError(null);
-    setFallbackActive(false);
     const res = await getClassroomStumblesApi(classroomId, {
       courseId: nextCourseId || undefined,
       minFail: nextMinFail,
@@ -171,11 +155,6 @@ export function CohortStumbleCards({
 
       {filterError && (
         <p className="text-xs text-rose-400">{filterError}</p>
-      )}
-      {fallbackActive && (
-        <p className="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/25 rounded-xl px-3 py-1.5">
-          Sin términos ≥ 40% en esta aula; mostrando términos con dificultad activa (&lt;40%).
-        </p>
       )}
 
       {isLoading ? (

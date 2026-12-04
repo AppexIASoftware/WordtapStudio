@@ -15,12 +15,16 @@ interface EarningsTabProps {
   config: AdminMonetizationConfig;
   courses: TeacherCoursePricing[];
   paymentsSummary: AdminBillingPaymentsSummary | null;
+  onRefresh?: () => Promise<void> | void;
+  onNotify?: (msg: string) => void;
 }
 
 export function EarningsTab({
   config,
   courses,
   paymentsSummary,
+  onRefresh,
+  onNotify,
 }: EarningsTabProps) {
   const usdTotal = ((paymentsSummary?.total_approved_usd_cents ?? 0) / 100).toFixed(2);
   const activeSubs = paymentsSummary?.active_subscriptions ?? 0;
@@ -151,6 +155,8 @@ export function EarningsTab({
         config={config}
         courses={courses}
         paymentsSummary={paymentsSummary}
+        onRefresh={onRefresh}
+        onNotify={onNotify}
       />
     </div>
   );

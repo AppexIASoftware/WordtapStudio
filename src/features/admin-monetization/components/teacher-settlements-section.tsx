@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BookOpen, DollarSign, Users } from "lucide-react";
 import { InfoTooltip } from "@/components/ui/info-tooltip";
@@ -15,22 +16,29 @@ import {
   resolveSummarySplitCents,
 } from "../utils/payments-helpers";
 import { CoursePurchasesTable } from "./course-purchases-table";
+import { SettlePayoutModal, SettlePayoutTarget } from "./settle-payout-modal";
 
 interface TeacherSettlementsSectionProps {
   config: AdminMonetizationConfig;
   courses: TeacherCoursePricing[];
   paymentsSummary: AdminBillingPaymentsSummary | null;
+  onRefresh?: () => Promise<void> | void;
+  onNotify?: (msg: string) => void;
 }
 
-/** Apartado 2: finanzas exclusivas de Docentes (3 contenedores). */
+/** Apartado 2: finanzas exclusivas de Docentes (liquidación manual por Admin). */
 export function TeacherSettlementsSection({
   config,
   courses,
   paymentsSummary,
+  onRefresh,
+  onNotify,
 }: TeacherSettlementsSectionProps) {
+  const [settleTarget, setSettleTarget] = useState<SettlePayoutTarget | null>(null);
   const {
     grossCents: grossPenCents,
-    teacherCents: teacherPenCents,
+    pendingTeacherCents,
+    settledTeacherCents,
     platformCents: platformPenCents,
   } = resolveSummarySplitCents(paymentsSummary, config.teacherSplit);
 
@@ -48,14 +56,14 @@ export function TeacherSettlementsSection({
       <div className="flex flex-wrap items-center gap-2.5">
         <BookOpen size={16} className="text-amber-brand" />
         <h2 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
-          2. Docentes — Cursos &amp; Liquidación Directa
+          2. Docentes — Cursos &amp; Liquidación Manual
         </h2>
         <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
-          Split {config.teacherSplit}/{config.platformSplit}
+          Referencia {config.teacherSplit}/{config.platformSplit}
         </span>
         <InfoTooltip
-          title="Ventas Directas de Cursos"
-          description={`Liquidación sobre ventas vitalicias en S/ PEN vía PayPal. Cada orden guarda un snapshot del split (${config.teacherSplit}% docente / ${config.platformSplit}% WordTap) al momento de compra.`}
+          title="Ventas Directas & Liquidación Manual"
+          description={`PayPal cobra el 100% en S/ PEN equivalente (USD). El porcentaje (${config.teacherSplit}% docente / ${config.platformSplit}% WordTap) sirve como referencia para que el Administrador registre la entrega manual al docente.`}
         />
       </div>
 
@@ -73,12 +81,14 @@ export function TeacherSettlementsSection({
 
         <div className="p-5 rounded-2xl bg-card border border-border-default space-y-1.5 shadow-card-soft">
           <span className="text-[10px] font-mono text-slate-subtle uppercase">
-            A Liquidar Docentes ({config.teacherSplit}%)
+            Pendiente por Liquidar ({config.teacherSplit}%)
           </span>
           <h3 className="text-2xl font-black text-emerald-brand font-mono">
-            {formatPen(teacherPenCents)}
+            {formatPen(pendingTeacherCents)}
           </h3>
-          <p className="text-xs text-slate-400">Neto acumulado para autores</p>
+          <p className="text-xs text-slate-400">
+            Ya liquidado manualmente: {formatPen(settledTeacherCents)}
+          </p>
         </div>
 
         <div className="p-5 rounded-2xl bg-card border border-border-default space-y-1.5 shadow-card-soft">
@@ -109,6 +119,15 @@ export function TeacherSettlementsSection({
           orders={coursePurchasesByUser}
           fallbackSplitPct={config.teacherSplit}
           emptyMessage="Aún no hay compras directas de cursos registradas vía PayPal."
+          onSettleOrder={(row, teacherCents) =>
+            setSettleTarget({
+              type: "order",
+              id: row.id,
+              title: `${row.product_title} (${row.user_name || row.user_id})`,
+              subtitle: `Docente: ${row.teacher_name || "Docente"}`,
+              amountCents: teacherCents,
+            })
+          }
         />
       </div>
 
@@ -133,9 +152,9 @@ export function TeacherSettlementsSection({
                 <th className="p-3 font-mono">Cursos</th>
                 <th className="p-3 font-mono">Ventas Directas</th>
                 <th className="p-3 font-mono">Bruto (PEN)</th>
-                <th className="p-3 font-mono">A Liquidar Docente</th>
+                <th className="p-3 font-mono">Por Liquidar</th>
                 <th className="p-3 font-mono">Retención WordTap</th>
-                <th className="p-3 text-right">Detalle</th>
+                <th className="p-3 text-right">Acciones</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border-default font-medium">
@@ -157,23 +176,47 @@ export function TeacherSettlementsSection({
                       {formatPen(t.grossPenCents)}
                     </td>
                     <td className="p-3 font-mono font-bold text-emerald-brand">
-                      {formatPen(t.teacherNetPenCents)}
+                      {formatPen(t.pendingPenCents)}
+                      {t.settledPenCents > 0 && (
+                        <div className="text-[10px] font-normal text-slate-400">
+                          Liquidado: {formatPen(t.settledPenCents)}
+                        </div>
+                      )}
                     </td>
                     <td className="p-3 font-mono text-amber-300">
                       {formatPen(t.platformPenCents)}
                     </td>
                     <td className="p-3 text-right">
-                      {t.teacherId ? (
-                        <Link
-                          href={`/admin/monetization/teachers/${encodeURIComponent(t.teacherId)}`}
-                          className="inline-flex items-center gap-1 text-xs text-emerald-brand hover:text-mint-brand font-semibold transition-colors"
-                        >
-                          <span>Ver finanzas</span>
-                          <ArrowRight size={13} />
-                        </Link>
-                      ) : (
-                        <span className="text-[11px] text-slate-500">Sin ID</span>
-                      )}
+                      <div className="inline-flex items-center gap-3">
+                        {t.teacherId && t.pendingPenCents > 0 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setSettleTarget({
+                                type: "teacher",
+                                id: t.teacherId,
+                                title: `Liquidar pendiente de ${t.teacherName}`,
+                                subtitle: `${t.totalSales} ventas acumuladas`,
+                                amountCents: t.pendingPenCents,
+                              })
+                            }
+                            className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-brand text-canvas hover:bg-mint-brand transition-colors cursor-pointer"
+                          >
+                            Liquidar
+                          </button>
+                        )}
+                        {t.teacherId ? (
+                          <Link
+                            href={`/admin/monetization/teachers/${encodeURIComponent(t.teacherId)}`}
+                            className="inline-flex items-center gap-1 text-xs text-emerald-brand hover:text-mint-brand font-semibold transition-colors"
+                          >
+                            <span>Ver finanzas</span>
+                            <ArrowRight size={13} />
+                          </Link>
+                        ) : (
+                          <span className="text-[11px] text-slate-500">Sin ID</span>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -182,6 +225,19 @@ export function TeacherSettlementsSection({
           </table>
         </div>
       </div>
+
+      <SettlePayoutModal
+        target={settleTarget}
+        onClose={() => setSettleTarget(null)}
+        onSettled={async (count) => {
+          onNotify?.(
+            count > 0
+              ? `Liquidación registrada (${count} ${count === 1 ? "orden" : "órdenes"}).`
+              : "No había órdenes pendientes por liquidar."
+          );
+          await onRefresh?.();
+        }}
+      />
     </section>
   );
 }

@@ -16,6 +16,8 @@ export interface OverviewCourseRow {
   revenue_cents: number;
   teacher_revenue_cents?: number;
   platform_revenue_cents?: number;
+  pending_teacher_revenue_cents?: number;
+  settled_teacher_revenue_cents?: number;
   author_id?: string;
   author_name: string;
 }
@@ -63,5 +65,36 @@ export async function getMonetizationTeacherDetailApi(teacherId: string): Promis
   return apiRequest<TeacherMonetizationDetailResponse>(
     `${API_V1_URL}/admin/monetization/teachers/${encodeURIComponent(teacherId)}`,
     { cache: "no-store" }
+  );
+}
+
+export interface SettlePayoutResponse {
+  settled: boolean;
+  settled_count: number;
+}
+
+export async function settleMonetizationOrderApi(
+  orderId: string,
+  reference: string
+): Promise<{ data: SettlePayoutResponse | null; error: string | null }> {
+  return apiRequest<SettlePayoutResponse>(
+    `${API_V1_URL}/admin/monetization/orders/${encodeURIComponent(orderId)}/settle`,
+    {
+      method: "POST",
+      body: JSON.stringify({ reference }),
+    }
+  );
+}
+
+export async function settleMonetizationTeacherApi(
+  teacherId: string,
+  reference: string
+): Promise<{ data: SettlePayoutResponse | null; error: string | null }> {
+  return apiRequest<SettlePayoutResponse>(
+    `${API_V1_URL}/admin/monetization/teachers/${encodeURIComponent(teacherId)}/settle`,
+    {
+      method: "POST",
+      body: JSON.stringify({ reference }),
+    }
   );
 }

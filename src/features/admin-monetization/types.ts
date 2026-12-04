@@ -25,6 +25,9 @@ export interface AdminBillingPaymentRow {
   user_email: string;
   product_type: string;
   product_title: string;
+  course_id?: string | null;
+  teacher_id?: string;
+  teacher_name?: string;
   provider: string;
   provider_checkout_id?: string | null;
   subscription_status?: string;
@@ -32,6 +35,9 @@ export interface AdminBillingPaymentRow {
   teacher_split_pct?: number;
   teacher_amount_cents?: number;
   platform_amount_cents?: number;
+  payout_status?: string;
+  settled_at?: string | null;
+  payout_reference?: string | null;
   currency: string;
   status: string;
   attempts?: number;
@@ -44,6 +50,8 @@ export interface AdminBillingPaymentsSummary {
   trialing_subscriptions: number;
   total_approved_pen_cents: number;
   total_approved_teacher_pen_cents?: number;
+  total_pending_teacher_pen_cents?: number;
+  total_settled_teacher_pen_cents?: number;
   total_approved_platform_pen_cents?: number;
   total_approved_usd_cents: number;
   payments: AdminBillingPaymentRow[];
@@ -67,6 +75,8 @@ export interface TeacherCoursePricing {
   revenueCents: number;
   teacherRevenueCents: number;
   platformRevenueCents: number;
+  pendingTeacherRevenueCents?: number;
+  settledTeacherRevenueCents?: number;
   price: number;
 }
 

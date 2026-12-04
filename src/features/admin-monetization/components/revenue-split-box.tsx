@@ -20,7 +20,7 @@ export function RevenueSplitBox({ config, setConfig }: RevenueSplitBoxProps) {
             </span>
           </h3>
           <p className="text-xs text-slate-muted mt-0.5">
-            Calibra el porcentaje neto de liquidación quincenal para cursos individuales vendidos en la plataforma.
+            Referencia porcentual para el reparto manual entre WordTap y el docente sobre cada curso vendido vía PayPal.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -64,13 +64,13 @@ export function RevenueSplitBox({ config, setConfig }: RevenueSplitBoxProps) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1 text-xs">
         <div className="p-3 rounded-xl bg-canvas border border-border-default space-y-1">
           <span className="text-slate-subtle font-mono text-[10px]">
-            LIQUIDACIÓN AL DOCENTE (PAYPAL):
+            REFERENCIA PARA EL DOCENTE (REPARTO MANUAL):
           </span>
           <p className="text-sm font-bold text-white">
-            {config.teacherSplit}% del valor neto recaudado
+            {config.teacherSplit}% del valor recaudado
           </p>
           <p className="text-[11px] text-slate-400">
-            Liquidación quincenal neta sobre ventas gestionadas mediante PayPal.
+            PayPal cobra el 100% al estudiante y el Administrador transfiere manualmente este monto al docente.
           </p>
         </div>
         <div className="p-3 rounded-xl bg-canvas border border-border-default space-y-1">

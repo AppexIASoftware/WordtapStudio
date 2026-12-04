@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   AdminBillingPaymentsSummary,
   AdminMonetizationConfig,
@@ -22,7 +22,7 @@ import { MonetizationHeader } from "../components/monetization-header";
 import { PlansTab } from "../components/plans-tab";
 import { AdmobTab } from "../components/admob-tab";
 import { EarningsTab } from "../components/earnings-tab";
-import { getCourseAccessModelLabel } from "../utils/payments-helpers";
+import { mapOverviewCourses } from "../utils/payments-helpers";
 
 const MONETIZATION_TABS = ["plans", "admob", "revenue"] as const;
 
@@ -53,56 +53,60 @@ export function MonetizationView() {
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  useEffect(() => {
-    let mounted = true;
-    void Promise.all([getMonetizationOverviewApi(), getMonetizationPaymentsApi()]).then(
-      ([overviewRes, paymentsRes]) => {
-        if (!mounted) return;
-        if (overviewRes.data) {
-          const { plans_config, admob_config, courses: apiCourses } = overviewRes.data;
-          const nextConfig: AdminMonetizationConfig = {
-            ...INITIAL_MONETIZATION_CONFIG,
-            ...plans_config,
-            gateways: {
-              paypal: {
-                ...INITIAL_MONETIZATION_CONFIG.gateways.paypal,
-                ...(plans_config.gateways?.paypal ?? {}),
-              },
+  const applyMonetizationData = useCallback(
+    (
+      overviewData: Awaited<ReturnType<typeof getMonetizationOverviewApi>>["data"],
+      paymentsData: Awaited<ReturnType<typeof getMonetizationPaymentsApi>>["data"]
+    ) => {
+      if (overviewData) {
+        const { plans_config, admob_config, courses: apiCourses } = overviewData;
+        const nextConfig: AdminMonetizationConfig = {
+          ...INITIAL_MONETIZATION_CONFIG,
+          ...plans_config,
+          gateways: {
+            paypal: {
+              ...INITIAL_MONETIZATION_CONFIG.gateways.paypal,
+              ...(plans_config.gateways?.paypal ?? {}),
             },
-          };
-          setConfig(nextConfig);
-          setSavedConfig(nextConfig);
-          if (admob_config) {
-            setAdmob(admob_config);
-          }
-          if (Array.isArray(apiCourses)) {
-            setCourses(
-              apiCourses.map((c) => ({
-                id: c.id,
-                title: c.title,
-                authorId: c.author_id || "",
-                authorName: c.author_name || "Docente",
-                level: c.level,
-                accessTier: c.access_tier,
-                model: getCourseAccessModelLabel(c.access_tier),
-                sales: c.sales,
-                revenueCents: c.revenue_cents ?? 0,
-                teacherRevenueCents: c.teacher_revenue_cents ?? 0,
-                platformRevenueCents: c.platform_revenue_cents ?? 0,
-                price: Number((c.price_cents / 100).toFixed(2)),
-              }))
-            );
-          }
+          },
+        };
+        setConfig(nextConfig);
+        setSavedConfig(nextConfig);
+        if (admob_config) {
+          setAdmob(admob_config);
         }
-        if (paymentsRes.data) {
-          setPaymentsSummary(paymentsRes.data);
+        if (Array.isArray(apiCourses)) {
+          setCourses(mapOverviewCourses(apiCourses));
         }
       }
-    );
+      if (paymentsData) {
+        setPaymentsSummary(paymentsData);
+      }
+    },
+    []
+  );
+
+  const loadMonetization = useCallback(async () => {
+    const [overviewRes, paymentsRes] = await Promise.all([
+      getMonetizationOverviewApi(),
+      getMonetizationPaymentsApi(),
+    ]);
+    applyMonetizationData(overviewRes.data, paymentsRes.data);
+  }, [applyMonetizationData]);
+
+  useEffect(() => {
+    let mounted = true;
+    void Promise.all([
+      getMonetizationOverviewApi(),
+      getMonetizationPaymentsApi(),
+    ]).then(([overviewRes, paymentsRes]) => {
+      if (!mounted) return;
+      applyMonetizationData(overviewRes.data, paymentsRes.data);
+    });
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [applyMonetizationData]);
 
   // Guardar y desplegar reglas canónicas en WordtapAPI
   const handleDeployRules = async () => {
@@ -162,6 +166,8 @@ export function MonetizationView() {
           config={config}
           courses={courses}
           paymentsSummary={paymentsSummary}
+          onRefresh={loadMonetization}
+          onNotify={triggerToast}
         />
       )}
     </div>

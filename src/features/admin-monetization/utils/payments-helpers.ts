@@ -1,3 +1,4 @@
+import type { OverviewCourseRow } from "@/services/api/monetization";
 import {
   AdminBillingPaymentRow,
   AdminBillingPaymentsSummary,
@@ -18,6 +19,8 @@ export interface GroupedTeacherSummary {
   totalSales: number;
   grossPenCents: number;
   teacherNetPenCents: number;
+  pendingPenCents: number;
+  settledPenCents: number;
   platformPenCents: number;
 }
 
@@ -72,22 +75,58 @@ export function getCourseAccessModelLabel(accessTier: string): string {
   return "Venta Directa + Sub";
 }
 
+export function mapOverviewCourses(apiCourses: OverviewCourseRow[]): TeacherCoursePricing[] {
+  return apiCourses.map((c) => ({
+    id: c.id,
+    title: c.title,
+    authorId: c.author_id || "",
+    authorName: c.author_name || "Docente",
+    level: c.level,
+    accessTier: c.access_tier,
+    model: getCourseAccessModelLabel(c.access_tier),
+    sales: c.sales,
+    revenueCents: c.revenue_cents ?? 0,
+    teacherRevenueCents: c.teacher_revenue_cents ?? 0,
+    platformRevenueCents: c.platform_revenue_cents ?? 0,
+    pendingTeacherRevenueCents: c.pending_teacher_revenue_cents ?? 0,
+    settledTeacherRevenueCents: c.settled_teacher_revenue_cents ?? 0,
+    price: Number((c.price_cents / 100).toFixed(2)),
+  }));
+}
+
 export function resolveSummarySplitCents(
   paymentsSummary: AdminBillingPaymentsSummary | null | undefined,
   fallbackSplitPct: number
-): { grossCents: number; teacherCents: number; platformCents: number } {
+): {
+  grossCents: number;
+  teacherCents: number;
+  pendingTeacherCents: number;
+  settledTeacherCents: number;
+  platformCents: number;
+} {
   const grossCents = paymentsSummary?.total_approved_pen_cents ?? 0;
   const teacherCents =
     paymentsSummary?.total_approved_teacher_pen_cents &&
     paymentsSummary.total_approved_teacher_pen_cents > 0
       ? paymentsSummary.total_approved_teacher_pen_cents
       : Math.round((grossCents * fallbackSplitPct) / 100);
+  const settledTeacherCents = paymentsSummary?.total_settled_teacher_pen_cents ?? 0;
+  const pendingTeacherCents =
+    paymentsSummary?.total_pending_teacher_pen_cents !== undefined
+      ? paymentsSummary.total_pending_teacher_pen_cents
+      : Math.max(0, teacherCents - settledTeacherCents);
   const platformCents =
     paymentsSummary?.total_approved_platform_pen_cents &&
     paymentsSummary.total_approved_platform_pen_cents > 0
       ? paymentsSummary.total_approved_platform_pen_cents
       : grossCents - teacherCents;
-  return { grossCents, teacherCents, platformCents };
+  return {
+    grossCents,
+    teacherCents,
+    pendingTeacherCents,
+    settledTeacherCents,
+    platformCents,
+  };
 }
 
 export function resolveEffectiveStatus(row: AdminBillingPaymentRow): {
@@ -164,6 +203,11 @@ export function groupCoursesByTeacher(
       c.teacherRevenueCents > 0
         ? c.teacherRevenueCents
         : Math.round((gross * teacherSplitPct) / 100);
+    const settledNet = c.settledTeacherRevenueCents ?? 0;
+    const pendingNet =
+      c.pendingTeacherRevenueCents !== undefined
+        ? c.pendingTeacherRevenueCents
+        : Math.max(0, teacherNet - settledNet);
     const platformNet =
       c.platformRevenueCents > 0 ? c.platformRevenueCents : gross - teacherNet;
     const existing = map.get(id);
@@ -175,6 +219,8 @@ export function groupCoursesByTeacher(
         totalSales: c.sales,
         grossPenCents: gross,
         teacherNetPenCents: teacherNet,
+        pendingPenCents: pendingNet,
+        settledPenCents: settledNet,
         platformPenCents: platformNet,
       });
       continue;
@@ -183,6 +229,8 @@ export function groupCoursesByTeacher(
     existing.totalSales += c.sales;
     existing.grossPenCents += gross;
     existing.teacherNetPenCents += teacherNet;
+    existing.pendingPenCents += pendingNet;
+    existing.settledPenCents += settledNet;
     existing.platformPenCents += platformNet;
   }
   return Array.from(map.values()).sort(

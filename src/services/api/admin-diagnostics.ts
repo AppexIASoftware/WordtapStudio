@@ -107,6 +107,7 @@ export interface ApiReinforceTermInput {
 
 export interface ApiReinforceResult {
   students_affected: number;
+  students_skipped?: number;
   terms_scheduled: number;
   devices_notified: number;
 }

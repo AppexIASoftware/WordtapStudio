@@ -210,11 +210,11 @@ export function BulkReinforceWorkspace({
   const allAudienceLabel =
     targetCounts !== null
       ? mode === "classroom"
-        ? `Toda el aula (${targetCounts.all})`
-        : `Todos del filtro (${targetCounts.all})`
+        ? `Toda el aula (${targetCounts.all} · solo sus términos)`
+        : `Todos del filtro (${targetCounts.all} · solo sus términos)`
       : mode === "classroom"
-      ? "Toda el aula"
-      : "Todos los activos del filtro";
+      ? "Toda el aula (solo sus términos)"
+      : "Todos los activos (solo sus términos)";
   const strugglingLabel =
     targetCounts !== null
       ? `Solo con fallos / <75% (${targetCounts.struggling})`
@@ -269,7 +269,11 @@ export function BulkReinforceWorkspace({
             <span>
               Refuerzo enviado a <strong>{successResult.students_affected}</strong> alumno(s),{" "}
               <strong>{successResult.terms_scheduled}</strong> término(s) priorizados en SM-2 y{" "}
-              <strong>{successResult.devices_notified}</strong> aviso(s) Push.
+              <strong>{successResult.devices_notified}</strong> aviso(s) Push
+              {typeof successResult.students_skipped === "number" && successResult.students_skipped > 0
+                ? ` · ${successResult.students_skipped} omitido(s) sin refuerzo pendiente`
+                : ""}
+              .
             </span>
           </div>
           <Link

@@ -8,6 +8,7 @@ import {
   reinforceClassroomApi,
 } from "@/services/api/classroom";
 import { BulkReinforceWorkspace } from "@/features/reinforcement/components/bulk-reinforce-workspace";
+import { isClassroomStudentStruggling } from "@/features/classrooms/components/cohort-student-table";
 
 interface ClassroomReinforceViewProps {
   classroomId: string;
@@ -41,7 +42,7 @@ export function ClassroomReinforceView({
       }
       const studentsTotal = found?.studentsCount ?? 0;
       const strugglingCount =
-        found?.students?.filter((s) => Number.parseInt(s.accuracy, 10) < 75).length ?? 0;
+        found?.students?.filter(isClassroomStudentStruggling).length ?? 0;
 
       const auto = found?.autoReinforce;
       const automationSummary = auto?.enabled
@@ -74,7 +75,7 @@ export function ClassroomReinforceView({
       backLabel="Volver a Estudiantes"
       initialCourseId={initialCourseId}
       initialMinFail={initialMinFail}
-      defaultTarget="all"
+      defaultTarget="struggling"
       loadData={loadData}
       onLaunch={({ terms, target, game_key, title, message }) =>
         reinforceClassroomApi(classroomId, { terms, target, game_key, title, message })

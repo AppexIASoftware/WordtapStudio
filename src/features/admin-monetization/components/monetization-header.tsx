@@ -1,16 +1,15 @@
 "use client";
 
-import { Save, CreditCard, Lock, Wallet } from "lucide-react";
+import { CreditCard, Lock, Wallet } from "lucide-react";
 import { MonetizationTab } from "../types";
 
 /** Banner de la sección y barra de sub-tabs. */
 interface MonetizationHeaderProps {
   activeTab: MonetizationTab;
   onTabChange: (tab: MonetizationTab) => void;
-  onDeployRules: () => void;
 }
 
-export function MonetizationHeader({ activeTab, onTabChange, onDeployRules }: MonetizationHeaderProps) {
+export function MonetizationHeader({ activeTab, onTabChange }: MonetizationHeaderProps) {
   return (
     <>
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -24,18 +23,9 @@ export function MonetizationHeader({ activeTab, onTabChange, onDeployRules }: Mo
             </span>
           </div>
           <p className="text-sm text-slate-muted mt-1 leading-relaxed">
-            Control dinámico de los 4 tiers de acceso, calibración remota de Google AdMob y liquidación de regalías docentes.
+            Control dinámico de los 4 niveles de acceso, calibración remota de Google AdMob y liquidación de regalías docentes.
           </p>
         </div>
-
-        <button
-          type="button"
-          onClick={onDeployRules}
-          className="px-4 py-2 rounded-xl bg-emerald-brand text-canvas font-bold text-xs hover:bg-mint-brand transition-colors cursor-pointer shadow-glow-emerald flex items-center gap-1.5 self-start md:self-auto"
-        >
-          <Save size={14} />
-          <span>Guardar y Desplegar Reglas</span>
-        </button>
       </div>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-border-default pb-3 gap-3">
         <div className="flex items-center gap-1 bg-card p-1 rounded-2xl border border-border-default text-xs font-medium">
@@ -49,7 +39,7 @@ export function MonetizationHeader({ activeTab, onTabChange, onDeployRules }: Mo
             }`}
           >
             <CreditCard size={13} />
-            <span>Planes & Paywalls (Admin)</span>
+            <span>Planes & Paywalls</span>
           </button>
           <button
             type="button"
@@ -73,7 +63,7 @@ export function MonetizationHeader({ activeTab, onTabChange, onDeployRules }: Mo
             }`}
           >
             <Wallet size={13} />
-            <span>Ingresos &amp; Liquidaciones (PayPal)</span>
+            <span>Ingresos &amp; Liquidaciones</span>
           </button>
         </div>
       </div>

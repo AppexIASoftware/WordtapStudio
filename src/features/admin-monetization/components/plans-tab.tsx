@@ -11,9 +11,10 @@ interface PlansTabProps {
   config: AdminMonetizationConfig;
   setConfig: (next: AdminMonetizationConfig) => void;
   onDeployRules: () => void;
+  hasChanges: boolean;
 }
 
-export function PlansTab({ config, setConfig, onDeployRules }: PlansTabProps) {
+export function PlansTab({ config, setConfig, onDeployRules, hasChanges }: PlansTabProps) {
   return (
     <div className="space-y-6">
       {/* Notice Bar */}
@@ -25,11 +26,11 @@ export function PlansTab({ config, setConfig, onDeployRules }: PlansTabProps) {
           <div>
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
               <span>Configuración Canónica de Precios & Pasarela PayPal</span>
-              <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-emerald-brand/20 text-emerald-brand font-bold">
+              <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-brand/20 text-emerald-brand font-bold">
                 Dinámico
               </span>
             </h3>
-            <p className="text-[11px] text-slate-muted">
+            <p className="text-xs text-slate-muted">
               Edita tarifas base y tipo de cambio referencial sin alterar manualmente la BD; todos los cobros operan vía PayPal Subscriptions.
             </p>
           </div>
@@ -37,9 +38,14 @@ export function PlansTab({ config, setConfig, onDeployRules }: PlansTabProps) {
         <button
           type="button"
           onClick={onDeployRules}
-          className="px-4 py-2 rounded-xl bg-emerald-brand text-canvas font-bold text-xs hover:bg-mint-brand transition-colors cursor-pointer shadow-glow-emerald flex-shrink-0"
+          disabled={!hasChanges}
+          className={`px-4 py-2 rounded-xl font-bold text-xs transition-colors flex-shrink-0 ${
+            hasChanges
+              ? "bg-emerald-brand text-canvas hover:bg-mint-brand cursor-pointer shadow-glow-emerald"
+              : "bg-card text-slate-muted border border-border-default cursor-not-allowed"
+          }`}
         >
-          Guardar y Desplegar Reglas
+          {hasChanges ? "Guardar y Desplegar Reglas" : "Sin cambios pendientes"}
         </button>
       </div>
       <PlanTiersGrid config={config} setConfig={setConfig} />

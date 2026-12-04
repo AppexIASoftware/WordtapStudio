@@ -36,6 +36,8 @@ export function MonetizationView() {
 
   // Configuración de Planes
   const [config, setConfig] = useState<AdminMonetizationConfig>(INITIAL_MONETIZATION_CONFIG);
+  const [savedConfig, setSavedConfig] = useState<AdminMonetizationConfig>(INITIAL_MONETIZATION_CONFIG);
+  const hasPlanChanges = JSON.stringify(config) !== JSON.stringify(savedConfig);
 
   // Configuración de AdMob
   const [admob, setAdmob] = useState<AdMobConfig>(INITIAL_ADMOB_CONFIG);
@@ -58,16 +60,18 @@ export function MonetizationView() {
         if (!mounted) return;
         if (overviewRes.data) {
           const { plans_config, admob_config, courses: apiCourses } = overviewRes.data;
-          setConfig((prev) => ({
-            ...prev,
+          const nextConfig: AdminMonetizationConfig = {
+            ...INITIAL_MONETIZATION_CONFIG,
             ...plans_config,
             gateways: {
               paypal: {
-                ...prev.gateways.paypal,
+                ...INITIAL_MONETIZATION_CONFIG.gateways.paypal,
                 ...(plans_config.gateways?.paypal ?? {}),
               },
             },
-          }));
+          };
+          setConfig(nextConfig);
+          setSavedConfig(nextConfig);
           if (admob_config) {
             setAdmob(admob_config);
           }
@@ -123,6 +127,7 @@ export function MonetizationView() {
       triggerToast(`Error al guardar reglas: ${error}`);
       return;
     }
+    setSavedConfig(config);
     triggerToast(
       `¡Reglas guardadas! S/ ${config.subPrice.toFixed(2)} PEN ($${config.subPriceUsd.toFixed(2)} USD en PayPal) • Trial ${config.trialDays}d`
     );
@@ -136,7 +141,6 @@ export function MonetizationView() {
       <MonetizationHeader
         activeTab={activeTab}
         onTabChange={setActiveTab}
-        onDeployRules={handleDeployRules}
       />
 
       {/* SUB-TAB 1: PLANES & PAYWALLS */}
@@ -145,6 +149,7 @@ export function MonetizationView() {
           config={config}
           setConfig={setConfig}
           onDeployRules={handleDeployRules}
+          hasChanges={hasPlanChanges}
         />
       )}
 

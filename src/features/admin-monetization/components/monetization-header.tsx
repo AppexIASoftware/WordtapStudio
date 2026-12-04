@@ -1,6 +1,6 @@
 "use client";
 
-import { Save, CreditCard, Tv, Wallet } from "lucide-react";
+import { Save, CreditCard, Lock, Wallet } from "lucide-react";
 import { MonetizationTab } from "../types";
 
 /** Banner de la sección y barra de sub-tabs. */
@@ -60,26 +60,21 @@ export function MonetizationHeader({ activeTab, onTabChange, onDeployRules }: Mo
                 : "text-slate-muted hover:text-white"
             }`}
           >
-            <Tv size={13} />
-            <span>Publicidad Dinámica AdMob (Admin)</span>
+            <Lock size={12} />
+            <span>Publicidad Dinámica AdMob</span>
           </button>
           <button
             type="button"
-            onClick={() => onTabChange("teacher")}
+            onClick={() => onTabChange("revenue")}
             className={`px-3.5 py-1.5 rounded-xl font-bold cursor-pointer transition-all flex items-center gap-1.5 ${
-              activeTab === "teacher"
+              activeTab === "revenue"
                 ? "bg-emerald-brand text-canvas shadow-sm"
                 : "text-slate-muted hover:text-white"
             }`}
           >
             <Wallet size={13} />
-            <span>Mis Ganancias & PayPal (Docente)</span>
+            <span>Ingresos &amp; Liquidaciones (PayPal)</span>
           </button>
-        </div>
-
-        <div className="flex items-center gap-1.5 text-xs text-slate-subtle font-mono">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-brand animate-pulse" />
-          <span>Sincronización en la nube activa</span>
         </div>
       </div>
     </>

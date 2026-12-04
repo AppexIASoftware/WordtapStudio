@@ -10,7 +10,6 @@ import {
 import {
   INITIAL_MONETIZATION_CONFIG,
   INITIAL_ADMOB_CONFIG,
-  INITIAL_TEACHER_COURSES,
 } from "../data/monetization-data";
 import {
   getMonetizationOverviewApi,
@@ -18,18 +17,18 @@ import {
 } from "@/services/api/monetization";
 import { updateSettingApi } from "@/services/api/settings";
 import { ToastNotification } from "@/components/ui/toast-notification";
-import { CoursePricingModal } from "../components/course-pricing-modal";
 import { useUrlParam } from "@/hooks/use-url-params";
 import { MonetizationHeader } from "../components/monetization-header";
 import { PlansTab } from "../components/plans-tab";
 import { AdmobTab } from "../components/admob-tab";
 import { EarningsTab } from "../components/earnings-tab";
+import { getCourseAccessModelLabel } from "../utils/payments-helpers";
 
-const MONETIZATION_TABS = ["plans", "admob", "teacher"] as const;
+const MONETIZATION_TABS = ["plans", "admob", "revenue"] as const;
 
 export function MonetizationView() {
   // La pestaña activa vive en la URL para que la vista sea compartible.
-  const [activeTab, setActiveTab] = useUrlParam<"plans" | "admob" | "teacher">(
+  const [activeTab, setActiveTab] = useUrlParam<"plans" | "admob" | "revenue">(
     "tab",
     MONETIZATION_TABS,
     "plans"
@@ -42,9 +41,8 @@ export function MonetizationView() {
   const [admob, setAdmob] = useState<AdMobConfig>(INITIAL_ADMOB_CONFIG);
 
   // Cursos Docente y Pagos reales
-  const [courses, setCourses] = useState<TeacherCoursePricing[]>(INITIAL_TEACHER_COURSES);
+  const [courses, setCourses] = useState<TeacherCoursePricing[]>([]);
   const [paymentsSummary, setPaymentsSummary] = useState<AdminBillingPaymentsSummary | null>(null);
-  const [selectedCourseForModal, setSelectedCourseForModal] = useState<TeacherCoursePricing | null>(null);
 
   // Toast flotante
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -73,14 +71,20 @@ export function MonetizationView() {
           if (admob_config) {
             setAdmob(admob_config);
           }
-          if (Array.isArray(apiCourses) && apiCourses.length > 0) {
+          if (Array.isArray(apiCourses)) {
             setCourses(
               apiCourses.map((c) => ({
                 id: c.id,
                 title: c.title,
+                authorId: c.author_id || "",
+                authorName: c.author_name || "Docente",
                 level: c.level,
-                model: c.access_tier === "free" ? "Acceso Libre (Gratuito)" : "Venta Directa + Sub",
+                accessTier: c.access_tier,
+                model: getCourseAccessModelLabel(c.access_tier),
                 sales: c.sales,
+                revenueCents: c.revenue_cents ?? 0,
+                teacherRevenueCents: c.teacher_revenue_cents ?? 0,
+                platformRevenueCents: c.platform_revenue_cents ?? 0,
                 price: Number((c.price_cents / 100).toFixed(2)),
               }))
             );
@@ -124,36 +128,6 @@ export function MonetizationView() {
     );
   };
 
-  const handleSaveAdmobPolicy = async () => {
-    const { error } = await updateSettingApi(
-      "monetization_admob_config",
-      JSON.stringify(admob)
-    );
-    if (error) {
-      triggerToast(`Error al guardar AdMob: ${error}`);
-      return;
-    }
-    triggerToast(
-      `¡Reglas de AdMob actualizadas! Intersticial: cada ${admob.interstitialFreq} juegos • Banners: ${
-        admob.bannersEnabled ? "ON" : "OFF"
-      } • Rewarded: ${admob.rewardedEnabled ? "ON" : "OFF"}`
-    );
-  };
-
-  const handleSimulateAd = () => {
-    triggerToast("Simulador: Disparando anuncio intersticial AdMob en vista móvil de prueba...");
-  };
-
-  const handleSaveCoursePrice = (courseId: string, newPrice: number) => {
-    setCourses((prev) =>
-      prev.map((c) => (c.id === courseId ? { ...c, price: newPrice } : c))
-    );
-    const teacherCut = (newPrice * (config.teacherSplit / 100)).toFixed(2);
-    triggerToast(
-      `¡Precio actualizado! Precio: $${newPrice.toFixed(2)} USD (Recibes ${config.teacherSplit}%: $${teacherCut} USD)`
-    );
-  };
-
   return (
     <div className="space-y-6 animate-in fade-in duration-150">
       {/* Toast flotante */}
@@ -174,35 +148,17 @@ export function MonetizationView() {
         />
       )}
 
-      {/* SUB-TAB 2: PUBLICIDAD DINÁMICA ADMOB */}
-      {activeTab === "admob" && (
-        <AdmobTab
-          admob={admob}
-          setAdmob={setAdmob}
-          onSavePolicy={handleSaveAdmobPolicy}
-          onSimulateAd={handleSimulateAd}
-          onToast={triggerToast}
-        />
-      )}
+      {/* SUB-TAB 2: PUBLICIDAD DINÁMICA ADMOB (BLOQUEADO) */}
+      {activeTab === "admob" && <AdmobTab admob={admob} />}
 
-      {/* SUB-TAB 3: MIS GANANCIAS & PAGOS */}
-      {activeTab === "teacher" && (
+      {/* SUB-TAB 3: INGRESOS & LIQUIDACIONES */}
+      {activeTab === "revenue" && (
         <EarningsTab
           config={config}
           courses={courses}
           paymentsSummary={paymentsSummary}
-          onSelectCourse={setSelectedCourseForModal}
         />
       )}
-
-      {/* Modal de Precios de Curso */}
-      <CoursePricingModal
-        course={selectedCourseForModal}
-        teacherSplitPct={config.teacherSplit}
-        isOpen={selectedCourseForModal !== null}
-        onClose={() => setSelectedCourseForModal(null)}
-        onSave={handleSaveCoursePrice}
-      />
     </div>
   );
 }

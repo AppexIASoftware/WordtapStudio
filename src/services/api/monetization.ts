@@ -14,6 +14,9 @@ export interface OverviewCourseRow {
   currency: string;
   sales: number;
   revenue_cents: number;
+  teacher_revenue_cents?: number;
+  platform_revenue_cents?: number;
+  author_id?: string;
   author_name: string;
 }
 
@@ -22,6 +25,15 @@ export interface MonetizationOverviewResponse {
   plans_config: AdminMonetizationConfig & { currency?: string };
   admob_config: AdMobConfig;
   courses: OverviewCourseRow[];
+}
+
+export interface TeacherMonetizationDetailResponse {
+  teacher_id: string;
+  teacher_name: string;
+  currency: string;
+  plans_config: AdminMonetizationConfig & { currency?: string };
+  courses: OverviewCourseRow[];
+  payments_summary: AdminBillingPaymentsSummary;
 }
 
 export async function getMonetizationOverviewApi(): Promise<{
@@ -40,6 +52,16 @@ export async function getMonetizationPaymentsApi(limit = 30): Promise<{
 }> {
   return apiRequest<AdminBillingPaymentsSummary>(
     `${API_V1_URL}/admin/monetization/payments?limit=${limit}`,
+    { cache: "no-store" }
+  );
+}
+
+export async function getMonetizationTeacherDetailApi(teacherId: string): Promise<{
+  data: TeacherMonetizationDetailResponse | null;
+  error: string | null;
+}> {
+  return apiRequest<TeacherMonetizationDetailResponse>(
+    `${API_V1_URL}/admin/monetization/teachers/${encodeURIComponent(teacherId)}`,
     { cache: "no-store" }
   );
 }

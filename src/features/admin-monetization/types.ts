@@ -27,9 +27,14 @@ export interface AdminBillingPaymentRow {
   product_title: string;
   provider: string;
   provider_checkout_id?: string | null;
+  subscription_status?: string;
   amount_cents: number;
+  teacher_split_pct?: number;
+  teacher_amount_cents?: number;
+  platform_amount_cents?: number;
   currency: string;
   status: string;
+  attempts?: number;
   paid_at?: string | null;
   created_at: string;
 }
@@ -38,6 +43,8 @@ export interface AdminBillingPaymentsSummary {
   active_subscriptions: number;
   trialing_subscriptions: number;
   total_approved_pen_cents: number;
+  total_approved_teacher_pen_cents?: number;
+  total_approved_platform_pen_cents?: number;
   total_approved_usd_cents: number;
   payments: AdminBillingPaymentRow[];
 }
@@ -51,11 +58,17 @@ export interface AdMobConfig {
 export interface TeacherCoursePricing {
   id: string;
   title: string;
+  authorId: string;
+  authorName: string;
   level: string;
+  accessTier: string;
   model: string;
   sales: number;
+  revenueCents: number;
+  teacherRevenueCents: number;
+  platformRevenueCents: number;
   price: number;
 }
 
 /** Sub-tab activo de la sección. */
-export type MonetizationTab = "plans" | "admob" | "teacher";
+export type MonetizationTab = "plans" | "admob" | "revenue";

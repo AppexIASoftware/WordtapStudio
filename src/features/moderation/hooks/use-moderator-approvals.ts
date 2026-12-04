@@ -12,10 +12,31 @@ import {
 import { ModeratorPR } from "@/features/moderation/types";
 import { belongsToReviewTab, latestReviewIds, type ReviewTab } from "./review-selection";
 
+function formatApprovalDiffText(text: string): string {
+  return text.replace(
+    /Precio:\s*(\d+)\s*(?:->|→)\s*(\d+)/gi,
+    (_, prevCents, nextCents) =>
+      `Precio: S/ ${(Number(prevCents) / 100).toFixed(2)} → S/ ${(Number(nextCents) / 100).toFixed(2)}`
+  );
+}
+
+function formatElapsedWait(submitted: Date): string {
+  const diffSec = Math.max(0, Math.floor((Date.now() - submitted.getTime()) / 1000));
+  if (Number.isNaN(diffSec)) return "0s";
+  if (diffSec < 60) return `${diffSec}s`;
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin}m`;
+  const diffHours = Math.floor(diffMin / 60);
+  const remMin = diffMin % 60;
+  if (diffHours < 24) return remMin > 0 ? `${diffHours}h ${remMin}m` : `${diffHours}h`;
+  const diffDays = Math.floor(diffHours / 24);
+  const remHours = diffHours % 24;
+  return remHours > 0 ? `${diffDays}d ${remHours}h` : `${diffDays}d`;
+}
+
 function mapApiToModeratorPr(req: ApiCourseReviewRequest): ModeratorPR {
   const shortId = `PR-${req.id.length > 8 ? req.id.slice(0, 6).toUpperCase() : req.id}`;
   const submitted = new Date(req.submitted_at);
-  const diffHours = Math.max(1, Math.round((Date.now() - submitted.getTime()) / (1000 * 60 * 60)));
 
   let diffItems: ModeratorPR["diffItems"] = [];
   if (req.diff_summary) {
@@ -25,7 +46,7 @@ function mapApiToModeratorPr(req: ApiCourseReviewRequest): ModeratorPR {
         diffItems = parsed.fields_changed.map((f: string) => ({
           field: "Modificación",
           original: "Versión anterior",
-          proposed: f,
+          proposed: formatApprovalDiffText(f),
         }));
       }
     } catch {
@@ -38,7 +59,7 @@ function mapApiToModeratorPr(req: ApiCourseReviewRequest): ModeratorPR {
       {
         field: "Resumen de cambios",
         original: "Versión anterior",
-        proposed: req.change_summary,
+        proposed: formatApprovalDiffText(req.change_summary),
       },
     ];
   }
@@ -89,12 +110,12 @@ function mapApiToModeratorPr(req: ApiCourseReviewRequest): ModeratorPR {
       .toUpperCase(),
     submittedAt: submitted.toLocaleDateString("es-ES", { day: "2-digit", month: "short" }),
     reviewedAt: req.reviewed_at ? new Date(req.reviewed_at).toLocaleDateString("es-ES", { day: "2-digit", month: "short", year: "numeric" }) : undefined,
-    waitHours: `${diffHours}h`,
+    waitHours: formatElapsedWait(submitted),
     changesCount: `${diffItems.length} cambios`,
     reviewer: req.reviewer_admin?.name || (req.reviewer_admin_id ? "Revisor" : "Sin asignar"),
     status: statusMap[req.status] || "open",
     statusLabel: statusLabelMap[req.status] || "Pendiente",
-    summary: req.change_summary || "Actualización de contenido pedagógico",
+    summary: req.change_summary ? formatApprovalDiffText(req.change_summary) : "Actualización de contenido pedagógico",
     feedback: req.feedback_notes || undefined,
     courseId: req.course_id,
     diffItems,

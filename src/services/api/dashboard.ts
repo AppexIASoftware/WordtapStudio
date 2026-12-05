@@ -16,9 +16,18 @@ export interface DashboardCatalogStats {
   published_courses: number;
   in_review_courses: number;
   draft_courses: number;
+  platform_courses?: number;
+  platform_published?: number;
+  platform_drafts?: number;
+  teacher_courses?: number;
+  teacher_published?: number;
+  teacher_in_review?: number;
+  teacher_drafts?: number;
   pending_teacher_apps: number;
   approved_teacher_apps: number;
   total_vault_items: number;
+  platform_vault_items?: number;
+  teacher_vault_items?: number;
   total_games: number;
   total_classrooms: number;
 }

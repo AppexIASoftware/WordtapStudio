@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { AlertCircle, BellRing, Lock, Save, Sliders, X } from "lucide-react";
+import { InfoTooltip } from "@/components/ui/info-tooltip";
 import { CollapseToggleButton } from "@/features/reinforcement/components/collapse-toggle-button";
 import { usePersistedCollapse } from "@/hooks/use-persisted-collapse";
 import { ApiSm2Policy, saveAdminSm2PolicyApi } from "@/services/api";
@@ -11,6 +12,101 @@ interface Sm2PolicyCardProps {
   canConfigureSm2: boolean;
   onSaved: (updated: ApiSm2Policy) => void;
 }
+
+type NumericPolicyKey =
+  | "initial_ease_factor"
+  | "min_ease_factor"
+  | "first_interval_days"
+  | "second_interval_days"
+  | "critical_fail_threshold"
+  | "auto_reminder_min_due"
+  | "auto_reminder_cooldown_hours";
+
+const NUMERIC_POLICY_FIELDS: Array<{
+  key: NumericPolicyKey;
+  label: string;
+  min: number;
+  max: number;
+  step?: string;
+  title: string;
+  description: string;
+  example: string;
+  align?: "left" | "right";
+}> = [
+  {
+    key: "initial_ease_factor",
+    label: "Facilidad inicial (1.5 – 3.0)",
+    min: 1.5,
+    max: 3.0,
+    step: "0.05",
+    title: "Facilidad inicial",
+    description:
+      "Multiplicador con el que arranca cada palabra nueva para espaciar repasos. Rango 1.5–3.0: debajo de 1.5 repite demasiado rápido; arriba de 3.0 el alumno olvida antes del repaso (2.5 es el estándar SM-2).",
+    example: "Con 2.5, un intervalo de 6 días pasa a ~15 días si acierta.",
+  },
+  {
+    key: "min_ease_factor",
+    label: "Facilidad mínima (1.1 – 2.0)",
+    min: 1.1,
+    max: 2.0,
+    step: "0.05",
+    title: "Facilidad mínima",
+    description:
+      "Piso mínimo al que baja la facilidad cuando el alumno falla seguido. Rango 1.1–2.0: 1.1 garantiza que el intervalo siga creciendo al menos un poco; 1.3 evita atascos eternos.",
+    example: "Con 1.3, aunque falle varias veces, no baja de 1.3x.",
+  },
+  {
+    key: "first_interval_days",
+    label: "1.er intervalo (días, 1 – 7)",
+    min: 1,
+    max: 7,
+    title: "Primer intervalo",
+    description:
+      "Días de espera para el primer repaso tras aprender una palabra nueva. Rango 1–7: el primer refuerzo debe ocurrir dentro de la primera semana para fijar memoria.",
+    example: "Con 1, estudia hoy y repasa mañana.",
+  },
+  {
+    key: "second_interval_days",
+    label: "2.º intervalo (días, 2 – 30)",
+    min: 2,
+    max: 30,
+    title: "Segundo intervalo",
+    description:
+      "Días hasta el segundo repaso si acertó el primero. Rango 2–30: consolida a mediano plazo (entre 2 días y 1 mes) antes de multiplicar por la facilidad.",
+    example: "Con 6, vuelve a ver la palabra 6 días después del 1.er repaso.",
+    align: "right",
+  },
+  {
+    key: "critical_fail_threshold",
+    label: "Umbral fallo crítico (%, 10 – 90)",
+    min: 10,
+    max: 90,
+    title: "Umbral de fallo crítico",
+    description:
+      "Porcentaje mínimo de error para marcar una palabra en rojo como crítica. Rango 10–90%: debajo de 10% genera falsas alarmas por errores aislados; arriba de 90% alerta muy tarde.",
+    example: "Con 40%, si falla 4 de 10 intentos aparece en Términos Críticos.",
+  },
+  {
+    key: "auto_reminder_min_due",
+    label: "Mín. pendientes para aviso (1 – 50)",
+    min: 1,
+    max: 50,
+    title: "Mínimo de pendientes para aviso",
+    description:
+      "Cantidad de palabras vencidas necesarias para disparar un recordatorio. Rango 1–50: evita molestar por 1 o 2 palabras sueltas o acumular demasiadas sin avisar.",
+    example: "Con 3, recibe aviso recién al juntar 3 repasos pendientes.",
+  },
+  {
+    key: "auto_reminder_cooldown_hours",
+    label: "Frecuencia recordatorio (horas, 6 – 168)",
+    min: 6,
+    max: 168,
+    title: "Frecuencia del recordatorio",
+    description:
+      "Horas mínimas de espera entre dos avisos automáticos. Rango 6–168h: desde máximo 4 avisos al día (6h) hasta 1 por semana (168h) para evitar spam.",
+    example: "Con 6, si ya recibió aviso a las 10:00 no recibe otro hasta las 16:00.",
+  },
+];
 
 export function Sm2PolicyCard({
   policy,
@@ -89,174 +185,81 @@ export function Sm2PolicyCard({
 
         {!isCollapsed && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-          <label className="p-3 rounded-xl bg-canvas border border-border-default space-y-1.5">
-            <span className="text-[11px] text-slate-muted block">
-              Facilidad inicial (1.5 – 3.0)
-            </span>
-            <input
-              type="number"
-              step="0.05"
-              min={1.5}
-              max={3.0}
-              disabled={!canConfigureSm2}
-              value={draft.initial_ease_factor}
-              onChange={(e) =>
-                setDraft({
-                  ...draft,
-                  initial_ease_factor: Number(e.target.value),
-                })
-              }
-              className="w-full px-2.5 py-1.5 rounded-lg bg-card border border-border-default text-white font-mono disabled:opacity-60"
-            />
-          </label>
+            {NUMERIC_POLICY_FIELDS.map((field) => (
+              <div
+                key={field.key}
+                className="p-3 rounded-xl bg-canvas border border-border-default space-y-1.5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor={`sm2-${field.key}`}
+                    className="text-[11px] text-slate-muted"
+                  >
+                    {field.label}
+                  </label>
+                  <InfoTooltip
+                    title={field.title}
+                    description={field.description}
+                    example={field.example}
+                    align={field.align}
+                  />
+                </div>
+                <input
+                  id={`sm2-${field.key}`}
+                  type="number"
+                  step={field.step}
+                  min={field.min}
+                  max={field.max}
+                  disabled={!canConfigureSm2}
+                  value={draft[field.key]}
+                  onChange={(e) =>
+                    setDraft({
+                      ...draft,
+                      [field.key]: Number(e.target.value),
+                    })
+                  }
+                  className="w-full px-2.5 py-1.5 rounded-lg bg-card border border-border-default text-white font-mono disabled:opacity-60"
+                />
+              </div>
+            ))}
 
-          <label className="p-3 rounded-xl bg-canvas border border-border-default space-y-1.5">
-            <span className="text-[11px] text-slate-muted block">
-              Facilidad mínima (1.1 – 2.0)
-            </span>
-            <input
-              type="number"
-              step="0.05"
-              min={1.1}
-              max={2.0}
-              disabled={!canConfigureSm2}
-              value={draft.min_ease_factor}
-              onChange={(e) =>
-                setDraft({ ...draft, min_ease_factor: Number(e.target.value) })
-              }
-              className="w-full px-2.5 py-1.5 rounded-lg bg-card border border-border-default text-white font-mono disabled:opacity-60"
-            />
-          </label>
-
-          <label className="p-3 rounded-xl bg-canvas border border-border-default space-y-1.5">
-            <span className="text-[11px] text-slate-muted block">
-              1.er intervalo (días, 1 – 7)
-            </span>
-            <input
-              type="number"
-              min={1}
-              max={7}
-              disabled={!canConfigureSm2}
-              value={draft.first_interval_days}
-              onChange={(e) =>
-                setDraft({
-                  ...draft,
-                  first_interval_days: Number(e.target.value),
-                })
-              }
-              className="w-full px-2.5 py-1.5 rounded-lg bg-card border border-border-default text-white font-mono disabled:opacity-60"
-            />
-          </label>
-
-          <label className="p-3 rounded-xl bg-canvas border border-border-default space-y-1.5">
-            <span className="text-[11px] text-slate-muted block">
-              2.º intervalo (días, 2 – 30)
-            </span>
-            <input
-              type="number"
-              min={2}
-              max={30}
-              disabled={!canConfigureSm2}
-              value={draft.second_interval_days}
-              onChange={(e) =>
-                setDraft({
-                  ...draft,
-                  second_interval_days: Number(e.target.value),
-                })
-              }
-              className="w-full px-2.5 py-1.5 rounded-lg bg-card border border-border-default text-white font-mono disabled:opacity-60"
-            />
-          </label>
-
-          <label className="p-3 rounded-xl bg-canvas border border-border-default space-y-1.5">
-            <span className="text-[11px] text-slate-muted block">
-              Umbral fallo crítico (%, 10 – 90)
-            </span>
-            <input
-              type="number"
-              min={10}
-              max={90}
-              disabled={!canConfigureSm2}
-              value={draft.critical_fail_threshold}
-              onChange={(e) =>
-                setDraft({
-                  ...draft,
-                  critical_fail_threshold: Number(e.target.value),
-                })
-              }
-              className="w-full px-2.5 py-1.5 rounded-lg bg-card border border-border-default text-white font-mono disabled:opacity-60"
-            />
-          </label>
-
-          <label className="p-3 rounded-xl bg-canvas border border-border-default space-y-1.5">
-            <span className="text-[11px] text-slate-muted block">
-              Mín. pendientes para aviso (1 – 50)
-            </span>
-            <input
-              type="number"
-              min={1}
-              max={50}
-              disabled={!canConfigureSm2}
-              value={draft.auto_reminder_min_due}
-              onChange={(e) =>
-                setDraft({
-                  ...draft,
-                  auto_reminder_min_due: Number(e.target.value),
-                })
-              }
-              className="w-full px-2.5 py-1.5 rounded-lg bg-card border border-border-default text-white font-mono disabled:opacity-60"
-            />
-          </label>
-
-          <label className="p-3 rounded-xl bg-canvas border border-border-default space-y-1.5">
-            <span className="text-[11px] text-slate-muted block">
-              Frecuencia recordatorio (horas, 6 – 168)
-            </span>
-            <input
-              type="number"
-              min={6}
-              max={168}
-              disabled={!canConfigureSm2}
-              value={draft.auto_reminder_cooldown_hours}
-              onChange={(e) =>
-                setDraft({
-                  ...draft,
-                  auto_reminder_cooldown_hours: Number(e.target.value),
-                })
-              }
-              className="w-full px-2.5 py-1.5 rounded-lg bg-card border border-border-default text-white font-mono disabled:opacity-60"
-            />
-          </label>
-
-          <div className="p-3 rounded-xl bg-canvas border border-border-default flex items-center justify-between gap-2">
-            <div>
-              <span className="text-[11px] text-slate-muted flex items-center gap-1">
-                <BellRing className="w-3 h-3 text-emerald-brand" />
-                <span>Aviso automático</span>
-              </span>
-              <span className="text-xs font-semibold text-white block mt-0.5">
+            <div className="p-3 rounded-xl bg-canvas border border-border-default flex items-center justify-between gap-2">
+              <div>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[11px] text-slate-muted flex items-center gap-1">
+                    <BellRing className="w-3 h-3 text-emerald-brand" />
+                    <span>Aviso automático</span>
+                  </span>
+                  <InfoTooltip
+                    title="Aviso automático"
+                    description="Activa o pausa el envío automático de notificaciones cuando un alumno acumula repasos vencidos. Útil para silenciar avisos globales durante mantenimientos o pruebas."
+                    example="En Pausado, ningún alumno recibe avisos aunque supere el mínimo."
+                    align="right"
+                  />
+                </div>
+                <span className="text-xs font-semibold text-white block mt-0.5">
+                  {draft.auto_reminder_enabled ? "Activo" : "Pausado"}
+                </span>
+              </div>
+              <button
+                type="button"
+                disabled={!canConfigureSm2}
+                onClick={() =>
+                  setDraft({
+                    ...draft,
+                    auto_reminder_enabled: !draft.auto_reminder_enabled,
+                  })
+                }
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border cursor-pointer disabled:opacity-50 ${
+                  draft.auto_reminder_enabled
+                    ? "bg-emerald-brand/15 text-emerald-brand border-emerald-brand/30"
+                    : "bg-card text-slate-muted border-border-default"
+                }`}
+              >
                 {draft.auto_reminder_enabled ? "Activo" : "Pausado"}
-              </span>
+              </button>
             </div>
-            <button
-              type="button"
-              disabled={!canConfigureSm2}
-              onClick={() =>
-                setDraft({
-                  ...draft,
-                  auto_reminder_enabled: !draft.auto_reminder_enabled,
-                })
-              }
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border cursor-pointer disabled:opacity-50 ${
-                draft.auto_reminder_enabled
-                  ? "bg-emerald-brand/15 text-emerald-brand border-emerald-brand/30"
-                  : "bg-card text-slate-muted border-border-default"
-              }`}
-            >
-              {draft.auto_reminder_enabled ? "Activo" : "Pausado"}
-            </button>
           </div>
-        </div>
         )}
       </div>
 

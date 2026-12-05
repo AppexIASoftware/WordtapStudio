@@ -51,7 +51,7 @@ export function UserFooter({
             {user.avatarInitials}
           </div>
           {!collapsed && (
-            <div className="flex-1 min-w-0">
+            <div className="w-0 flex-1 min-w-0">
               <p className="text-xs font-semibold text-slate-200 truncate">
                 {user.name}
               </p>

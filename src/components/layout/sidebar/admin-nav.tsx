@@ -24,7 +24,7 @@ export function AdminNav({ collapsed = false }: AdminNavProps) {
       {/* 1. SUPERVISIÓN */}
       <div>
         {!collapsed && (
-          <p className="px-3 text-[10px] font-semibold uppercase tracking-wider text-purple-400 font-mono mb-1.5">
+          <p className="px-3 text-xs font-semibold uppercase tracking-wider text-purple-400 font-mono mb-1.5">
             Supervisión
           </p>
         )}
@@ -58,7 +58,7 @@ export function AdminNav({ collapsed = false }: AdminNavProps) {
       {/* 2. CONTENIDO & JUEGOS */}
       <div>
         {!collapsed && (
-          <p className="px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-subtle mb-1.5 font-mono">
+          <p className="px-3 text-xs font-semibold uppercase tracking-wider text-slate-subtle mb-1.5 font-mono">
             Contenido & Juegos
           </p>
         )}
@@ -83,7 +83,7 @@ export function AdminNav({ collapsed = false }: AdminNavProps) {
       {/* 3. GOBERNANZA */}
       <div>
         {!collapsed && (
-          <p className="px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-subtle mb-1.5 font-mono">
+          <p className="px-3 text-xs font-semibold uppercase tracking-wider text-slate-subtle mb-1.5 font-mono">
             Gobernanza
           </p>
         )}

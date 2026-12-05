@@ -49,7 +49,7 @@ export function ModeratorNav({ collapsed = false }: ModeratorNavProps) {
     <div className="space-y-4">
       <div>
         {!collapsed && (
-          <p className="px-3 text-[10px] font-semibold uppercase tracking-wider text-blue-400 font-mono mb-1.5">
+          <p className="px-3 text-xs font-semibold uppercase tracking-wider text-blue-400 font-mono mb-1.5">
             Auditoría & Calidad
           </p>
         )}
@@ -84,7 +84,7 @@ export function ModeratorNav({ collapsed = false }: ModeratorNavProps) {
 
       <div>
         {!collapsed && (
-          <p className="px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-subtle mb-1.5 font-mono">
+          <p className="px-3 text-xs font-semibold uppercase tracking-wider text-slate-subtle mb-1.5 font-mono">
             Contenido & Cursos
           </p>
         )}

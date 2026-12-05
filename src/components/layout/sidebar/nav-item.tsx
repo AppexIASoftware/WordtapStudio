@@ -44,8 +44,8 @@ export function NavItem({
   const isActive = isExactMatch ? pathname === href : pathname.startsWith(href);
 
   const containerClasses = collapsed
-    ? "w-full flex items-center justify-center p-2 rounded-xl text-xs transition-all cursor-pointer"
-    : "w-full flex items-center justify-between px-2 py-1.5 rounded-xl text-xs transition-all cursor-pointer";
+    ? "w-full flex items-center justify-center p-2.5 rounded-xl text-[15px] transition-all cursor-pointer"
+    : "w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-[15px] transition-all cursor-pointer";
 
   const stateClasses = isActive
     ? ACTIVE_THEMES[roleTheme]
@@ -53,14 +53,14 @@ export function NavItem({
 
   return (
     <Link href={href} className={`${containerClasses} ${stateClasses}`} title={label}>
-      <div className={`flex items-center ${collapsed ? "justify-center" : "gap-2"}`}>
-        <Icon className="w-3.5 h-3.5 flex-shrink-0" />
+      <div className={`flex items-center ${collapsed ? "justify-center" : "gap-2.5"}`}>
+        <Icon className="w-5 h-5 flex-shrink-0" />
         {!collapsed && <span className="whitespace-nowrap">{label}</span>}
       </div>
 
       {!collapsed && badge && (
         <span
-          className={`text-[9px] font-mono px-1.5 py-0.5 rounded-full font-bold flex-shrink-0 ml-1 ${BADGE_STYLES[badgeColor]}`}
+          className={`text-xs font-mono px-2 py-0.5 rounded-full font-bold flex-shrink-0 ml-2 ${BADGE_STYLES[badgeColor]}`}
         >
           {badge}
         </span>

@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/features/auth/auth-context";
 import {
@@ -15,6 +14,10 @@ import { AdminNav } from "./admin-nav";
 import { TeacherNav } from "./teacher-nav";
 import { ModeratorNav } from "./moderator-nav";
 import { UserFooter } from "./user-footer";
+import {
+  setSidebarCollapsedStorage,
+  useSidebarCollapsed,
+} from "./use-sidebar-collapsed";
 
 export interface SidebarProps {
   onOpenProfileModal?: () => void;
@@ -35,10 +38,10 @@ export function Sidebar({
   onCollapsedChange,
 }: SidebarProps) {
   const { user, currentRole, logout } = useAuth();
-  const [internalCollapsed, setInternalCollapsed] = useState(false);
-  const collapsed = controlledCollapsed ?? internalCollapsed;
+  const storedCollapsed = useSidebarCollapsed();
+  const collapsed = controlledCollapsed ?? storedCollapsed;
   const setCollapsed = (next: boolean) => {
-    setInternalCollapsed(next);
+    setSidebarCollapsedStorage(next);
     onCollapsedChange?.(next);
   };
 
@@ -69,12 +72,12 @@ export function Sidebar({
 
       <aside
         className={`fixed lg:static top-0 left-0 h-full flex-shrink-0 bg-card border-r border-border-default flex flex-col justify-between transition-all duration-300 z-50 ${
-          collapsed ? "w-16" : "w-48"
+          collapsed ? "w-16" : "w-fit max-w-64"
         } ${isMobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
       >
         {/* Cabecera superior y badge de rol */}
-        <div className={`border-b border-border-default space-y-2.5 ${collapsed ? "px-2 py-3" : "p-3"}`}>
-          <div className={`flex items-center ${collapsed ? "justify-center gap-1" : "justify-between"}`}>
+        <div className={`border-b border-border-default space-y-2.5 ${collapsed ? "px-2 py-3" : "p-2.5"}`}>
+          <div className={`flex items-center ${collapsed ? "justify-center gap-1" : "justify-between gap-1.5"}`}>
             <Link href={homeHref} className="flex items-center gap-2 min-w-0 flex-shrink-0 cursor-pointer" title="Wordtap Studio">
               <div
                 className={`w-7 h-7 rounded-xl flex items-center justify-center font-black text-sm flex-shrink-0 shadow-sm ${
@@ -89,10 +92,10 @@ export function Sidebar({
               </div>
               {!collapsed && (
                 <div className="flex flex-col min-w-0">
-                  <span className="font-bold text-xs tracking-tight text-white flex items-center gap-1">
+                  <span className="font-bold text-sm tracking-tight text-white flex items-center gap-1.5 whitespace-nowrap">
                     Wordtap{" "}
                     <span
-                      className={`text-[9px] px-1 py-0.2 rounded font-mono font-bold tracking-wide ${
+                      className={`text-[10px] px-1.5 py-0.5 rounded font-mono font-bold tracking-wide ${
                         isModerator
                           ? "bg-blue-500/10 text-blue-300 border border-blue-500/30"
                           : isAdmin
@@ -103,7 +106,7 @@ export function Sidebar({
                       Studio
                     </span>
                   </span>
-                  <span className="text-[9px] text-slate-subtle font-mono truncate">{brandSubtitle}</span>
+                  <span className="text-[11px] text-slate-subtle whitespace-nowrap">{brandSubtitle}</span>
                 </div>
               )}
             </Link>
@@ -115,7 +118,7 @@ export function Sidebar({
                 className="hidden lg:flex p-1 rounded-lg text-slate-muted hover:text-slate-200 hover:bg-card-hover transition-colors cursor-pointer"
                 title={collapsed ? "Expandir menú" : "Colapsar menú"}
               >
-                {collapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
+                {collapsed ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
               </button>
 
               {onCloseMobile && (

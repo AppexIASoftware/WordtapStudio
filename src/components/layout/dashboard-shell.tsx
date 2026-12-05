@@ -2,6 +2,10 @@
 
 import { useState } from "react";
 import { Sidebar } from "./sidebar";
+import {
+  setSidebarCollapsedStorage,
+  useSidebarCollapsed,
+} from "./sidebar/use-sidebar-collapsed";
 import { Topbar } from "./topbar";
 import { RoleGuard } from "@/features/auth/components/role-guard";
 import { useAuth } from "@/features/auth/auth-context";
@@ -10,7 +14,7 @@ import { TeacherProfileModal } from "@/features/dashboard/components/teacher-pro
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const sidebarCollapsed = useSidebarCollapsed();
   const [profileModalOpen, setProfileModalOpen] = useState(false);
   const { currentRole } = useAuth();
   const canEditTeacherProfile = currentRole === USER_ROLE.INSTRUCTOR;
@@ -25,7 +29,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           isMobileOpen={mobileMenuOpen}
           onCloseMobile={() => setMobileMenuOpen(false)}
           collapsed={sidebarCollapsed}
-          onCollapsedChange={setSidebarCollapsed}
+          onCollapsedChange={setSidebarCollapsedStorage}
           onOpenProfileModal={canEditTeacherProfile ? () => setProfileModalOpen(true) : undefined}
         />
 

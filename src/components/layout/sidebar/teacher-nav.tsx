@@ -22,7 +22,7 @@ export function TeacherNav({ collapsed = false }: TeacherNavProps) {
       {/* 1. ESPACIO EDUCATIVO */}
       <div>
         {!collapsed && (
-          <p className="px-3 text-[10px] font-semibold uppercase tracking-wider text-emerald-brand font-mono mb-1.5">
+          <p className="px-3 text-xs font-semibold uppercase tracking-wider text-emerald-brand font-mono mb-1.5">
             Espacio Educativo
           </p>
         )}
@@ -47,7 +47,7 @@ export function TeacherNav({ collapsed = false }: TeacherNavProps) {
       {/* 2. CONTENIDO & RECURSOS */}
       <div>
         {!collapsed && (
-          <p className="px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-subtle mb-1.5 font-mono">
+          <p className="px-3 text-xs font-semibold uppercase tracking-wider text-slate-subtle mb-1.5 font-mono">
             Contenido & Recursos
           </p>
         )}
@@ -72,7 +72,7 @@ export function TeacherNav({ collapsed = false }: TeacherNavProps) {
       {/* 3. AULAS & SEGUIMIENTO */}
       <div>
         {!collapsed && (
-          <p className="px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-subtle mb-1.5 font-mono">
+          <p className="px-3 text-xs font-semibold uppercase tracking-wider text-slate-subtle mb-1.5 font-mono">
             Aulas & Seguimiento
           </p>
         )}
@@ -97,7 +97,7 @@ export function TeacherNav({ collapsed = false }: TeacherNavProps) {
       {/* 4. PUBLICACIÓN & CALIDAD */}
       <div>
         {!collapsed && (
-          <p className="px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-subtle mb-1.5 font-mono">
+          <p className="px-3 text-xs font-semibold uppercase tracking-wider text-slate-subtle mb-1.5 font-mono">
             Publicación & Calidad
           </p>
         )}

@@ -12,6 +12,13 @@ import {
   GlobalStatusFilter,
 } from "../hooks/use-global-students";
 
+const PLAN_BADGE_CLASS: Record<string, string> = {
+  subscription:
+    "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
+  course: "bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30",
+  free: "bg-slate-500/15 text-slate-600 dark:text-slate-300 border-slate-500/30",
+};
+
 interface GlobalStudentsTableProps {
   students: GlobalStudent[];
   courses: ApiGlobalCourseOption[];
@@ -246,7 +253,11 @@ export function GlobalStudentsTable({
                       </div>
                     </td>
                     <td className="p-3.5">
-                      <span className="px-2 py-0.5 rounded font-mono font-bold text-[10px] bg-emerald-brand/10 text-emerald-brand border border-emerald-brand/20">
+                      <span
+                        className={`px-2 py-0.5 rounded font-mono font-bold text-[10px] border ${
+                          PLAN_BADGE_CLASS[st.payStatus] ?? PLAN_BADGE_CLASS.free
+                        }`}
+                      >
                         {st.payLabel}
                       </span>
                     </td>
@@ -255,8 +266,8 @@ export function GlobalStudentsTable({
                         <span
                           className={`px-2 py-0.5 rounded font-mono font-bold text-[10px] border ${
                             (st.isActive ?? true)
-                              ? "bg-emerald-brand/10 text-emerald-brand border-emerald-brand/20"
-                              : "bg-red-500/10 text-red-400 border-red-500/20"
+                              ? "bg-emerald-brand/10 text-[#047857] dark:text-emerald-brand border-emerald-brand/25"
+                              : "bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/30"
                           }`}
                         >
                           {(st.isActive ?? true) ? "Activo" : "Suspendido"}

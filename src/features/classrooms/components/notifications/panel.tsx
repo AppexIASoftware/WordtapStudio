@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import { ClockIcon, DocumentTextIcon, PaperAirplaneIcon } from "@heroicons/react/24/outline";
 import { ClassroomNotificationFilters } from "../../types";
 import { useUrlParams } from "@/hooks/use-url-params";
@@ -48,8 +49,44 @@ export function NotificationHistoryPanel({ scope, classroomId, title }: Notifica
 
   // La notificación abierta vive en la URL (?notification=<id>) para poder compartir el detalle.
   const { get, setParams } = useUrlParams();
+  const [searchQuery, setSearchQuery] = useState("");
   const selectedId = get(NOTIFICATION_DETAIL_PARAM);
   const selected = notifications.find((notification) => notification.id === selectedId) ?? null;
+
+  const knownClassrooms = useMemo(() => {
+    const map = new Map<string, { label: string; sublabel?: string }>();
+    for (const item of notifications) {
+      const id = item.classroom_id || item.classroom?.id;
+      if (id) {
+        map.set(id, {
+          label: item.classroom?.name || id,
+          sublabel: item.classroom?.code ? `Código: ${item.classroom.code}` : undefined,
+        });
+      }
+    }
+    return Array.from(map.entries()).map(([id, meta]) => ({
+      id,
+      label: meta.label,
+      sublabel: meta.sublabel,
+    }));
+  }, [notifications]);
+
+  const visibleNotifications = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return notifications;
+    return notifications.filter((item) =>
+      [
+        item.title,
+        item.message,
+        item.teacher?.name,
+        item.classroom?.name,
+        item.target_course?.title,
+        item.target_lesson?.title,
+      ]
+        .filter(Boolean)
+        .some((field) => String(field).toLowerCase().includes(q))
+    );
+  }, [notifications, searchQuery]);
 
   return (
     <div className="bg-card border border-border-default rounded-2xl overflow-hidden flex flex-col h-full">
@@ -77,8 +114,14 @@ export function NotificationHistoryPanel({ scope, classroomId, title }: Notifica
       <NotificationFilterBar
         scope={scope}
         filters={filters}
+        knownClassrooms={knownClassrooms}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
         onChange={setFilters}
-        onClear={() => setFilters(CLEARED_FILTERS)}
+        onClear={() => {
+          setSearchQuery("");
+          setFilters(CLEARED_FILTERS);
+        }}
       />
 
       <div className="flex-1 overflow-auto">
@@ -97,19 +140,19 @@ export function NotificationHistoryPanel({ scope, classroomId, title }: Notifica
           </div>
         ) : isLoading ? (
           <NotificationListSkeleton />
-        ) : notifications.length === 0 ? (
+        ) : visibleNotifications.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
             <DocumentTextIcon className="w-16 h-16 text-muted-foreground/50 mb-4" />
             <h3 className="text-lg font-medium text-foreground mb-1">Sin notificaciones</h3>
             <p className="text-muted-foreground text-sm">
-              {scope === "teacher"
+              {scope === "teacher" && !searchQuery
                 ? "Esta aula aún no tiene avisos enviados."
                 : "No hay notificaciones que coincidan con los filtros."}
             </p>
           </div>
         ) : (
           <div className={`divide-y divide-border-default transition-opacity ${isFetching && !isFetchingMore ? "opacity-60" : ""}`}>
-            {notifications.map((notification) => (
+            {visibleNotifications.map((notification) => (
               <NotificationRow key={notification.id} notification={notification} onClick={() => setParams({ [NOTIFICATION_DETAIL_PARAM]: notification.id }, "push")} />
             ))}
             {hasMore && (
@@ -126,9 +169,9 @@ export function NotificationHistoryPanel({ scope, classroomId, title }: Notifica
         )}
       </div>
 
-      {notifications.length > 0 && (
+      {visibleNotifications.length > 0 && (
         <div className="px-4 py-3 border-t border-border-default text-sm text-muted-foreground">
-          Mostrando {notifications.length} de {pagination.total} notificaciones
+          Mostrando {visibleNotifications.length} de {pagination.total} notificaciones
         </div>
       )}
 

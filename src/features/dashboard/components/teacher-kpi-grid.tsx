@@ -73,6 +73,8 @@ function buildCards(data: TeacherDashboardData): KpiCardItem[] {
       subValue: "USD",
       footerDotColor: "bg-emerald-brand",
       footerText: `${data.paid_orders} órdenes pagadas en período`,
+      actionText: "Ver compras →",
+      href: "/teacher/monetization",
     },
   ];
 }

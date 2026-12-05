@@ -9,6 +9,7 @@ export interface OverviewCourseRow {
   id: string;
   title: string;
   level: string;
+  status?: string;
   access_tier: string;
   price_cents: number;
   currency: string;

@@ -59,10 +59,13 @@ export function StudentFullView({
 }: StudentFullViewProps) {
   const searchParams = useSearchParams();
   const classId = searchParams.get("classId");
+  const rawFrom = searchParams.get("from");
+  const safeFrom = rawFrom && rawFrom.startsWith("/") && !rawFrom.startsWith("//") ? rawFrom : null;
   const backHref =
-    classId && basePath === "/teacher/students"
+    safeFrom ||
+    (classId && basePath === "/teacher/students"
       ? `${basePath}?view=detail&classId=${encodeURIComponent(classId)}&tab=students`
-      : basePath;
+      : basePath);
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [statusAction, setStatusAction] = useState<StudentStatusAction | null>(
@@ -177,7 +180,13 @@ export function StudentFullView({
           <Link
             href={backHref}
             className="p-2 rounded-xl bg-card border border-border-default text-slate-muted hover:text-white"
-            aria-label={classId ? "Volver al aula" : "Volver al directorio"}
+            aria-label={
+              safeFrom?.startsWith("/teacher/monetization")
+                ? "Volver a Monetización"
+                : classId
+                ? "Volver al aula"
+                : "Volver al directorio"
+            }
           >
             <ArrowLeft className="w-4 h-4" />
           </Link>

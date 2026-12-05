@@ -6,6 +6,7 @@ import {
   Boxes,
   Gamepad2,
   Users,
+  CreditCard,
   GitPullRequest,
   UserCircle,
 } from "lucide-react";
@@ -80,6 +81,13 @@ export function TeacherNav({ collapsed = false }: TeacherNavProps) {
             href="/teacher/students"
             label="Aulas & Cohortes"
             icon={Users}
+            collapsed={collapsed}
+            roleTheme="instructor"
+          />
+          <NavItem
+            href="/teacher/monetization"
+            label="Monetización"
+            icon={CreditCard}
             collapsed={collapsed}
             roleTheme="instructor"
           />

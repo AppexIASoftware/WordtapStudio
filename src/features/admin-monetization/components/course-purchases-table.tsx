@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { CheckCircle2 } from "lucide-react";
 import { AdminBillingPaymentRow } from "../types";
 import {
@@ -10,13 +11,17 @@ import {
   resolveOrderSplitCents,
 } from "../utils/payments-helpers";
 
-type PayoutFilter = "all" | "pending" | "settled";
+export type PayoutFilter = "all" | "pending" | "settled";
 
 interface CoursePurchasesTableProps {
   orders: GroupedUserPayment[];
   fallbackSplitPct: number;
   emptyMessage: string;
   onSettleOrder?: (row: AdminBillingPaymentRow, teacherCents: number) => void;
+  getStudentHref?: (row: AdminBillingPaymentRow) => string | null;
+  getCourseHref?: (row: AdminBillingPaymentRow) => string | null;
+  payoutFilter?: PayoutFilter;
+  onPayoutFilterChange?: (filter: PayoutFilter) => void;
 }
 
 /** Tabla reutilizable de compras directas de cursos con desglose Total / Docente / WordTap y control manual de liquidación. */
@@ -25,8 +30,20 @@ export function CoursePurchasesTable({
   fallbackSplitPct,
   emptyMessage,
   onSettleOrder,
+  getStudentHref,
+  getCourseHref,
+  payoutFilter,
+  onPayoutFilterChange,
 }: CoursePurchasesTableProps) {
-  const [filter, setFilter] = useState<PayoutFilter>("all");
+  const [internalFilter, setInternalFilter] = useState<PayoutFilter>("all");
+  const filter = payoutFilter ?? internalFilter;
+  const setFilter = (next: PayoutFilter) => {
+    if (onPayoutFilterChange) {
+      onPayoutFilterChange(next);
+    } else {
+      setInternalFilter(next);
+    }
+  };
 
   const filtered = orders.filter(({ row }) => {
     if (filter === "all") return true;
@@ -104,6 +121,8 @@ export function CoursePurchasesTable({
                 const isSettled = p.payout_status === "settled";
                 const canSettle =
                   Boolean(onSettleOrder) && p.status === "approved" && !isSettled;
+                const studentHref = getStudentHref?.(p) ?? null;
+                const courseHref = getCourseHref?.(p) ?? null;
                 return (
                   <tr
                     key={`${p.id}-${p.user_id}`}
@@ -111,7 +130,16 @@ export function CoursePurchasesTable({
                   >
                     <td className="p-3">
                       <div className="font-bold text-white flex items-center gap-2">
-                        <span>{p.user_name || p.user_id}</span>
+                        {studentHref ? (
+                          <Link
+                            href={studentHref}
+                            className="no-underline hover:text-emerald-brand transition-colors"
+                          >
+                            {p.user_name || p.user_id}
+                          </Link>
+                        ) : (
+                          <span>{p.user_name || p.user_id}</span>
+                        )}
                         {attempts > 1 && (
                           <span className="text-[10px] font-mono text-slate-400">
                             ({attempts} intentos)
@@ -122,7 +150,18 @@ export function CoursePurchasesTable({
                         <div className="text-[11px] text-slate-400">{p.user_email}</div>
                       )}
                     </td>
-                    <td className="p-3 text-slate-200">{p.product_title}</td>
+                    <td className="p-3 text-slate-200">
+                      {courseHref ? (
+                        <Link
+                          href={courseHref}
+                          className="no-underline hover:text-emerald-brand transition-colors font-semibold"
+                        >
+                          {p.product_title}
+                        </Link>
+                      ) : (
+                        p.product_title
+                      )}
+                    </td>
                     <td className="p-3 font-mono font-bold text-white">
                       {formatPen(p.amount_cents)}
                     </td>

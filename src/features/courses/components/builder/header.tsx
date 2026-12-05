@@ -59,7 +59,10 @@ export function BuilderHeader({
   const courseList = Object.values(courses);
   const searchParams = useSearchParams();
   const defaultReturnUrl = catalogBasePath || (isAdmin ? "/admin/courses" : "/teacher/courses");
-  const returnCatalogUrl = searchParams?.get("from") || defaultReturnUrl;
+  const rawFrom = searchParams?.get("from");
+  const safeFrom = rawFrom && rawFrom.startsWith("/") && !rawFrom.startsWith("//") ? rawFrom : null;
+  const returnCatalogUrl = safeFrom || defaultReturnUrl;
+  const isReturningToMonetization = returnCatalogUrl.startsWith("/teacher/monetization");
 
   const isPublished = currentCourse?.status === "published";
   const isApproved = isPublished || currentCourse?.reviewStatus === "approved";
@@ -83,10 +86,12 @@ export function BuilderHeader({
           <Link
             href={returnCatalogUrl}
             className="h-8.5 px-2.5 rounded-xl bg-canvas border border-border-default hover:border-emerald-brand text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-1.5 transition-colors flex-shrink-0"
-            title="Volver a mis cursos"
+            title={isReturningToMonetization ? "Volver a Monetización" : "Volver a mis cursos"}
           >
             <ArrowLeft className="w-3.5 h-3.5 text-emerald-brand" />
-            <span className="hidden sm:inline">Mis Cursos</span>
+            <span className="hidden sm:inline">
+              {isReturningToMonetization ? "Monetización" : "Mis Cursos"}
+            </span>
           </Link>
         )}
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { X, GraduationCap, Check, AlertCircle, ExternalLink } from "lucide-react";
 import { useAuth } from "@/features/auth/auth-context";
@@ -19,18 +19,19 @@ interface TeacherProfileModalProps {
  */
 export function TeacherProfileModal({ isOpen, onClose }: TeacherProfileModalProps) {
   const { user, refreshSession } = useAuth();
-  const [specialty, setSpecialty] = useState("");
-  const [bio, setBio] = useState("");
+  const baseSpecialty = user.specialty ?? "";
+  const baseBio = user.bio ?? "";
+  const sourceKey = `${isOpen}\0${baseSpecialty}\0${baseBio}`;
+  const [draft, setDraft] = useState<{ key: string; specialty: string; bio: string } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [errorState, setErrorState] = useState<{ key: string; msg: string | null } | null>(null);
 
-  useEffect(() => {
-    if (isOpen) {
-      setSpecialty(user.specialty ?? "");
-      setBio(user.bio ?? "");
-      setError(null);
-    }
-  }, [isOpen, user.specialty, user.bio]);
+  const specialty = draft?.key === sourceKey ? draft.specialty : baseSpecialty;
+  const bio = draft?.key === sourceKey ? draft.bio : baseBio;
+  const setSpecialty = (val: string) => setDraft({ key: sourceKey, specialty: val, bio });
+  const setBio = (val: string) => setDraft({ key: sourceKey, specialty, bio: val });
+  const error = errorState?.key === sourceKey ? errorState.msg : null;
+  const setError = (msg: string | null) => setErrorState({ key: sourceKey, msg });
 
   if (!isOpen) return null;
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { GraduationCap, Check, AlertCircle, Sparkles } from "lucide-react";
 import { useAuth } from "@/features/auth/auth-context";
 import { updateTeacherProfileApi } from "@/services/api/auth";
@@ -15,16 +15,18 @@ const MAX_BIO_LENGTH = 500;
 
 export function TeacherProfileView() {
   const { user, refreshSession } = useAuth();
-  const [specialty, setSpecialty] = useState("");
-  const [bio, setBio] = useState("");
+  const baseSpecialty = user.specialty ?? "";
+  const baseBio = user.bio ?? "";
+  const sourceKey = `${baseSpecialty}\0${baseBio}`;
+  const [draft, setDraft] = useState<{ key: string; specialty: string; bio: string } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
-  useEffect(() => {
-    setSpecialty(user.specialty ?? "");
-    setBio(user.bio ?? "");
-  }, [user.specialty, user.bio]);
+  const specialty = draft?.key === sourceKey ? draft.specialty : baseSpecialty;
+  const bio = draft?.key === sourceKey ? draft.bio : baseBio;
+  const setSpecialty = (val: string) => setDraft({ key: sourceKey, specialty: val, bio });
+  const setBio = (val: string) => setDraft({ key: sourceKey, specialty, bio: val });
 
   const trimmedBio = bio.trim();
   const trimmedSpecialty = specialty.trim();

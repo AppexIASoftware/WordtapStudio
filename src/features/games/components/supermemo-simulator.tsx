@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Calculator } from "lucide-react";
 
 export interface ReviewCalibrationConfig {
@@ -15,19 +15,28 @@ interface SupermemoSimulatorProps {
 }
 
 export function SupermemoSimulator({ initialConfig, onSaveConfig }: SupermemoSimulatorProps) {
-  const [easeFactor, setEaseFactor] = useState(initialConfig?.ease_factor ?? 2.5);
-  const [quality, setQuality] = useState(initialConfig?.quality ?? 4);
-  const [repetitions, setRepetitions] = useState(initialConfig?.repetitions ?? 3);
+  const sourceKey = initialConfig
+    ? `${initialConfig.ease_factor}:${initialConfig.quality}:${initialConfig.repetitions}`
+    : "default";
+  const [draft, setDraft] = useState<{
+    key: string;
+    easeFactor: number;
+    quality: number;
+    repetitions: number;
+  } | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
 
-  useEffect(() => {
-    if (initialConfig) {
-      setEaseFactor(initialConfig.ease_factor);
-      setQuality(initialConfig.quality);
-      setRepetitions(initialConfig.repetitions);
-    }
-  }, [initialConfig]);
+  const easeFactor = draft?.key === sourceKey ? draft.easeFactor : (initialConfig?.ease_factor ?? 2.5);
+  const quality = draft?.key === sourceKey ? draft.quality : (initialConfig?.quality ?? 4);
+  const repetitions = draft?.key === sourceKey ? draft.repetitions : (initialConfig?.repetitions ?? 3);
+
+  const setEaseFactor = (val: number) =>
+    setDraft({ key: sourceKey, easeFactor: val, quality, repetitions });
+  const setQuality = (val: number) =>
+    setDraft({ key: sourceKey, easeFactor, quality: val, repetitions });
+  const setRepetitions = (val: number) =>
+    setDraft({ key: sourceKey, easeFactor, quality, repetitions: val });
 
   // Cálculo didáctico de la fórmula SuperMemo SM-2
   // EF' = EF + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02))

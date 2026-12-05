@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { GraduationCap, ArrowRight, AlertCircle, CheckCircle2 } from "lucide-react";
 import { applyTeacherApi } from "@/services/api/teacher-applications";
 import {
@@ -31,22 +31,18 @@ export function PendingProfileCard({
   submitLabel = "Guardar y Continuar →",
   onSaved,
 }: PendingProfileCardProps) {
-  const [specialty, setSpecialty] = useState(initialSpecialty ?? "");
-  const [bio, setBio] = useState(() => sanitizeInitialBio(initialBio));
-  const [savedSnapshot, setSavedSnapshot] = useState({
-    specialty: initialSpecialty ?? "",
-    bio: sanitizeInitialBio(initialBio),
-  });
+  const baseSpecialty = initialSpecialty ?? "";
+  const baseBio = sanitizeInitialBio(initialBio);
+  const sourceKey = `${baseSpecialty}\0${baseBio}`;
+  const [draft, setDraft] = useState<{ key: string; specialty: string; bio: string } | null>(null);
+  const [savedSnapshot, setSavedSnapshot] = useState<{ key: string; specialty: string; bio: string } | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
-  useEffect(() => {
-    const nextSpec = initialSpecialty ?? "";
-    const nextBio = sanitizeInitialBio(initialBio);
-    setSpecialty(nextSpec);
-    setBio(nextBio);
-    setSavedSnapshot({ specialty: nextSpec, bio: nextBio });
-  }, [initialSpecialty, initialBio]);
+  const specialty = draft?.key === sourceKey ? draft.specialty : baseSpecialty;
+  const bio = draft?.key === sourceKey ? draft.bio : baseBio;
+  const setSpecialty = (val: string) => setDraft({ key: sourceKey, specialty: val, bio });
+  const setBio = (val: string) => setDraft({ key: sourceKey, specialty, bio: val });
 
   const trimmedSpecialty = specialty.trim();
   const trimmedBio = bio.trim();
@@ -57,9 +53,13 @@ export function PendingProfileCard({
   const isComplete = hasTags && hasCustomBio;
   const completionPct = (hasTags ? 50 : 0) + (hasCustomBio ? 50 : 0);
 
+  const activeSnapshot =
+    savedSnapshot?.key === sourceKey
+      ? savedSnapshot
+      : { specialty: baseSpecialty, bio: baseBio };
   const isDirty =
-    trimmedSpecialty !== savedSnapshot.specialty.trim() ||
-    trimmedBio !== savedSnapshot.bio.trim();
+    trimmedSpecialty !== activeSnapshot.specialty.trim() ||
+    trimmedBio !== activeSnapshot.bio.trim();
 
   const invalid =
     trimmedSpecialty.length > MAX_SPECIALTY_LENGTH ||
@@ -96,7 +96,7 @@ export function PendingProfileCard({
         setFeedback({ type: "err", text: error });
         return;
       }
-      setSavedSnapshot({ specialty: trimmedSpecialty, bio: trimmedBio });
+      setSavedSnapshot({ key: sourceKey, specialty: trimmedSpecialty, bio: trimmedBio });
       onSaved?.();
     } catch {
       setFeedback({ type: "err", text: "No se pudo guardar tu perfil. Intenta de nuevo." });

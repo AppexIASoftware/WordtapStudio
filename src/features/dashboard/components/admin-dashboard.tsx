@@ -16,6 +16,13 @@ import { getAdminDashboardApi } from "@/services/api/dashboard";
 import { AdminDashboardSkeleton } from "./admin-dashboard-skeleton";
 import { AdminDomainPanels } from "./admin-domain-panels";
 
+const ADMIN_SHORTCUTS = [
+  { href: "/admin/approvals", label: "Aprobaciones", hoverClass: "hover:border-amber-400/50", iconClass: "text-amber-400" },
+  { href: "/admin/monetization", label: "Monetización", hoverClass: "hover:border-emerald-brand/50", iconClass: "text-emerald-brand" },
+  { href: "/admin/vault", label: "Content Vault", hoverClass: "hover:border-purple-400/50", iconClass: "text-purple-400" },
+  { href: "/admin/students", label: "Alumnos", hoverClass: "hover:border-blue-400/50", iconClass: "text-blue-400" },
+] as const;
+
 function formatRelativeTime(isoDate: string): string {
   const diffMs = Date.now() - new Date(isoDate).getTime();
   if (Number.isNaN(diffMs) || diffMs < 60_000) return "hace un momento";
@@ -27,7 +34,7 @@ function formatRelativeTime(isoDate: string): string {
   return `hace ${days} d`;
 }
 
-export function AdminDashboard() {
+export function AdminDashboard({ readOnly = false }: { readOnly?: boolean } = {}) {
   const { data, isLoading, isError, refetch, isFetching } = useQuery({
     queryKey: ["admin-dashboard"],
     queryFn: async () => {
@@ -71,8 +78,14 @@ export function AdminDashboard() {
             <RefreshCw size={13} className={isFetching ? "animate-spin" : ""} />
             Actualizar
           </button>
-          <span className="px-3 py-1 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20 text-xs font-mono font-bold">
-            Consola Super Admin
+          <span
+            className={`px-3 py-1 rounded-xl border text-xs font-mono font-bold ${
+              readOnly
+                ? "bg-blue-500/10 text-blue-400 border-blue-500/20"
+                : "bg-purple-500/10 text-purple-400 border-purple-500/20"
+            }`}
+          >
+            {readOnly ? "Consola Moderador · Solo lectura" : "Consola Super Admin"}
           </span>
         </div>
       </div>
@@ -171,6 +184,7 @@ export function AdminDashboard() {
             users={users}
             catalog={catalog}
             studentBase={studentBase}
+            readOnly={readOnly}
           />
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
@@ -180,12 +194,14 @@ export function AdminDashboard() {
                   <TrendingUp size={16} className="text-emerald-brand" />
                   <span>Gobernanza & Accesos</span>
                 </h3>
-                <Link
-                  href="/admin/roles"
-                  className="text-xs text-emerald-brand hover:underline font-semibold"
-                >
-                  Roles
-                </Link>
+                {!readOnly && (
+                  <Link
+                    href="/admin/roles"
+                    className="text-xs text-emerald-brand hover:underline font-semibold"
+                  >
+                    Roles
+                  </Link>
+                )}
               </div>
               <div className="p-3.5 rounded-xl bg-canvas border border-border-default space-y-1">
                 <div className="flex items-center justify-between">
@@ -198,47 +214,33 @@ export function AdminDashboard() {
                   {users?.admins ?? 0} admin • {users?.moderators ?? 0} mod • {users?.instructors ?? 0} doc
                 </p>
               </div>
-              <div className="grid grid-cols-2 gap-2 text-xs font-medium">
-                <Link
-                  href="/admin/approvals"
-                  className="px-3 py-2 rounded-lg bg-canvas border border-border-default hover:border-amber-400/50 text-slate-200 flex items-center justify-between"
-                >
-                  <span>Aprobaciones</span>
-                  <ChevronRight size={14} className="text-amber-400" />
-                </Link>
-                <Link
-                  href="/admin/monetization"
-                  className="px-3 py-2 rounded-lg bg-canvas border border-border-default hover:border-emerald-brand/50 text-slate-200 flex items-center justify-between"
-                >
-                  <span>Monetización</span>
-                  <ChevronRight size={14} className="text-emerald-brand" />
-                </Link>
-                <Link
-                  href="/admin/vault"
-                  className="px-3 py-2 rounded-lg bg-canvas border border-border-default hover:border-purple-400/50 text-slate-200 flex items-center justify-between"
-                >
-                  <span>Content Vault</span>
-                  <ChevronRight size={14} className="text-purple-400" />
-                </Link>
-                <Link
-                  href="/admin/students"
-                  className="px-3 py-2 rounded-lg bg-canvas border border-border-default hover:border-blue-400/50 text-slate-200 flex items-center justify-between"
-                >
-                  <span>Alumnos</span>
-                  <ChevronRight size={14} className="text-blue-400" />
-                </Link>
-              </div>
+              {!readOnly && (
+                <div className="grid grid-cols-2 gap-2 text-xs font-medium">
+                  {ADMIN_SHORTCUTS.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className={`px-3 py-2 rounded-lg bg-canvas border border-border-default ${item.hoverClass} text-slate-200 flex items-center justify-between`}
+                    >
+                      <span>{item.label}</span>
+                      <ChevronRight size={14} className={item.iconClass} />
+                    </Link>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="lg:col-span-2 p-6 rounded-2xl bg-card border border-border-default space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-bold text-white flex items-center gap-2">
                   <Activity size={16} className="text-purple-400" />
-                  <span>Actividad Reciente (MySQL)</span>
+                  <span>Actividad Reciente</span>
                 </h3>
-                <Link href="/admin/audit" className="text-xs text-purple-400 hover:underline">
-                  Ver log
-                </Link>
+                {!readOnly && (
+                  <Link href="/admin/audit" className="text-xs text-purple-400 hover:underline">
+                    Ver log
+                  </Link>
+                )}
               </div>
 
               {events.length === 0 ? (

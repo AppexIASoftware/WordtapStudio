@@ -8,6 +8,7 @@ interface AdminDomainPanelsProps {
   users?: DashboardUserStats;
   catalog?: DashboardCatalogStats;
   studentBase: number;
+  readOnly?: boolean;
 }
 
 interface MetricRowProps {
@@ -29,8 +30,8 @@ interface DomainPanelCardProps {
   subtitle: string;
   icon: LucideIcon;
   iconBoxClass: string;
-  linkHref: string;
-  linkLabel: string;
+  linkHref?: string;
+  linkLabel?: string;
   linkClass: string;
   rows: MetricRowProps[];
   statusBar: StatusBarProps;
@@ -105,9 +106,11 @@ function DomainPanelCard({
             <p className="text-xs text-slate-muted">{subtitle}</p>
           </div>
         </div>
-        <Link href={linkHref} className={`text-xs font-semibold transition-colors ${linkClass}`}>
-          {linkLabel}
-        </Link>
+        {linkHref && linkLabel && (
+          <Link href={linkHref} className={`text-xs font-semibold transition-colors ${linkClass}`}>
+            {linkLabel}
+          </Link>
+        )}
       </div>
 
       <div className="rounded-xl bg-canvas border border-border-default divide-y divide-border-default/70">
@@ -126,6 +129,7 @@ export function AdminDomainPanels({
   users,
   catalog,
   studentBase,
+  readOnly = false,
 }: AdminDomainPanelsProps) {
   const platformTotal = catalog?.platform_courses ?? 0;
   const platformPub = catalog?.platform_published ?? 0;
@@ -143,8 +147,8 @@ export function AdminDomainPanels({
         subtitle="Catálogo oficial y planes de la app"
         icon={BookOpen}
         iconBoxClass="bg-purple-500/10 border-purple-500/20 text-purple-400"
-        linkHref="/admin/courses"
-        linkLabel="Ver catálogo"
+        linkHref={readOnly ? undefined : "/admin/courses"}
+        linkLabel={readOnly ? undefined : "Ver catálogo"}
         linkClass="text-purple-400 hover:text-purple-300"
         rows={[
           {
@@ -183,8 +187,8 @@ export function AdminDomainPanels({
         subtitle="Autores, aulas y ventas por curso"
         icon={Users}
         iconBoxClass="bg-emerald-brand/10 border-emerald-brand/20 text-emerald-brand"
-        linkHref="/admin/monetization?tab=revenue"
-        linkLabel="Ver finanzas"
+        linkHref={readOnly ? undefined : "/admin/monetization?tab=revenue"}
+        linkLabel={readOnly ? undefined : "Ver finanzas"}
         linkClass="text-emerald-brand hover:text-mint-brand"
         rows={[
           {

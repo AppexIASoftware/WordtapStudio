@@ -1,11 +1,15 @@
 import { Metadata } from "next";
-import { ModeratorMetricsView } from "@/features/dashboard/views/moderator-metrics-view";
+import { AdminDashboard } from "@/features/dashboard/components/admin-dashboard";
 
 export const metadata: Metadata = {
   title: "Consola de Calidad & Moderación — Wordtap Studio",
-  description: "Métricas de aprobación, tiempo de revisión y auditoría pedagógica oficial.",
+  description: "Vista de solo lectura del ecosistema Wordtap para moderación.",
 };
 
 export default function ModeratorDashboardPage() {
-  return <ModeratorMetricsView />;
+  return (
+    <div className="p-6 md:p-8 w-full">
+      <AdminDashboard readOnly />
+    </div>
+  );
 }

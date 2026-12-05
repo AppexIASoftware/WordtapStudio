@@ -25,11 +25,18 @@ interface KpiCardItem {
   href?: string;
 }
 
+function plural(n: number, singular: string, pluralForm: string): string {
+  return n === 1 ? singular : pluralForm;
+}
+
 function buildCards(data: TeacherDashboardData): KpiCardItem[] {
   const revenueUsd = (data.revenue_cents / 100).toLocaleString("en-US", {
     minimumFractionDigits: data.revenue_cents % 100 === 0 ? 0 : 2,
     maximumFractionDigits: 2,
   });
+  const hasVaultSplit = data.own_vault_items !== undefined;
+  const ownVault = data.own_vault_items ?? data.vault_items;
+  const officialVault = data.official_vault_items ?? 0;
 
   return [
     {
@@ -38,14 +45,14 @@ function buildCards(data: TeacherDashboardData): KpiCardItem[] {
       badgeText: data.period === "today" ? "Hoy" : data.period.toUpperCase(),
       badgeVariant: "emerald",
       value: data.active_students.toLocaleString("en-US"),
-      subValue: "estudiantes",
+      subValue: plural(data.active_students, "estudiante", "estudiantes"),
       footerDotColor: "bg-emerald-brand",
       footerText: `Racha promedio: ${data.avg_streak_days.toFixed(1)} días`,
     },
     {
       id: "kpi-retention",
       title: "Retención Activa",
-      badgeText: `${data.total_students} totales`,
+      badgeText: `${data.total_students} ${plural(data.total_students, "total", "totales")}`,
       badgeVariant: "mint",
       value: `${data.retention_percent.toFixed(1)}%`,
       subValue: "sobre alumnos",
@@ -54,25 +61,32 @@ function buildCards(data: TeacherDashboardData): KpiCardItem[] {
     },
     {
       id: "kpi-vault",
-      title: "Banco de Contenidos (Vault)",
-      badgeText: `${data.vault_items} ítems en ${data.vault_banks} Bancos`,
+      title: "Banco de Contenidos",
+      badgeText: `${data.vault_banks} ${plural(data.vault_banks, "banco", "bancos")}`,
       badgeVariant: "emerald",
-      value: String(data.vault_items),
-      subValue: "unidades disponibles",
+      value: ownVault.toLocaleString("en-US"),
+      subValue: hasVaultSplit
+        ? plural(ownVault, "ítem propio", "ítems propios")
+        : plural(ownVault, "ítem disponible", "ítems disponibles"),
       footerDotColor: "bg-emerald-brand",
-      footerText: "Catálogo oficial y propio",
+      footerText: hasVaultSplit
+        ? `${officialVault.toLocaleString("en-US")} oficiales en catálogo`
+        : "Catálogo oficial y propio",
       actionText: "Abrir Vault →",
       href: "/teacher/vault",
     },
     {
       id: "kpi-revenue",
-      title: "Ventas & Suscripciones",
-      badgeText: `${data.active_subscriptions} suscrip. activas`,
+      title: "Ventas por Curso",
+      badgeText:
+        data.active_subscriptions > 0
+          ? `${data.active_subscriptions} suscrip.`
+          : "PayPal",
       badgeVariant: "emerald",
       value: `$${revenueUsd}`,
       subValue: "USD",
       footerDotColor: "bg-emerald-brand",
-      footerText: `${data.paid_orders} órdenes pagadas en período`,
+      footerText: `${data.paid_orders} ${plural(data.paid_orders, "orden pagada", "órdenes pagadas")}`,
       actionText: "Ver compras →",
       href: "/teacher/monetization",
     },
@@ -127,7 +141,7 @@ export function TeacherKpiGrid({ period }: TeacherKpiGridProps) {
             }`}
           >
             <div>
-              <div className="flex items-center justify-between text-slate-muted text-xs font-medium">
+              <div className="flex items-center justify-between gap-2 text-slate-muted text-xs font-medium">
                 <span
                   className={
                     kpi.href
@@ -138,7 +152,7 @@ export function TeacherKpiGrid({ period }: TeacherKpiGridProps) {
                   {kpi.title}
                 </span>
                 <span
-                  className={`px-2 py-0.5 rounded-full font-mono text-[10px] font-bold ${
+                  className={`px-2 py-0.5 rounded-full font-mono text-[10px] font-bold whitespace-nowrap shrink-0 ${
                     kpi.badgeVariant === "mint"
                       ? "text-mint-brand bg-mint-brand/10"
                       : "text-emerald-brand bg-emerald-brand/10"
@@ -164,15 +178,15 @@ export function TeacherKpiGrid({ period }: TeacherKpiGridProps) {
               </div>
             </div>
 
-            <div className="mt-3 flex items-center justify-between text-[11px] text-slate-muted">
-              <div className="flex items-center gap-1.5">
+            <div className="mt-3 flex items-center justify-between gap-2 text-[11px] text-slate-muted">
+              <div className="flex items-center gap-1.5 min-w-0">
                 <span
-                  className={`w-1.5 h-1.5 rounded-full ${kpi.footerDotColor}`}
+                  className={`w-1.5 h-1.5 rounded-full shrink-0 ${kpi.footerDotColor}`}
                 />
-                <span>{kpi.footerText}</span>
+                <span className="truncate">{kpi.footerText}</span>
               </div>
               {kpi.actionText && (
-                <span className="text-emerald-brand font-bold group-hover:underline">
+                <span className="text-emerald-brand font-bold group-hover:underline whitespace-nowrap shrink-0">
                   {kpi.actionText}
                 </span>
               )}

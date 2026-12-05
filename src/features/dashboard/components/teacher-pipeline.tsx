@@ -145,7 +145,8 @@ export function TeacherPipeline({ onNewCourse }: TeacherPipelineProps) {
                     )}
                   </div>
                   <p className="text-[10px] text-slate-subtle">
-                    Nivel {course.level} • {course.lessons?.length || 0} lecciones
+                    Nivel {course.level} • {course.lessons?.length || 0}{" "}
+                    {(course.lessons?.length || 0) === 1 ? "lección" : "lecciones"}
                   </p>
                 </div>
                 <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold border ${badge.classes}`}>

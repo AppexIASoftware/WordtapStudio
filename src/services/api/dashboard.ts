@@ -65,6 +65,8 @@ export interface TeacherDashboardData {
   total_students: number;
   retention_percent: number;
   vault_items: number;
+  own_vault_items?: number;
+  official_vault_items?: number;
   vault_banks: number;
   revenue_cents: number;
   paid_orders: number;

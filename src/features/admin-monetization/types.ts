@@ -80,5 +80,10 @@ export interface TeacherCoursePricing {
   price: number;
 }
 
-/** Sub-tab activo de la sección. */
-export type MonetizationTab = "plans" | "admob" | "revenue";
+export const MONETIZATION_TAB = {
+  PLANS: "plans",
+  ADMOB: "admob",
+  REVENUE: "revenue",
+} as const;
+
+export type MonetizationTab = (typeof MONETIZATION_TAB)[keyof typeof MONETIZATION_TAB];

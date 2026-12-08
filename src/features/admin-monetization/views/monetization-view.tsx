@@ -5,6 +5,8 @@ import {
   AdminBillingPaymentsSummary,
   AdminMonetizationConfig,
   AdMobConfig,
+  MONETIZATION_TAB,
+  MonetizationTab,
   TeacherCoursePricing,
 } from "../types";
 import {
@@ -24,14 +26,18 @@ import { AdmobTab } from "../components/admob-tab";
 import { EarningsTab } from "../components/earnings-tab";
 import { mapOverviewCourses } from "../utils/payments-helpers";
 
-const MONETIZATION_TABS = ["plans", "admob", "revenue"] as const;
+const MONETIZATION_TABS = [
+  MONETIZATION_TAB.PLANS,
+  MONETIZATION_TAB.ADMOB,
+  MONETIZATION_TAB.REVENUE,
+] as const;
 
 export function MonetizationView() {
   // La pestaña activa vive en la URL para que la vista sea compartible.
-  const [activeTab, setActiveTab] = useUrlParam<"plans" | "admob" | "revenue">(
+  const [activeTab, setActiveTab] = useUrlParam<MonetizationTab>(
     "tab",
     MONETIZATION_TABS,
-    "plans"
+    MONETIZATION_TAB.PLANS
   );
 
   // Configuración de Planes
@@ -148,7 +154,7 @@ export function MonetizationView() {
       />
 
       {/* SUB-TAB 1: PLANES & PAYWALLS */}
-      {activeTab === "plans" && (
+      {activeTab === MONETIZATION_TAB.PLANS && (
         <PlansTab
           config={config}
           setConfig={setConfig}
@@ -158,10 +164,10 @@ export function MonetizationView() {
       )}
 
       {/* SUB-TAB 2: PUBLICIDAD DINÁMICA ADMOB (BLOQUEADO) */}
-      {activeTab === "admob" && <AdmobTab admob={admob} />}
+      {activeTab === MONETIZATION_TAB.ADMOB && <AdmobTab admob={admob} />}
 
       {/* SUB-TAB 3: INGRESOS & LIQUIDACIONES */}
-      {activeTab === "revenue" && (
+      {activeTab === MONETIZATION_TAB.REVENUE && (
         <EarningsTab
           config={config}
           courses={courses}

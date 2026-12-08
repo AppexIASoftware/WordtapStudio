@@ -1,7 +1,7 @@
 "use client";
 
 import { CreditCard, Lock, Wallet } from "lucide-react";
-import { MonetizationTab } from "../types";
+import { MONETIZATION_TAB, MonetizationTab } from "../types";
 
 /** Banner de la sección y barra de sub-tabs. */
 interface MonetizationHeaderProps {
@@ -31,9 +31,9 @@ export function MonetizationHeader({ activeTab, onTabChange }: MonetizationHeade
         <div className="flex items-center gap-1 bg-card p-1 rounded-2xl border border-border-default text-xs font-medium">
           <button
             type="button"
-            onClick={() => onTabChange("plans")}
+            onClick={() => onTabChange(MONETIZATION_TAB.PLANS)}
             className={`px-3.5 py-1.5 rounded-xl font-bold cursor-pointer transition-all flex items-center gap-1.5 ${
-              activeTab === "plans"
+              activeTab === MONETIZATION_TAB.PLANS
                 ? "bg-emerald-brand text-canvas shadow-sm"
                 : "text-slate-muted hover:text-white"
             }`}
@@ -43,9 +43,9 @@ export function MonetizationHeader({ activeTab, onTabChange }: MonetizationHeade
           </button>
           <button
             type="button"
-            onClick={() => onTabChange("admob")}
+            onClick={() => onTabChange(MONETIZATION_TAB.ADMOB)}
             className={`px-3.5 py-1.5 rounded-xl font-bold cursor-pointer transition-all flex items-center gap-1.5 ${
-              activeTab === "admob"
+              activeTab === MONETIZATION_TAB.ADMOB
                 ? "bg-emerald-brand text-canvas shadow-sm"
                 : "text-slate-muted hover:text-white"
             }`}
@@ -55,9 +55,9 @@ export function MonetizationHeader({ activeTab, onTabChange }: MonetizationHeade
           </button>
           <button
             type="button"
-            onClick={() => onTabChange("revenue")}
+            onClick={() => onTabChange(MONETIZATION_TAB.REVENUE)}
             className={`px-3.5 py-1.5 rounded-xl font-bold cursor-pointer transition-all flex items-center gap-1.5 ${
-              activeTab === "revenue"
+              activeTab === MONETIZATION_TAB.REVENUE
                 ? "bg-emerald-brand text-canvas shadow-sm"
                 : "text-slate-muted hover:text-white"
             }`}

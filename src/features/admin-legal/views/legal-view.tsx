@@ -55,20 +55,22 @@ export function LegalView() {
     setTimeout(() => setToastMessage(null), 3500);
   };
 
+  const fetchDocuments = useCallback(async () => getCurrentLegalApi(), []);
+
   const loadDocuments = useCallback(async () => {
     setIsLoading(true);
-    const { data, error } = await getCurrentLegalApi();
+    const { data, error } = await fetchDocuments();
     setIsLoading(false);
     if (error) {
       triggerToast(`No se pudieron cargar los documentos legales: ${error}`);
       return;
     }
     setDocuments(Array.isArray(data) ? data : []);
-  }, []);
+  }, [fetchDocuments]);
 
   useEffect(() => {
     let mounted = true;
-    getCurrentLegalApi().then(({ data, error }) => {
+    fetchDocuments().then(({ data, error }) => {
       if (!mounted) return;
       setIsLoading(false);
       if (error) {
@@ -80,7 +82,7 @@ export function LegalView() {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [fetchDocuments]);
 
   const handlePublish = async () => {
     setIsPublishing(true);

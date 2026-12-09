@@ -1,6 +1,7 @@
 "use client";
 
-import { ShieldCheck, Sliders, Volume2 } from "lucide-react";
+import { useState } from "react";
+import { ChevronDown, ShieldCheck, Sliders, Volume2 } from "lucide-react";
 import { InfoTooltip } from "@/components/ui/info-tooltip";
 import { TUTOR_GLOBAL_HELP, type TutorHelpItem } from "../data/help";
 import { TUTOR_TTS_MODE, TutorPolicyConfig, TutorTtsMode } from "../types";
@@ -57,24 +58,39 @@ function NumberSettingField({
   );
 }
 
-/** Parámetros técnicos de respuesta del modelo y escudo global diario de costos. */
+/** Escudo global diario de costos y parámetros técnicos avanzados del modelo. */
 export function TutorGlobalRulesCard({
   policy,
   onUpdatePolicy,
 }: GlobalRulesCardProps) {
+  const [showAdvanced, setShowAdvanced] = useState(false);
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
       <div className="p-5 rounded-2xl bg-card border border-border-default shadow-card-soft space-y-4">
-        <div className="flex items-center gap-2">
-          <Sliders size={16} className="text-emerald-brand" />
-          <h4 className="text-sm font-bold text-white">
-            Parámetros de Respuesta del Tutor
-          </h4>
-        </div>
+        <button
+          type="button"
+          aria-expanded={showAdvanced}
+          onClick={() => setShowAdvanced((prev) => !prev)}
+          className="flex w-full items-center justify-between gap-2 cursor-pointer"
+        >
+          <span className="flex items-center gap-2">
+            <Sliders size={16} className="text-emerald-brand" />
+            <h4 className="text-sm font-bold text-white">
+              Ajustes avanzados del modelo
+            </h4>
+          </span>
+          <ChevronDown
+            size={16}
+            className={`text-slate-muted transition-transform ${showAdvanced ? "rotate-180" : ""}`}
+          />
+        </button>
 
+        {showAdvanced && (
+          <>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <NumberSettingField
-            label="Tokens salida máx."
+            label="Respuesta más larga"
             help={TUTOR_GLOBAL_HELP.max_output_tokens}
             value={policy.max_output_tokens}
             min={120}
@@ -83,7 +99,7 @@ export function TutorGlobalRulesCard({
             onChange={(v) => onUpdatePolicy({ ...policy, max_output_tokens: v })}
           />
           <NumberSettingField
-            label="Turnos historial"
+            label="Mensajes anteriores que recuerda"
             help={TUTOR_GLOBAL_HELP.max_history_turns}
             value={policy.max_history_turns}
             min={1}
@@ -92,7 +108,7 @@ export function TutorGlobalRulesCard({
             onChange={(v) => onUpdatePolicy({ ...policy, max_history_turns: v })}
           />
           <NumberSettingField
-            label="Caché saludo (h)"
+            label="Saludo recordado (horas)"
             help={TUTOR_GLOBAL_HELP.cache_ttl_hours}
             value={policy.cache_ttl_hours}
             min={1}
@@ -101,7 +117,7 @@ export function TutorGlobalRulesCard({
             onChange={(v) => onUpdatePolicy({ ...policy, cache_ttl_hours: v })}
           />
           <NumberSettingField
-            label="Mejoras SM-2 / día"
+            label="Correcciones guardadas por día"
             help={TUTOR_GLOBAL_HELP.improvements_daily_limit}
             value={policy.improvements_daily_limit}
             min={0}
@@ -113,8 +129,10 @@ export function TutorGlobalRulesCard({
         </div>
 
         <p className="text-[11px] text-slate-muted leading-relaxed pt-1 border-t border-border-default">
-          Estos valores controlan el largo máximo de las respuestas de la IA y recalibran automáticamente el cálculo estimado de tokens por turno en las tarjetas superiores.
+          Estos valores controlan el largo máximo de las respuestas de la IA, la memoria de la conversación, la caché de saludos y el guardado diario de mejoras.
         </p>
+          </>
+        )}
       </div>
 
       <div className="p-5 rounded-2xl bg-card border border-border-default shadow-card-soft space-y-4">
@@ -125,7 +143,7 @@ export function TutorGlobalRulesCard({
           </h4>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <NumberSettingField
             label="Tope global mensajes / día"
             help={TUTOR_GLOBAL_HELP.global_daily_turns_cap}
@@ -134,17 +152,6 @@ export function TutorGlobalRulesCard({
             max={1000000}
             fallback={0}
             onChange={(v) => onUpdatePolicy({ ...policy, global_daily_turns_cap: v })}
-          />
-          <NumberSettingField
-            label="Tope global tokens / día"
-            help={TUTOR_GLOBAL_HELP.global_daily_tokens_cap}
-            value={policy.global_daily_tokens_cap}
-            min={0}
-            max={100000000}
-            step={10000}
-            fallback={0}
-            valueClass="text-amber-300"
-            onChange={(v) => onUpdatePolicy({ ...policy, global_daily_tokens_cap: v })}
           />
           <NumberSettingField
             label="Tope global audios / día"

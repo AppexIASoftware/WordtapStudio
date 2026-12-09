@@ -4,50 +4,18 @@ import { useEffect, useState } from "react";
 import { Bot } from "lucide-react";
 import { getAllSettingsApi, updateSettingApi } from "@/services/api/settings";
 import { ToastNotification } from "@/components/ui/toast-notification";
-import { InfoTooltip } from "@/components/ui/info-tooltip";
 import {
   INITIAL_TUTOR_POLICY_CONFIG,
   ORDERED_TUTOR_TIERS,
   TUTOR_POLICY_SETTING_KEY,
 } from "../data/defaults";
-import { TUTOR_GLOBAL_HELP } from "../data/help";
 import {
-  TUTOR_QUOTA_MODE,
-  TUTOR_TTS_MODE,
   TutorPolicyConfig,
-  TutorQuotaMode,
   TutorTierKey,
   TutorTierPolicy,
 } from "../types";
-import {
-  deriveAutoSpeechFromTurns,
-  deriveAutoTokensFromTurns,
-  deriveEstimatedTurnsFromTokens,
-} from "../utils/quota-estimator";
 import { TutorTierGrid } from "../components/tier-grid";
 import { TutorGlobalRulesCard } from "../components/global-rules-card";
-
-const QUOTA_MODE_OPTIONS: Array<{
-  value: TutorQuotaMode;
-  label: string;
-  help: string;
-}> = [
-  {
-    value: TUTOR_QUOTA_MODE.BOTH,
-    label: "Mensajes + Escudo de Tokens (Recomendado)",
-    help: "Editás mensajes y el sistema calcula automáticamente el escudo de tokens y los audios.",
-  },
-  {
-    value: TUTOR_QUOTA_MODE.TURNS,
-    label: "Solo por Mensajes",
-    help: "Controla únicamente cantidad de mensajes diarios por plan.",
-  },
-  {
-    value: TUTOR_QUOTA_MODE.TOKENS,
-    label: "Solo por Tokens",
-    help: "Editás presupuesto de tokens y el sistema estima mensajes y audios equivalentes.",
-  },
-];
 
 function TutorPolicySkeleton() {
   return (
@@ -88,14 +56,38 @@ export function TutorView() {
       const item = data?.find((s) => s.key === TUTOR_POLICY_SETTING_KEY);
       if (item?.value) {
         try {
-          const parsed = JSON.parse(item.value) as Partial<TutorPolicyConfig>;
+          const parsed = JSON.parse(item.value) as Omit<Partial<TutorPolicyConfig>, "tiers"> & {
+            quota_mode?: string;
+            global_daily_tokens_cap?: number;
+            tiers?: Record<
+              string,
+              Partial<TutorTierPolicy> & { daily_speech_limit?: number; daily_tokens_limit?: number }
+            >;
+          };
+          const { quota_mode: _legacyQuotaMode, global_daily_tokens_cap: _legacyGlobalTokensCap, ...restParsed } = parsed;
+          const normalizedTiers = { ...INITIAL_TUTOR_POLICY_CONFIG.tiers };
+          for (const key of ORDERED_TUTOR_TIERS) {
+            const rawTier = parsed.tiers?.[key];
+            if (!rawTier) continue;
+            const {
+              daily_speech_limit: legacySpeechLimit,
+              daily_tokens_limit: _legacyTierTokensLimit,
+              ...restTier
+            } = rawTier;
+            normalizedTiers[key] = {
+              ...normalizedTiers[key],
+              ...restTier,
+              cloud_voice_enabled:
+                rawTier.cloud_voice_enabled ??
+                (typeof legacySpeechLimit === "number"
+                  ? legacySpeechLimit > 0
+                  : normalizedTiers[key].cloud_voice_enabled),
+            };
+          }
           const merged: TutorPolicyConfig = {
             ...INITIAL_TUTOR_POLICY_CONFIG,
-            ...parsed,
-            tiers: {
-              ...INITIAL_TUTOR_POLICY_CONFIG.tiers,
-              ...(parsed.tiers ?? {}),
-            },
+            ...restParsed,
+            tiers: normalizedTiers,
           };
           setPolicy(merged);
           setSavedPolicy(merged);
@@ -121,44 +113,7 @@ export function TutorView() {
   };
 
   const handleUpdateGlobalPolicy = (next: TutorPolicyConfig) => {
-    // Recalcula automáticamente tokens y audios de los planes si cambiaron los parámetros del modelo o TTS.
-    const modelChanged =
-      next.max_output_tokens !== policy.max_output_tokens ||
-      next.max_history_turns !== policy.max_history_turns;
-    const ttsChanged = next.tts_mode !== policy.tts_mode;
-    const modeChanged = next.quota_mode !== policy.quota_mode;
-
-    if (!modelChanged && !ttsChanged && !modeChanged) {
-      setPolicy(next);
-      return;
-    }
-
-    const updatedTiers = { ...next.tiers };
-    for (const key of ORDERED_TUTOR_TIERS) {
-      const current = updatedTiers[key];
-      const estTurns =
-        next.quota_mode === TUTOR_QUOTA_MODE.TOKENS
-          ? deriveEstimatedTurnsFromTokens(current.daily_tokens_limit, next, current.max_input_chars)
-          : current.daily_turns_limit;
-
-      const updated: TutorTierPolicy = { ...current };
-      if (modelChanged && next.quota_mode !== TUTOR_QUOTA_MODE.TOKENS) {
-        updated.daily_tokens_limit = deriveAutoTokensFromTurns(
-          current.daily_turns_limit,
-          next,
-          current.max_input_chars
-        );
-      }
-      if (ttsChanged) {
-        if (next.tts_mode === TUTOR_TTS_MODE.NATIVE_ONLY) {
-          updated.daily_speech_limit = 0;
-        } else if (current.daily_speech_limit === 0) {
-          updated.daily_speech_limit = deriveAutoSpeechFromTurns(estTurns, next.tts_mode);
-        }
-      }
-      updatedTiers[key] = updated;
-    }
-    setPolicy({ ...next, tiers: updatedTiers });
+    setPolicy(next);
   };
 
   const handleDeployPolicy = async () => {
@@ -191,7 +146,7 @@ export function TutorView() {
             </span>
           </div>
           <p className="text-sm text-slate-muted mt-1 leading-relaxed">
-            Configura un solo límite principal por plan y el sistema calcula automáticamente tokens y audios en la nube sin modificar código fuente.
+            Configura el límite diario de mensajes y las capacidades de voz por plan, sin modificar código fuente.
           </p>
         </div>
       </div>
@@ -214,7 +169,7 @@ export function TutorView() {
                     </span>
                   </h3>
                   <p className="text-xs text-slate-muted">
-                    Elige si deseas controlar por mensajes o por tokens; el resto se ajusta automáticamente.
+                    Control único por mensajes diarios en cada plan.
                   </p>
                 </div>
               </div>
@@ -234,37 +189,6 @@ export function TutorView() {
                     ? "Guardar y Desplegar Reglas"
                     : "Sin cambios pendientes"}
               </button>
-            </div>
-
-            <div className="pt-3 border-t border-border-default space-y-2">
-              <div className="flex items-center gap-1.5">
-                <span className="text-[11px] font-mono text-slate-subtle">
-                  Configurar límites por:
-                </span>
-                <InfoTooltip {...TUTOR_GLOBAL_HELP.quota_mode} />
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-                {QUOTA_MODE_OPTIONS.map((opt) => {
-                  const selected = policy.quota_mode === opt.value;
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      onClick={() => handleUpdateGlobalPolicy({ ...policy, quota_mode: opt.value })}
-                      className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                        selected
-                          ? "bg-emerald-brand/15 border-emerald-brand text-white"
-                          : "bg-card border-border-default text-slate-muted hover:text-white"
-                      }`}
-                    >
-                      <div className="text-xs font-bold">{opt.label}</div>
-                      <div className="text-[11px] leading-snug mt-0.5 opacity-85">
-                        {opt.help}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
             </div>
           </div>
 

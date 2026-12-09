@@ -14,25 +14,19 @@ export const TUTOR_TIER_HELP = {
   daily_turns_limit: {
     title: "Mensajes por día",
     description:
-      "Cantidad máxima de preguntas o turnos que el alumno puede enviar al tutor cada día (reinicia a medianoche UTC). Los saludos iniciales en caché no consumen cupo.",
-    example: "Con 5 en Free, el estudiante puede practicar 5 intercambios diarios.",
+      "Cantidad máxima de mensajes que cada alumno de este plan puede enviar al tutor por día (reinicia a medianoche UTC). Los saludos recordados no consumen cupo. Un valor de 0 deja el plan sin mensajes ese día.",
+    example: "Con 5 en Free, cada estudiante puede practicar 5 intercambios diarios. Además rige el tope global: vale el menor entre este cupo y el tope global de mensajes.",
   },
-  daily_tokens_limit: {
-    title: "Tokens por día",
+  cloud_voice_enabled: {
+    title: "Voz en la nube",
     description:
-      "Presupuesto diario de texto procesado (tu mensaje + historial + respuesta del tutor). Protege tus costos si alguien envía textos muy largos.",
-    example: "6.000 tokens alcanzan para ~5 a 8 conversaciones cortas al día.",
-  },
-  daily_speech_limit: {
-    title: "Voz en la nube (audios / día)",
-    description:
-      "En modo Automático, se calcula solo (1.2x los mensajes) para cubrir cada respuesta y repeticiones. También podés forzar solo voz gratuita del teléfono o fijar un número manual.",
-    example: "Si elegís 40 mensajes, asigna ~48 audios en la nube automáticamente.",
+      "Si está activo, este plan sintetiza la voz del tutor en la nube (API con respaldo nativo automático si falla). Si está desactivado, solo usa la voz gratuita del teléfono.",
+    example: "Activado usa ElevenLabs cuando está disponible; desactivado ahorra 100% de consumo API de audio.",
   },
   max_input_chars: {
     title: "Máx. letras del alumno",
     description:
-      "Largo máximo permitido en cada mensaje que escribe o dicta el estudiante. Evita envíos gigantes y alimenta el cálculo estimado de tokens.",
+      "Largo máximo permitido en cada mensaje que escribe o dicta el estudiante. Evita envíos gigantes que disparen el costo por mensaje.",
     example: "400 letras equivalen a un párrafo corto de 3 a 4 oraciones.",
   },
   voice_live_enabled: {
@@ -50,52 +44,40 @@ export const TUTOR_TIER_HELP = {
 } as const satisfies Record<string, TutorHelpItem>;
 
 export const TUTOR_GLOBAL_HELP = {
-  quota_mode: {
-    title: "Criterio de límite por estudiante",
-    description:
-      "Define qué mide el sistema para frenar el uso diario: solo cantidad de mensajes, solo tokens consumidos, o ambos a la vez (el que se alcance primero).",
-    example: "Con 'Ambos', un usuario Free se detiene al llegar a 5 mensajes o 6.000 tokens.",
-  },
   max_output_tokens: {
-    title: "Tokens de salida máximos",
+    title: "Respuesta más larga",
     description:
-      "Controla qué tan largas pueden ser las respuestas del tutor. Valores más altos permiten explicaciones más extensas pero consumen más cuota.",
-    example: "360 tokens equivalen a 2–4 oraciones claras más una corrección breve.",
+      "Largo máximo de cada respuesta del tutor, medido en tokens por respuesta (no por día). Valores más altos permiten explicaciones más extensas pero cuestan más en ese mensaje.",
+    example: "360 tokens por respuesta equivalen a 2–4 oraciones claras más una corrección breve.",
   },
   max_history_turns: {
-    title: "Turnos de historial",
+    title: "Mensajes anteriores que recuerda",
     description:
-      "Cuántos mensajes recientes recuerda el tutor en cada turno antes de resumir la charla. Menos turnos reducen el costo por mensaje.",
-    example: "Con 6, el tutor recuerda los últimos 6 intercambios del hilo.",
+      "Cuántos mensajes recientes lee el tutor en cada turno. Lo anterior a esa ventana lo conserva como un resumen breve de la charla, así la conversación nunca se corta por larga.",
+    example: "Con 6, el tutor lee los últimos 6 mensajes y el resumen de todo lo anterior.",
   },
   cache_ttl_hours: {
-    title: "Vigencia de caché de saludos",
+    title: "Saludo recordado (horas)",
     description:
-      "Horas que se reutiliza el saludo inicial del tutor para un mismo nivel y tema sin volver a consultar al modelo de IA.",
+      "Por cuántas horas se reutiliza el mismo saludo inicial para un mismo nivel y tema, sin volver a consultar a la IA ni gastar cupo del alumno.",
     example: "Con 24h, los saludos de bienvenida repetidos no gastan cuota ni costo.",
   },
   improvements_daily_limit: {
-    title: "Mejoras guardadas por día",
+    title: "Correcciones guardadas por día",
     description:
-      "Máximo de correcciones ('Una mejora') que un estudiante puede guardar al día desde el chat hacia su repaso espaciado SM-2.",
-    example: "Con 20, puede guardar hasta 20 frases corregidas al día.",
+      "Máximo de correcciones ('Una mejora') que cada alumno puede guardar por día. Al guardar, la frase entra a su repaso espaciado para practicarla en los próximos días.",
+    example: "Con 20, cada alumno puede guardar hasta 20 correcciones por día.",
   },
   global_daily_turns_cap: {
     title: "Tope global de mensajes",
     description:
-      "Escudo diario compartido entre todos los estudiantes de la plataforma. Si se alcanza, el tutor se pausa hasta el día siguiente para evitar picos inesperados.",
+      "Suma de mensajes de todos los alumnos de la plataforma por día; es un freno de costo total, no un cupo por alumno. Si se alcanza antes que el cupo del plan, rige el global y el tutor se pausa hasta el día siguiente. Un valor de 0 significa sin límite global.",
     example: "2.000 mensajes diarios totales entre toda la app.",
-  },
-  global_daily_tokens_cap: {
-    title: "Tope global de tokens",
-    description:
-      "Límite maestro de tokens diarios de toda la plataforma. Protege tu presupuesto mensual ante tráfico masivo o abuso coordinado.",
-    example: "3.000.000 tokens al día como techo máximo de seguridad.",
   },
   global_daily_speech_cap: {
     title: "Tope global de audios",
     description:
-      "Cantidad máxima de audios nuevos sintetizados en la nube por día entre todos los alumnos. Al superarse, el móvil sigue hablando con voz nativa.",
+      "Cantidad de audios nuevos sintetizados en la nube por día entre todos los alumnos (1 audio nuevo cuenta 1; los repetidos ya generados no cuentan). Al superarse, el móvil sigue hablando con la voz del teléfono. Un valor de 0 significa sin límite global.",
     example: "1.500 audios nuevos al día en toda la plataforma.",
   },
   tts_mode: {

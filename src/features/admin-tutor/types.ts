@@ -1,11 +1,3 @@
-export const TUTOR_QUOTA_MODE = {
-  TURNS: "turns",
-  TOKENS: "tokens",
-  BOTH: "both",
-} as const;
-
-export type TutorQuotaMode = (typeof TUTOR_QUOTA_MODE)[keyof typeof TUTOR_QUOTA_MODE];
-
 export const TUTOR_TTS_MODE = {
   CLOUD_WITH_FALLBACK: "cloud_with_fallback",
   NATIVE_ONLY: "native_only",
@@ -26,15 +18,13 @@ export type TutorTierKey = (typeof TUTOR_TIER_KEY)[keyof typeof TUTOR_TIER_KEY];
 export interface TutorTierPolicy {
   enabled: boolean;
   daily_turns_limit: number;
-  daily_tokens_limit: number;
-  daily_speech_limit: number;
+  cloud_voice_enabled: boolean;
   voice_live_enabled: boolean;
   custom_voices_enabled: boolean;
   max_input_chars: number;
 }
 
 export interface TutorPolicyConfig {
-  quota_mode: TutorQuotaMode;
   tiers: Record<TutorTierKey, TutorTierPolicy>;
   max_output_tokens: number;
   max_history_turns: number;
@@ -42,6 +32,5 @@ export interface TutorPolicyConfig {
   improvements_daily_limit: number;
   tts_mode: TutorTtsMode;
   global_daily_turns_cap: number;
-  global_daily_tokens_cap: number;
   global_daily_speech_cap: number;
 }

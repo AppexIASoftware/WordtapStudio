@@ -12,6 +12,7 @@ import {
   Bell,
   GraduationCap,
   Bot,
+  ScrollText,
 } from "lucide-react";
 import { NavItem } from "./nav-item";
 
@@ -100,6 +101,13 @@ export function AdminNav({ collapsed = false }: AdminNavProps) {
             href="/admin/tutor"
             label="Tutor IA"
             icon={Bot}
+            collapsed={collapsed}
+            roleTheme="admin"
+          />
+          <NavItem
+            href="/admin/legal"
+            label="Legal"
+            icon={ScrollText}
             collapsed={collapsed}
             roleTheme="admin"
           />

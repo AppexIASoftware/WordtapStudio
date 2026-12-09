@@ -25,6 +25,11 @@ export function proxy(request: NextRequest) {
 
   const isPublic = PUBLIC_PATHS.some((path) => pathname.startsWith(path));
 
+  // Public legal documents: reachable without a session, and by candidates too.
+  if (pathname === "/legal" || pathname.startsWith("/legal/")) {
+    return NextResponse.next();
+  }
+
   // Redirect authenticated users away from login
   if (pathname === "/login" && isAuthenticated && role) {
     return NextResponse.redirect(new URL(ROLE_HOME_PATH[role], request.url));

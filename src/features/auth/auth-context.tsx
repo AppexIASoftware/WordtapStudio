@@ -65,7 +65,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           if (
             profile.role === USER_ROLE.CANDIDATE &&
             typeof window !== "undefined" &&
-            !window.location.pathname.startsWith(ROLE_HOME_PATH[USER_ROLE.CANDIDATE])
+            !window.location.pathname.startsWith(ROLE_HOME_PATH[USER_ROLE.CANDIDATE]) &&
+            !window.location.pathname.startsWith("/legal/")
           ) {
             router.replace(ROLE_HOME_PATH[USER_ROLE.CANDIDATE]);
           }

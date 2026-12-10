@@ -14,6 +14,8 @@ export function LoginForm() {
   const {
     isLoading,
     statusMessage,
+    promptSuppressed,
+    showLocalOriginHint,
     handleGoogleSso,
   } = useLogin();
 
@@ -26,6 +28,11 @@ export function LoginForm() {
     statusMessage?.toLowerCase().includes("bloqueó") ||
     statusMessage?.toLowerCase().includes("denegad") ||
     statusMessage?.toLowerCase().includes("falló");
+  const localOriginHint =
+    "Google no cargó en este origen. Si estás en desarrollo, autorizá el origen de tu servidor local (ej.: http://localhost:3000) en Google Cloud Console → APIs y servicios → Credenciales → Orígenes de JavaScript del cliente OAuth.";
+  const bannerMessage =
+    statusMessage ?? (showLocalOriginHint ? localOriginHint : null);
+  const showAsError = isErrorMessage || (!statusMessage && showLocalOriginHint);
 
   return (
     <div className="bg-card border border-border-default rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 relative overflow-hidden backdrop-blur-xl">
@@ -58,19 +65,19 @@ export function LoginForm() {
       </div>
 
       {/* Mensaje de estado dinámico */}
-      {statusMessage && (
+      {bannerMessage && (
         <div
           className={`p-3 rounded-2xl border text-xs font-medium flex items-start gap-2.5 transition-all ${
             isSuspended
               ? "bg-rose-500/15 border-rose-500/40 text-rose-200"
-              : isErrorMessage
+              : showAsError
               ? "bg-rose-500/10 border-rose-500/30 text-rose-300"
               : "bg-emerald-brand/10 border-emerald-brand/30 text-emerald-brand"
           }`}
         >
           {isSuspended ? (
             <ShieldAlert className="w-4 h-4 text-rose-400 flex-shrink-0 mt-0.5" />
-          ) : isErrorMessage ? (
+          ) : showAsError ? (
             <AlertCircle className="w-4 h-4 text-rose-400 flex-shrink-0 mt-0.5" />
           ) : (
             <Sparkles className="w-4 h-4 text-emerald-brand flex-shrink-0 mt-0.5" />
@@ -81,7 +88,7 @@ export function LoginForm() {
                 Acceso Bloqueado • Cuenta Suspendida
               </p>
             )}
-            <p className="leading-relaxed text-[11px]">{statusMessage}</p>
+            <p className="leading-relaxed text-[11px]">{bannerMessage}</p>
           </div>
         </div>
       )}
@@ -89,8 +96,17 @@ export function LoginForm() {
       {/* Sección principal de inicio de sesión con Google */}
       <div className="space-y-2 pt-1">
         {/* GIS se inicializa igual; el botón visible es el propio para controlar el borde en tema oscuro */}
-        <div id="google-signin-container" className="hidden" aria-hidden="true" />
+        <div
+          id="google-signin-container"
+          aria-hidden={!promptSuppressed}
+          className={
+            promptSuppressed
+              ? "w-fit mx-auto min-h-[44px] overflow-hidden rounded-[4px] border border-transparent dark:border-[#3c4043]"
+              : "hidden"
+          }
+        />
 
+        {!promptSuppressed && (
         <button
           type="button"
           onClick={handleGoogleSso}
@@ -120,6 +136,7 @@ export function LoginForm() {
             {isLoading ? "Procesando autenticación..." : "Continuar con Google"}
           </span>
         </button>
+        )}
       </div>
 
       {/* Aviso de seguridad y cumplimiento institucional */}

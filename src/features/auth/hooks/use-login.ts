@@ -14,6 +14,9 @@ export function useLogin() {
   const [isLoading, setIsLoading] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [googleClientReady, setGoogleClientReady] = useState(false);
+  const [promptSuppressed, setPromptSuppressed] = useState(false);
+  const promptPendingRef = useRef(false);
+  const promptTimeoutRef = useRef<number | null>(null);
 
   const initGoogleIdentity = useCallback((clientId: string) => {
     if (isGoogleInitialized.current) return;
@@ -22,6 +25,7 @@ export function useLogin() {
     window.google.accounts.id.initialize({
       client_id: clientId,
       callback: async (response) => {
+        promptPendingRef.current = false;
         if (response.credential) {
           setIsLoading(true);
           setStatusMessage("Validando credenciales con WordtapAPI...");
@@ -56,14 +60,24 @@ export function useLogin() {
     setIsLoading(true);
     setStatusMessage("Abriendo diálogo de Google Workspace...");
 
+    promptPendingRef.current = true;
     window.google.accounts.id.prompt((notification) => {
+      promptPendingRef.current = false;
       setIsLoading(false);
-      if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
-        setStatusMessage(
-          "El navegador bloqueó el prompt de Google. Permití ventanas emergentes para continuar."
-        );
+      if (
+        notification.isDismissedMoment() &&
+        notification.getDismissedReason() !== "credential_returned"
+      ) {
+        setPromptSuppressed(true);
       }
     });
+
+    promptTimeoutRef.current = window.setTimeout(() => {
+      if (!promptPendingRef.current) return;
+      promptPendingRef.current = false;
+      setIsLoading(false);
+      setPromptSuppressed(true);
+    }, 3000);
   };
 
   const renderGoogleButton = useCallback(() => {
@@ -107,10 +121,33 @@ export function useLogin() {
     }
   }, [renderGoogleButton]);
 
+  const [gisLoadTimedOut, setGisLoadTimedOut] = useState(false);
+
+  useEffect(() => {
+    if (googleClientReady || typeof window === "undefined") return;
+    if (!["localhost", "127.0.0.1"].includes(window.location.hostname)) return;
+    const timer = window.setTimeout(() => setGisLoadTimedOut(true), 5000);
+    return () => window.clearTimeout(timer);
+  }, [googleClientReady]);
+
+  const showLocalOriginHint =
+    typeof window !== "undefined" &&
+    ["localhost", "127.0.0.1"].includes(window.location.hostname) &&
+    !statusMessage &&
+    (promptSuppressed || gisLoadTimedOut);
+
+  useEffect(() => {
+    return () => {
+      if (promptTimeoutRef.current) window.clearTimeout(promptTimeoutRef.current);
+    };
+  }, []);
+
   return {
     isLoading,
     statusMessage,
     googleClientReady,
+    promptSuppressed,
+    showLocalOriginHint,
     handleGoogleSso,
   };
 }

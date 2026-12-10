@@ -235,8 +235,8 @@ export function useGameForm({
     created_at: new Date().toISOString(),
   });
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     if (!title.trim()) {
       setError("El título de la actividad es obligatorio");
       return;
@@ -293,6 +293,29 @@ export function useGameForm({
   const selectedCourseTitle = isPlatformGame ? undefined : courses.find((c) => c.id === courseId)?.title;
   const selectedCategoryName = categories.find((c) => c.id === categoryId)?.name;
 
+  const isDirty = Boolean(
+    initialGame &&
+      (baseArchetype !== (initialGame.base_archetype || defaultArchetype) ||
+        title !== (initialGame.title || "") ||
+        description !== (initialGame.description || "") ||
+        level !== (initialGame.level || "B1 Intermedio") ||
+        accessTier !== (initialGame.access_tier || "free") ||
+        categoryId !== (initialGame.category_id || "") ||
+        Number(timeLimit) !== Number(initialGame.time_limit_seconds || 45) ||
+        Number(allowedMistakes) !== Number(initialGame.allowed_mistakes) ||
+        Number(rewardXP) !== Number(initialGame.reward_xp || 20) ||
+        Number(itemCount) !== Number(initialGame.item_count || 6) ||
+        sourceType !== (initialGame.source_type || (isGlobal ? "vault" : "course_lesson")) ||
+        (sourceType === "course_lesson" && courseId !== (initialGame.course_id || null)) ||
+        isPublishedStandalone !== Boolean(initialGame.is_published_standalone) ||
+        audienceScope !== (initialGame.audience_scope || "all_students") ||
+        JSON.stringify(isPublishedStandalone && audienceScope === "selected_courses" ? assignedCourseIds : []) !==
+          JSON.stringify(initialGame.assigned_course_ids || []) ||
+        JSON.stringify(audienceScope === "selected_classrooms" ? assignedClassroomIds : []) !==
+          JSON.stringify(initialGame.assigned_classroom_ids || []) ||
+        customWordsText.trim() !== (initialGame.custom_words_json || "[]").trim())
+  );
+
   return {
     baseArchetype,
     setBaseArchetype,
@@ -337,6 +360,7 @@ export function useGameForm({
     customWordsText,
     setCustomWordsText,
     saving,
+    isDirty,
     error,
     selectedCourseTitle,
     handleAutoPopulateSource,

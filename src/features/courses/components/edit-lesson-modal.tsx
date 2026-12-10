@@ -26,6 +26,7 @@ export function EditLessonModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [showSaveConfirm, setShowSaveConfirm] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -39,10 +40,22 @@ export function EditLessonModal({
     setError(null);
   }
 
+  const changedLabels = [
+    title.trim() !== lesson.title.trim() ? "Título" : null,
+    subtitle.trim() !== lesson.subtitle.trim() ? "Subtítulo" : null,
+    duration !== lesson.duration ? "Duración" : null,
+  ].filter((label): label is string => label !== null);
+  const isDirty = changedLabels.length > 0;
+
   if (!isOpen) return null;
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isDirty) return;
+    setShowSaveConfirm(true);
+  };
+
+  const executeSave = async () => {
     const cleanTitle = title.trim();
     if (!cleanTitle) return;
 
@@ -50,6 +63,7 @@ export function EditLessonModal({
     setError(null);
     try {
       await onSave(lesson.id, cleanTitle, subtitle.trim(), duration);
+      setShowSaveConfirm(false);
       onClose();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Error al actualizar lección");
@@ -168,7 +182,7 @@ export function EditLessonModal({
               </button>
               <button
                 type="submit"
-                disabled={isSubmitting || !title.trim()}
+                disabled={isSubmitting || !title.trim() || !isDirty}
                 className="px-4 py-2 text-xs rounded-xl bg-emerald-brand text-canvas font-bold hover:bg-mint-brand transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
                 {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
@@ -192,6 +206,20 @@ export function EditLessonModal({
       errorMsg={deleteError}
       onClose={() => setShowDeleteConfirm(false)}
       onConfirm={handleDelete}
+    />
+
+    <ConfirmActionModal
+      isOpen={showSaveConfirm}
+      title="Guardar cambios de la lección"
+      entityLabel={lesson.title}
+      description={`Se actualizarán los siguientes campos: ${changedLabels.join(", ")}.`}
+      confirmLabel="Guardar cambios"
+      submittingLabel="Guardando..."
+      variant={CONFIRM_ACTION_VARIANT.SUCCESS}
+      isSubmitting={isSubmitting}
+      errorMsg={error}
+      onClose={() => setShowSaveConfirm(false)}
+      onConfirm={executeSave}
     />
     </>
   );

@@ -11,6 +11,7 @@ import { NewCategoryModal } from "@/features/vault/components/new-category-modal
 import { VocabSource } from "./creation/vocab-source";
 import { VaultPicker } from "./creation/vault-picker";
 import { AudiencePicker } from "./creation/audience-picker";
+import { ConfirmActionModal, CONFIRM_ACTION_VARIANT } from "@/components/ui/confirm-action-modal";
 
 interface GameCreationWorkspaceProps {
   initialGame?: TeacherGameDTO | null;
@@ -68,6 +69,16 @@ export function GameCreationWorkspace({
   });
 
   const [isNewCategoryModalOpen, setIsNewCategoryModalOpen] = useState(false);
+  const [showSaveConfirm, setShowSaveConfirm] = useState(false);
+
+  const handleSaveClick = (e: React.MouseEvent) => {
+    if (initialGame && form.isDirty) {
+      e.preventDefault();
+      setShowSaveConfirm(true);
+      return;
+    }
+    void form.handleSubmit(e);
+  };
   const [newCategoryInitialName, setNewCategoryInitialName] = useState("");
 
   return (
@@ -121,8 +132,8 @@ export function GameCreationWorkspace({
           </button>
           <button
             type="button"
-            onClick={form.handleSubmit}
-            disabled={form.saving}
+            onClick={handleSaveClick}
+            disabled={form.saving || (initialGame ? !form.isDirty : false)}
             className="px-4 py-2 rounded-xl bg-emerald-brand text-canvas font-bold text-xs hover:bg-mint-brand transition-colors flex items-center gap-1.5 cursor-pointer shadow-glow-emerald disabled:opacity-50"
           >
             {form.saving ? (
@@ -400,8 +411,8 @@ export function GameCreationWorkspace({
               </button>
               <button
                 type="button"
-                onClick={form.handleSubmit}
-                disabled={form.saving}
+                onClick={handleSaveClick}
+                disabled={form.saving || (initialGame ? !form.isDirty : false)}
                 className="w-full py-2.5 rounded-xl bg-emerald-brand text-canvas font-bold text-xs hover:bg-mint-brand transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-glow-emerald disabled:opacity-50"
               >
                 {form.saving ? (
@@ -431,6 +442,20 @@ export function GameCreationWorkspace({
           form.setCategories((prev) => [...prev, newCat]);
           form.setCategoryId(newCat.id);
         }}
+      />
+
+      <ConfirmActionModal
+        isOpen={showSaveConfirm}
+        title="Guardar cambios de la actividad"
+        entityLabel={initialGame?.title}
+        description="Se actualizará el minijuego con los cambios realizados."
+        confirmLabel="Guardar cambios"
+        submittingLabel="Guardando..."
+        variant={CONFIRM_ACTION_VARIANT.SUCCESS}
+        isSubmitting={form.saving}
+        errorMsg={form.error}
+        onClose={() => setShowSaveConfirm(false)}
+        onConfirm={() => form.handleSubmit()}
       />
     </div>
   );

@@ -49,14 +49,15 @@ interface ActionsProps {
   isSaving: boolean;
   isEditing: boolean;
   isOfficial: boolean;
+  saveDisabled?: boolean;
   onClose: () => void;
 }
 
-export function EditorActions({ isSaving, isEditing, isOfficial, onClose }: ActionsProps) {
+export function EditorActions({ isSaving, isEditing, isOfficial, saveDisabled = false, onClose }: ActionsProps) {
   return (
     <div className="pt-6 border-t border-border-default flex items-center justify-between gap-3">
       <button type="button" onClick={onClose} disabled={isSaving} className="px-5 py-2.5 rounded-xl bg-canvas border border-border-default text-slate-300 hover:text-white font-semibold text-xs transition-colors cursor-pointer">Cancelar</button>
-      <button type="submit" disabled={isSaving} className="px-7 py-2.5 rounded-xl bg-emerald-brand text-canvas font-bold text-xs flex items-center gap-2 hover:bg-mint-brand transition-colors cursor-pointer shadow-glow-emerald disabled:opacity-50">
+      <button type="submit" disabled={isSaving || saveDisabled} className="px-7 py-2.5 rounded-xl bg-emerald-brand text-canvas font-bold text-xs flex items-center gap-2 hover:bg-mint-brand transition-colors cursor-pointer shadow-glow-emerald disabled:opacity-50">
         {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
         <span>{isEditing ? "Guardar Cambios" : isOfficial ? "Incorporar al Catálogo" : "Guardar en Mi Biblioteca"}</span>
       </button>

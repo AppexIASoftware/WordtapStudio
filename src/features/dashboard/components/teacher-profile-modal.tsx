@@ -6,6 +6,7 @@ import { X, GraduationCap, Check, AlertCircle, ExternalLink } from "lucide-react
 import { useAuth } from "@/features/auth/auth-context";
 import { updateTeacherProfileApi } from "@/services/api/auth";
 import { SpecialtyTagsInput, MAX_SPECIALTY_LENGTH } from "./specialty-tags-input";
+import { ConfirmActionModal, CONFIRM_ACTION_VARIANT } from "@/components/ui/confirm-action-modal";
 
 const MAX_BIO_LENGTH = 500;
 
@@ -25,6 +26,7 @@ export function TeacherProfileModal({ isOpen, onClose }: TeacherProfileModalProp
   const [draft, setDraft] = useState<{ key: string; specialty: string; bio: string } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorState, setErrorState] = useState<{ key: string; msg: string | null } | null>(null);
+  const [showSaveConfirm, setShowSaveConfirm] = useState(false);
 
   const specialty = draft?.key === sourceKey ? draft.specialty : baseSpecialty;
   const bio = draft?.key === sourceKey ? draft.bio : baseBio;
@@ -39,8 +41,10 @@ export function TeacherProfileModal({ isOpen, onClose }: TeacherProfileModalProp
   const trimmedSpecialty = specialty.trim();
   const bioTooLong = trimmedBio.length > MAX_BIO_LENGTH;
   const specialtyTooLong = trimmedSpecialty.length > MAX_SPECIALTY_LENGTH;
+  const isDirty =
+    trimmedSpecialty !== baseSpecialty.trim() || trimmedBio !== baseBio.trim();
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (bioTooLong) {
       setError(`La biografía académica no puede superar los ${MAX_BIO_LENGTH} caracteres.`);
@@ -50,7 +54,11 @@ export function TeacherProfileModal({ isOpen, onClose }: TeacherProfileModalProp
       setError(`La especialidad no puede superar los ${MAX_SPECIALTY_LENGTH} caracteres.`);
       return;
     }
+    if (!isDirty) return;
+    setShowSaveConfirm(true);
+  };
 
+  const executeSave = async () => {
     setIsSubmitting(true);
     setError(null);
     try {
@@ -63,6 +71,7 @@ export function TeacherProfileModal({ isOpen, onClose }: TeacherProfileModalProp
         return;
       }
       await refreshSession();
+      setShowSaveConfirm(false);
       onClose();
     } catch {
       setError("No se pudo guardar tu perfil académico. Intenta nuevamente.");
@@ -151,7 +160,7 @@ export function TeacherProfileModal({ isOpen, onClose }: TeacherProfileModalProp
               </button>
               <button
                 type="submit"
-                disabled={isSubmitting || bioTooLong || specialtyTooLong}
+                disabled={isSubmitting || bioTooLong || specialtyTooLong || !isDirty}
                 className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-brand text-canvas hover:bg-mint-brand transition-colors cursor-pointer disabled:opacity-50"
               >
                 <Check size={14} />
@@ -161,6 +170,19 @@ export function TeacherProfileModal({ isOpen, onClose }: TeacherProfileModalProp
           </div>
         </form>
       </div>
+
+      <ConfirmActionModal
+        isOpen={showSaveConfirm}
+        title="Guardar perfil académico"
+        description="Tu especialidad y biografía se actualizarán y serán visibles para tus estudiantes."
+        confirmLabel="Guardar perfil"
+        submittingLabel="Guardando..."
+        variant={CONFIRM_ACTION_VARIANT.SUCCESS}
+        isSubmitting={isSubmitting}
+        errorMsg={error}
+        onClose={() => setShowSaveConfirm(false)}
+        onConfirm={executeSave}
+      />
     </div>
   );
 }

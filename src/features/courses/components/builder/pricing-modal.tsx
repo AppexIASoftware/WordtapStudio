@@ -4,6 +4,7 @@ import { useState } from "react";
 import { DollarSign, Crown, Gift, AlertTriangle } from "lucide-react";
 import { Course } from "@/features/courses/types";
 import { PricingTierFields, CourseAccessTier, MIN_TEACHER_COURSE_PRICE } from "../pricing-tier-fields";
+import { ConfirmActionModal, CONFIRM_ACTION_VARIANT } from "@/components/ui/confirm-action-modal";
 
 interface PricingModalProps {
   isOpen: boolean;
@@ -37,27 +38,55 @@ export function PricingModal({
       : course.price || 0
   );
   const [error, setError] = useState<string | null>(null);
+  const [showSaveConfirm, setShowSaveConfirm] = useState(false);
+  const [isSavingPrice, setIsSavingPrice] = useState(false);
 
   if (!isOpen) return null;
 
   const isBelowMin = !isAdmin && price < MIN_TEACHER_COURSE_PRICE;
 
+  const initialTier: CourseAccessTier = isAdmin
+    ? course.tier === "subscription"
+      ? "subscription"
+      : "free"
+    : course.tier === "subscription"
+    ? "subscription"
+    : "course";
+  const initialPrice = !isAdmin
+    ? course.price && course.price > 0
+      ? course.price
+      : 20.0
+    : course.price || 0;
+  const isDirty = selectedTier !== initialTier || price !== initialPrice;
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (isAdmin) {
-      if (selectedTier === "subscription") {
-        onSavePrice(0, "subscription");
-      } else {
-        onSavePrice(0, "free");
-      }
-    } else {
-      if (price < MIN_TEACHER_COURSE_PRICE) {
-        setError(`La tarifa mínima fijada por la administración es S/ ${MIN_TEACHER_COURSE_PRICE.toFixed(2)} PEN.`);
-        return;
-      }
-      onSavePrice(price, "course");
+    if (!isDirty) return;
+    if (!isAdmin && price < MIN_TEACHER_COURSE_PRICE) {
+      setError(`La tarifa mínima fijada por la administración es S/ ${MIN_TEACHER_COURSE_PRICE.toFixed(2)} PEN.`);
+      return;
     }
-    onClose();
+    setShowSaveConfirm(true);
+  };
+
+  const executeSave = async () => {
+    setIsSavingPrice(true);
+    setError(null);
+    try {
+      if (isAdmin) {
+        if (selectedTier === "subscription") {
+          await onSavePrice(0, "subscription");
+        } else {
+          await onSavePrice(0, "free");
+        }
+      } else {
+        await onSavePrice(price, "course");
+      }
+      setShowSaveConfirm(false);
+      onClose();
+    } finally {
+      setIsSavingPrice(false);
+    }
   };
 
   return (
@@ -127,7 +156,7 @@ export function PricingModal({
             </button>
             <button
               type="submit"
-              disabled={isBelowMin}
+              disabled={isBelowMin || !isDirty}
               className={`px-4 py-2 rounded-xl font-bold cursor-pointer transition-colors disabled:opacity-50 ${
                 selectedTier === "subscription"
                   ? "bg-amber-500 text-black hover:bg-amber-400"
@@ -139,6 +168,30 @@ export function PricingModal({
           </div>
         </form>
       </div>
+
+      <ConfirmActionModal
+        isOpen={showSaveConfirm}
+        title="Guardar configuración de precio"
+        entityLabel={course.title}
+        description={
+          selectedTier === "subscription"
+            ? "El curso quedará incluido en la Suscripción Pro Mensual."
+            : selectedTier === "course"
+            ? `La tarifa del curso será de S/ ${price.toFixed(2)} PEN.`
+            : "El curso será gratuito para los estudiantes."
+        }
+        confirmLabel="Guardar configuración"
+        submittingLabel="Guardando..."
+        variant={
+          selectedTier === "subscription"
+            ? CONFIRM_ACTION_VARIANT.WARNING
+            : CONFIRM_ACTION_VARIANT.SUCCESS
+        }
+        isSubmitting={isSavingPrice}
+        errorMsg={error}
+        onClose={() => setShowSaveConfirm(false)}
+        onConfirm={executeSave}
+      />
     </div>
   );
 }

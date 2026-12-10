@@ -28,6 +28,7 @@ import {
 } from "@/services/api/lesson-games";
 import { LessonItem } from "@/features/courses/types";
 import { useLessonDraftValue } from "../../hooks/use-lesson-draft-value";
+import { ConfirmActionModal, CONFIRM_ACTION_VARIANT } from "@/components/ui/confirm-action-modal";
 
 interface GameDesignerProps {
   lessonId: string;
@@ -133,11 +134,21 @@ export function GameDesigner({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSandboxOpen, setIsSandboxOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showSaveConfirm, setShowSaveConfirm] = useState(false);
 
   const selectedMeta = ARCHETYPES.find((a) => a.id === baseArchetype);
   const generatedTitle = initialGame
     ? initialGame.title
     : `${ARCHETYPE_LABELS[baseArchetype]}: ${lessonTitle}`;
+
+  const isDirty = Boolean(
+    initialGame &&
+      ((overrideArchetype !== null && overrideArchetype !== initialGame.base_archetype) ||
+        (overrideTimeLimit !== null && overrideTimeLimit !== initialGame.time_limit_seconds) ||
+        (overrideAllowedMistakes !== null && overrideAllowedMistakes !== initialGame.allowed_mistakes) ||
+        (overrideRewardXP !== null && overrideRewardXP !== initialGame.reward_xp) ||
+        (overrideItemCount !== null && overrideItemCount !== initialGame.item_count))
+  );
 
   // Mock dinámico para ejecutar en el Sandbox interactivo con las tarjetas de la lección
   const sandboxGameMock: TeacherGameDTO = useMemo(() => {
@@ -166,8 +177,15 @@ export function GameDesigner({
     };
   }, [lessonItems, baseArchetype, generatedTitle, courseLevel, timeLimit, allowedMistakes, rewardXP, itemCount]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSaveClick = () => {
+    if (!initialGame) {
+      void handleSubmit();
+      return;
+    }
+    if (isDirty) setShowSaveConfirm(true);
+  };
+
+  const handleSubmit = async () => {
     setIsSubmitting(true);
     setError(null);
 
@@ -289,8 +307,8 @@ export function GameDesigner({
 
           <button
             type="button"
-            onClick={handleSubmit}
-            disabled={isSubmitting}
+            onClick={handleSaveClick}
+            disabled={isSubmitting || (initialGame ? !isDirty : false)}
             className="px-4 py-2 rounded-xl bg-emerald-brand text-canvas font-bold text-xs hover:bg-mint-brand transition-colors flex items-center gap-1.5 cursor-pointer shadow-glow-emerald disabled:opacity-50"
           >
             {isSubmitting ? (
@@ -418,6 +436,20 @@ export function GameDesigner({
           onClose={() => setIsSandboxOpen(false)}
         />
       )}
+
+      <ConfirmActionModal
+        isOpen={showSaveConfirm}
+        title="Guardar cambios del minijuego"
+        entityLabel={generatedTitle}
+        description="Se actualizará la actividad vinculada a esta lección con los nuevos parámetros de juego."
+        confirmLabel="Guardar cambios"
+        submittingLabel="Guardando..."
+        variant={CONFIRM_ACTION_VARIANT.SUCCESS}
+        isSubmitting={isSubmitting}
+        errorMsg={error}
+        onClose={() => setShowSaveConfirm(false)}
+        onConfirm={() => void handleSubmit()}
+      />
     </div>
   );
 }

@@ -59,6 +59,7 @@ interface CourseBuilderWorkspaceProps {
   onStepFormChange: (updater: (previous: LessonItem) => LessonItem) => void;
   onSaveStep: () => void;
   isSavingStep?: boolean;
+  isStepDirty?: boolean;
   onDeleteStep: (id: string) => void;
   onAddCard: (item: Omit<LessonItem, "id">, contentBankItemId?: string) => void;
   onSpeak: (text: string) => void;
@@ -277,6 +278,7 @@ export function CourseBuilderWorkspace(props: CourseBuilderWorkspaceProps) {
                   currentStepId={currentStepId}
                   stepForm={stepForm}
                   isSavingStep={props.isSavingStep}
+                  isStepDirty={props.isStepDirty}
                   readOnly={!canEditContent}
                   onSelectStep={props.onSelectStep}
                   onStepFormChange={props.onStepFormChange}

@@ -5,6 +5,7 @@ import { GraduationCap, Check, AlertCircle, Sparkles } from "lucide-react";
 import { useAuth } from "@/features/auth/auth-context";
 import { updateTeacherProfileApi } from "@/services/api/auth";
 import { ToastNotification } from "@/components/ui/toast-notification";
+import { ConfirmActionModal, CONFIRM_ACTION_VARIANT } from "@/components/ui/confirm-action-modal";
 import {
   SpecialtyTagsInput,
   MAX_SPECIALTY_LENGTH,
@@ -22,6 +23,7 @@ export function TeacherProfileView() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [showSaveConfirm, setShowSaveConfirm] = useState(false);
 
   const specialty = draft?.key === sourceKey ? draft.specialty : baseSpecialty;
   const bio = draft?.key === sourceKey ? draft.bio : baseBio;
@@ -33,10 +35,17 @@ export function TeacherProfileView() {
   const bioTooLong = trimmedBio.length > MAX_BIO_LENGTH;
   const specialtyTooLong = trimmedSpecialty.length > MAX_SPECIALTY_LENGTH;
   const previewTags = parseSpecialtyTags(trimmedSpecialty);
+  const isDirty =
+    trimmedSpecialty !== baseSpecialty.trim() || trimmedBio !== baseBio.trim();
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (bioTooLong || specialtyTooLong) return;
+    if (!isDirty) return;
+    setShowSaveConfirm(true);
+  };
+
+  const executeSave = async () => {
 
     setIsSubmitting(true);
     setError(null);
@@ -50,6 +59,7 @@ export function TeacherProfileView() {
         return;
       }
       await refreshSession();
+      setShowSaveConfirm(false);
       setToast("¡Perfil académico actualizado con éxito!");
       setTimeout(() => setToast(null), 3500);
     } catch {
@@ -122,7 +132,7 @@ export function TeacherProfileView() {
           <div className="flex justify-end pt-2 border-t border-border-default">
             <button
               type="submit"
-              disabled={isSubmitting || bioTooLong || specialtyTooLong}
+              disabled={isSubmitting || bioTooLong || specialtyTooLong || !isDirty}
               className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-brand text-canvas hover:bg-mint-brand transition-colors cursor-pointer disabled:opacity-50"
             >
               <Check size={14} />
@@ -177,6 +187,19 @@ export function TeacherProfileView() {
           </div>
         </div>
       </div>
+
+      <ConfirmActionModal
+        isOpen={showSaveConfirm}
+        title="Guardar perfil académico"
+        description="Tu especialidad y biografía se actualizarán y serán visibles para tus estudiantes."
+        confirmLabel="Guardar perfil"
+        submittingLabel="Guardando..."
+        variant={CONFIRM_ACTION_VARIANT.SUCCESS}
+        isSubmitting={isSubmitting}
+        errorMsg={error}
+        onClose={() => setShowSaveConfirm(false)}
+        onConfirm={executeSave}
+      />
     </div>
   );
 }

@@ -10,6 +10,7 @@ interface CardsTabProps {
   currentStepId: string;
   stepForm: LessonItem;
   isSavingStep?: boolean;
+  isStepDirty?: boolean;
   readOnly?: boolean;
   onSelectStep: (step: LessonItem) => void;
   onStepFormChange: (updater: (prev: LessonItem) => LessonItem) => void;
@@ -36,6 +37,7 @@ export function CardsTab({
   currentStepId,
   stepForm,
   isSavingStep = false,
+  isStepDirty = false,
   readOnly = false,
   onSelectStep,
   onStepFormChange,
@@ -136,6 +138,7 @@ export function CardsTab({
         activeNoteType={activeNoteType}
         stepForm={stepForm}
         isSavingStep={isSavingStep}
+        isStepDirty={isStepDirty}
         updateField={updateField}
         onSpeak={onSpeak}
         onCancelCreate={() => setIsCreatingState(false)}

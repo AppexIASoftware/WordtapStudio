@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, Dispatch, SetStateAction } from "react";
+import { useState, useCallback, useMemo, Dispatch, SetStateAction } from "react";
 import { Course, Lesson, LessonItem } from "@/features/courses/types";
 import { saveLessonItemApi, deleteLessonItemApi } from "@/services/api";
 import { useSpeak } from "@/hooks/use-speak";
@@ -26,6 +26,23 @@ export function useCardEditor(
   const [currentStepId, setCurrentStepId] = useState("");
   const [stepForm, setStepForm] = useState<LessonItem>(createEmptyItem);
   const [isSavingStep, setIsSavingStep] = useState(false);
+
+  const isStepDirty = useMemo(() => {
+    if (!currentLesson) return false;
+    const original = currentLesson.items.find((item) => item.id === stepForm.id);
+    if (!original) return false;
+    return (
+      stepForm.en !== original.en ||
+      stepForm.es !== original.es ||
+      (stepForm.ipa || "") !== (original.ipa || "") ||
+      (stepForm.pos || "") !== (original.pos || "") ||
+      (stepForm.example || "") !== (original.example || "") ||
+      (stepForm.note || "") !== (original.note || "") ||
+      (stepForm.noteType || "bulb") !== (original.noteType || "bulb") ||
+      (stepForm.itemType || "word") !== (original.itemType || "word") ||
+      (stepForm.contentBankItemId || null) !== (original.contentBankItemId || null)
+    );
+  }, [currentLesson, stepForm]);
 
   const handleStepSelect = useCallback((step: LessonItem) => {
     setCurrentStepId(step.id);
@@ -223,6 +240,7 @@ export function useCardEditor(
     resetStepForm,
     speak,
     isSavingStep,
+    isStepDirty,
     handleSaveStep,
     handleDeleteStep,
     handleAddCard,

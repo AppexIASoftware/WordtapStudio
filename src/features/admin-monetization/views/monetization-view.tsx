@@ -19,6 +19,7 @@ import {
 } from "@/services/api/monetization";
 import { updateSettingApi } from "@/services/api/settings";
 import { ToastNotification } from "@/components/ui/toast-notification";
+import { ConfirmActionModal, CONFIRM_ACTION_VARIANT } from "@/components/ui/confirm-action-modal";
 import { useUrlParam } from "@/hooks/use-url-params";
 import { MonetizationHeader } from "../components/monetization-header";
 import { PlansTab } from "../components/plans-tab";
@@ -44,6 +45,9 @@ export function MonetizationView() {
   const [config, setConfig] = useState<AdminMonetizationConfig>(INITIAL_MONETIZATION_CONFIG);
   const [savedConfig, setSavedConfig] = useState<AdminMonetizationConfig>(INITIAL_MONETIZATION_CONFIG);
   const hasPlanChanges = JSON.stringify(config) !== JSON.stringify(savedConfig);
+  const [showDeployConfirm, setShowDeployConfirm] = useState(false);
+  const [isDeploying, setIsDeploying] = useState(false);
+  const [deployError, setDeployError] = useState<string | null>(null);
 
   // Configuración de AdMob
   const [admob, setAdmob] = useState<AdMobConfig>(INITIAL_ADMOB_CONFIG);
@@ -115,32 +119,51 @@ export function MonetizationView() {
   }, [applyMonetizationData]);
 
   // Guardar y desplegar reglas canónicas en WordtapAPI
-  const handleDeployRules = async () => {
-    const payload = {
-      subPrice: config.subPrice,
-      subPriceUsd: config.subPriceUsd,
-      exchangeRatePen: config.exchangeRatePen,
-      trialDays: config.trialDays,
-      freeLives: config.freeLives,
-      courseMin: config.courseMin,
-      courseMax: config.courseMax,
-      teacherSplit: config.teacherSplit,
-      platformSplit: config.platformSplit,
-      currency: "PEN",
-      gateways: config.gateways,
-    };
-    const { error } = await updateSettingApi(
-      "monetization_plans_config",
-      JSON.stringify(payload)
-    );
-    if (error) {
-      triggerToast(`Error al guardar reglas: ${error}`);
-      return;
+  const handleDeployRules = async (): Promise<boolean> => {
+    setIsDeploying(true);
+    setDeployError(null);
+    try {
+      const payload = {
+        subPrice: config.subPrice,
+        subPriceUsd: config.subPriceUsd,
+        exchangeRatePen: config.exchangeRatePen,
+        trialDays: config.trialDays,
+        freeLives: config.freeLives,
+        courseMin: config.courseMin,
+        courseMax: config.courseMax,
+        teacherSplit: config.teacherSplit,
+        platformSplit: config.platformSplit,
+        currency: "PEN",
+        gateways: config.gateways,
+      };
+      const { error } = await updateSettingApi(
+        "monetization_plans_config",
+        JSON.stringify(payload)
+      );
+      if (error) {
+        const message = `Error al guardar reglas: ${error}`;
+        setDeployError(message);
+        triggerToast(message);
+        return false;
+      }
+      setSavedConfig(config);
+      triggerToast(
+        `¡Reglas guardadas! S/ ${config.subPrice.toFixed(2)} PEN ($${config.subPriceUsd.toFixed(2)} USD en PayPal) • Trial ${config.trialDays}d`
+      );
+      return true;
+    } catch {
+      const message = "No fue posible comunicarse con el servidor.";
+      setDeployError(message);
+      triggerToast(message);
+      return false;
+    } finally {
+      setIsDeploying(false);
     }
-    setSavedConfig(config);
-    triggerToast(
-      `¡Reglas guardadas! S/ ${config.subPrice.toFixed(2)} PEN ($${config.subPriceUsd.toFixed(2)} USD en PayPal) • Trial ${config.trialDays}d`
-    );
+  };
+
+  const handleConfirmDeploy = async () => {
+    const ok = await handleDeployRules();
+    if (ok) setShowDeployConfirm(false);
   };
 
   return (
@@ -158,7 +181,10 @@ export function MonetizationView() {
         <PlansTab
           config={config}
           setConfig={setConfig}
-          onDeployRules={handleDeployRules}
+          onDeployRules={() => {
+            setDeployError(null);
+            setShowDeployConfirm(true);
+          }}
           hasChanges={hasPlanChanges}
         />
       )}
@@ -176,6 +202,19 @@ export function MonetizationView() {
           onNotify={triggerToast}
         />
       )}
+
+      <ConfirmActionModal
+        isOpen={showDeployConfirm}
+        title="Desplegar reglas de monetización"
+        description={`Se aplicarán en producción las nuevas reglas comerciales: suscripción S/ ${config.subPrice.toFixed(2)} PEN y prueba gratuita de ${config.trialDays} días.`}
+        confirmLabel="Desplegar reglas"
+        submittingLabel="Desplegando..."
+        variant={CONFIRM_ACTION_VARIANT.WARNING}
+        isSubmitting={isDeploying}
+        errorMsg={deployError}
+        onClose={() => setShowDeployConfirm(false)}
+        onConfirm={handleConfirmDeploy}
+      />
     </div>
   );
 }

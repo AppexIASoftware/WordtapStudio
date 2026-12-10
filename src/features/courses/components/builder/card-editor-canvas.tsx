@@ -20,6 +20,7 @@ interface CardEditorCanvasProps {
   activeNoteType?: LessonItem["noteType"];
   stepForm: LessonItem;
   isSavingStep?: boolean;
+  isStepDirty?: boolean;
   readOnly?: boolean;
   updateField: <K extends keyof Omit<LessonItem, "id">>(
     field: K,
@@ -50,6 +51,7 @@ export function CardEditorCanvas({
   activeNoteType,
   stepForm,
   isSavingStep,
+  isStepDirty = false,
   readOnly = false,
   updateField,
   onSpeak,
@@ -62,6 +64,7 @@ export function CardEditorCanvas({
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isDeletingStep, setIsDeletingStep] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [showSaveConfirm, setShowSaveConfirm] = useState(false);
 
   const handleDeleteRequest = () => {
     setDeleteError(null);
@@ -79,6 +82,16 @@ export function CardEditorCanvas({
     } finally {
       setIsDeletingStep(false);
     }
+  };
+
+  const handleSaveRequest = () => {
+    if (!isStepDirty || isSavingStep) return;
+    setShowSaveConfirm(true);
+  };
+
+  const handleConfirmSaveStep = async () => {
+    await onSaveStep();
+    setShowSaveConfirm(false);
   };
 
   const isPhrase = activeItemType === "phrase" || activeItemType === "grammar";
@@ -390,8 +403,8 @@ export function CardEditorCanvas({
                 </button>
                 <button
                   type="button"
-                  disabled={isSavingStep}
-                  onClick={onSaveStep}
+                  disabled={isSavingStep || !isStepDirty}
+                  onClick={handleSaveRequest}
                   className="px-6 py-2.5 rounded-xl bg-emerald-brand text-canvas font-bold text-xs hover:bg-mint-brand transition-colors flex items-center gap-2 shadow-glow-emerald cursor-pointer disabled:opacity-60"
                 >
                   {isSavingStep ? (
@@ -419,6 +432,19 @@ export function CardEditorCanvas({
         errorMsg={deleteError}
         onClose={() => setShowDeleteConfirm(false)}
         onConfirm={handleConfirmDeleteStep}
+      />
+
+      <ConfirmActionModal
+        isOpen={showSaveConfirm}
+        title="Guardar cambios de la tarjeta"
+        entityLabel={activeEn.trim() || stepForm.en || stepForm.es || "Tarjeta sin título"}
+        description="Se actualizará esta tarjeta de la lección con los cambios realizados."
+        confirmLabel="Guardar cambios"
+        submittingLabel="Guardando..."
+        variant={CONFIRM_ACTION_VARIANT.SUCCESS}
+        isSubmitting={isSavingStep}
+        onClose={() => setShowSaveConfirm(false)}
+        onConfirm={handleConfirmSaveStep}
       />
     </div>
   );

@@ -54,6 +54,7 @@ export function CourseBuilderView({
         onStepFormChange={b.setStepForm}
         onSaveStep={b.handleSaveStep}
         isSavingStep={b.isSavingStep}
+        isStepDirty={b.isStepDirty}
         onDeleteStep={b.handleDeleteStep}
         onAddCard={b.handleAddCard}
         onSpeak={b.speak}

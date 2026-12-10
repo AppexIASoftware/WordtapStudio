@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Bot } from "lucide-react";
 import { getAllSettingsApi, updateSettingApi } from "@/services/api/settings";
 import { ToastNotification } from "@/components/ui/toast-notification";
+import { ConfirmActionModal, CONFIRM_ACTION_VARIANT } from "@/components/ui/confirm-action-modal";
 import {
   INITIAL_TUTOR_POLICY_CONFIG,
   ORDERED_TUTOR_TIERS,
@@ -43,6 +44,8 @@ export function TutorView() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const hasChanges = JSON.stringify(policy) !== JSON.stringify(savedPolicy);
+  const [showDeployConfirm, setShowDeployConfirm] = useState(false);
+  const [deployError, setDeployError] = useState<string | null>(null);
 
   const triggerToast = (msg: string) => {
     setToastMessage(msg);
@@ -116,19 +119,28 @@ export function TutorView() {
     setPolicy(next);
   };
 
-  const handleDeployPolicy = async () => {
+  const handleDeployPolicy = async (): Promise<boolean> => {
     setIsSaving(true);
+    setDeployError(null);
     const { error } = await updateSettingApi(
       TUTOR_POLICY_SETTING_KEY,
       JSON.stringify(policy)
     );
     setIsSaving(false);
     if (error) {
-      triggerToast(`Error al guardar límites de Tutor IA: ${error}`);
-      return;
+      const message = `Error al guardar límites de Tutor IA: ${error}`;
+      setDeployError(message);
+      triggerToast(message);
+      return false;
     }
     setSavedPolicy(policy);
     triggerToast("Límites de Tutor IA actualizados en tiempo real.");
+    return true;
+  };
+
+  const handleConfirmDeploy = async () => {
+    const ok = await handleDeployPolicy();
+    if (ok) setShowDeployConfirm(false);
   };
 
   return (
@@ -175,7 +187,10 @@ export function TutorView() {
               </div>
               <button
                 type="button"
-                onClick={handleDeployPolicy}
+                onClick={() => {
+                  setDeployError(null);
+                  setShowDeployConfirm(true);
+                }}
                 disabled={!hasChanges || isSaving}
                 className={`px-4 py-2 rounded-xl font-bold text-xs transition-colors flex-shrink-0 ${
                   hasChanges && !isSaving
@@ -196,6 +211,19 @@ export function TutorView() {
           <TutorGlobalRulesCard policy={policy} onUpdatePolicy={handleUpdateGlobalPolicy} />
         </>
       )}
+
+      <ConfirmActionModal
+        isOpen={showDeployConfirm}
+        title="Desplegar reglas del Tutor IA"
+        description="Los nuevos límites diarios y las capacidades por plan se aplicarán en tiempo real para todos los estudiantes."
+        confirmLabel="Desplegar reglas"
+        submittingLabel="Desplegando..."
+        variant={CONFIRM_ACTION_VARIANT.WARNING}
+        isSubmitting={isSaving}
+        errorMsg={deployError}
+        onClose={() => setShowDeployConfirm(false)}
+        onConfirm={handleConfirmDeploy}
+      />
     </div>
   );
 }

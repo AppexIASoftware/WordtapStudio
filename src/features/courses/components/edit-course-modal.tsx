@@ -59,6 +59,7 @@ export function EditCourseModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [showSaveConfirm, setShowSaveConfirm] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isNewCategoryModalOpen, setIsNewCategoryModalOpen] = useState(false);
   const [newCategoryInitialName, setNewCategoryInitialName] = useState("");
@@ -108,10 +109,33 @@ export function EditCourseModal({
     setError(null);
   }
 
+  const initialTier: CourseAccessTier = isAdmin
+    ? course.tier === "subscription"
+      ? "subscription"
+      : "free"
+    : course.tier === "subscription"
+    ? "subscription"
+    : "course";
+  const changedLabels: string[] = [];
+  if (title.trim() !== course.title.trim()) changedLabels.push("Título");
+  if (description !== (course.description || "")) changedLabels.push("Descripción");
+  if (level !== (course.level || "A1")) changedLabels.push("Nivel");
+  if (categoryId !== (course.categoryId || "")) changedLabels.push("Categoría");
+  if (accessTier !== initialTier) changedLabels.push("Modelo de acceso");
+  if (price !== (course.price || 19.99)) changedLabels.push("Precio");
+  if (sourceLang !== (course.sourceLang || "es")) changedLabels.push("Idioma de origen");
+  if (targetLang !== (course.targetLang || "en")) changedLabels.push("Idioma de destino");
+  const isDirty = changedLabels.length > 0;
+
   if (!isOpen) return null;
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isDirty || categoriesLoading || categoryLoadError || !title.trim()) return;
+    setShowSaveConfirm(true);
+  };
+
+  const executeSave = async () => {
     const cleanTitle = title.trim();
     if (!cleanTitle || categoryLoadError || categoriesLoading) return;
 
@@ -134,6 +158,7 @@ export function EditCourseModal({
         sourceLang,
         targetLang,
       });
+      setShowSaveConfirm(false);
       onClose();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Error al actualizar el curso");
@@ -337,6 +362,7 @@ export function EditCourseModal({
                 type="submit"
                 disabled={
                   isSubmitting ||
+                  !isDirty ||
                   categoriesLoading ||
                   Boolean(categoryLoadError) ||
                   (!isAdmin && accessTier === "course" && price < MIN_TEACHER_COURSE_PRICE)
@@ -378,6 +404,20 @@ export function EditCourseModal({
         errorMsg={deleteError}
         onClose={() => setShowDeleteConfirm(false)}
         onConfirm={handleDelete}
+      />
+
+      <ConfirmActionModal
+        isOpen={showSaveConfirm}
+        title="Guardar cambios del curso"
+        entityLabel={course.title}
+        description={`Se actualizarán los siguientes campos: ${changedLabels.join(", ")}.`}
+        confirmLabel="Guardar cambios"
+        submittingLabel="Guardando..."
+        variant={CONFIRM_ACTION_VARIANT.SUCCESS}
+        isSubmitting={isSubmitting}
+        errorMsg={error}
+        onClose={() => setShowSaveConfirm(false)}
+        onConfirm={executeSave}
       />
     </div>
   );

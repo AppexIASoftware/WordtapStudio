@@ -95,7 +95,7 @@ export function LoginForm() {
       <div className="relative mx-auto min-h-[42px] w-full max-w-[362px]">
         <div
           ref={googleButtonRef}
-          className="flex min-h-[42px] w-full justify-center rounded border border-transparent dark:border-[#3c4043]"
+          className="flex min-h-[42px] w-full justify-center rounded border border-transparent bg-card [color-scheme:only_light] dark:border-[#3c4043]"
         />
 
         {!googleButtonMounted && !statusMessage && (

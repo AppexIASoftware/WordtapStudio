@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { ChevronDown, ShieldCheck, Sliders, Volume2 } from "lucide-react";
+import { ShieldCheck, Sliders, Volume2 } from "lucide-react";
 import { InfoTooltip } from "@/components/ui/info-tooltip";
 import { TUTOR_GLOBAL_HELP, type TutorHelpItem } from "../data/help";
 import { TUTOR_TTS_MODE, TutorPolicyConfig, TutorTtsMode } from "../types";
@@ -63,31 +62,15 @@ export function TutorGlobalRulesCard({
   policy,
   onUpdatePolicy,
 }: GlobalRulesCardProps) {
-  const [showAdvanced, setShowAdvanced] = useState(false);
-
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
       <div className="p-5 rounded-2xl bg-card border border-border-default shadow-card-soft space-y-4">
-        <button
-          type="button"
-          aria-expanded={showAdvanced}
-          onClick={() => setShowAdvanced((prev) => !prev)}
-          className="flex w-full items-center justify-between gap-2 cursor-pointer"
-        >
-          <span className="flex items-center gap-2">
-            <Sliders size={16} className="text-emerald-brand" />
-            <h4 className="text-sm font-bold text-white">
-              Ajustes avanzados del modelo
-            </h4>
-          </span>
-          <ChevronDown
-            size={16}
-            className={`text-slate-muted transition-transform ${showAdvanced ? "rotate-180" : ""}`}
-          />
-        </button>
-
-        {showAdvanced && (
-          <>
+        <div className="flex items-center gap-2">
+          <Sliders size={16} className="text-emerald-brand" />
+          <h4 className="text-sm font-bold text-white">
+            Ajustes avanzados del modelo
+          </h4>
+        </div>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <NumberSettingField
             label="Respuesta más larga"
@@ -131,8 +114,6 @@ export function TutorGlobalRulesCard({
         <p className="text-[11px] text-slate-muted leading-relaxed pt-1 border-t border-border-default">
           Estos valores controlan el largo máximo de las respuestas de la IA, la memoria de la conversación, la caché de saludos y el guardado diario de mejoras.
         </p>
-          </>
-        )}
       </div>
 
       <div className="p-5 rounded-2xl bg-card border border-border-default shadow-card-soft space-y-4">

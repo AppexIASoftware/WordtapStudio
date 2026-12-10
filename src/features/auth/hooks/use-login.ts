@@ -1,142 +1,72 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../auth-context";
 
+const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+const GOOGLE_UNAVAILABLE_MESSAGE =
+  "No se pudo cargar el acceso con Google. Recargá la página para volver a intentarlo.";
+
 export function useLogin() {
-  const auth = useAuth();
-  const authRef = useRef(auth);
+  const { loginWithGoogleToken } = useAuth();
+  const loginRef = useRef(loginWithGoogleToken);
+  const googleButtonRef = useRef<HTMLDivElement>(null);
+  const submissionPending = useRef(false);
+  const [googleButtonMounted, setGoogleButtonMounted] = useState(false);
+  const [statusMessage, setStatusMessage] = useState<string | null>(
+    GOOGLE_CLIENT_ID ? null : GOOGLE_UNAVAILABLE_MESSAGE
+  );
+
   useEffect(() => {
-    authRef.current = auth;
-  }, [auth]);
+    loginRef.current = loginWithGoogleToken;
+  }, [loginWithGoogleToken]);
 
-  const isGoogleInitialized = useRef(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
-  const [googleClientReady, setGoogleClientReady] = useState(false);
-  const [promptSuppressed, setPromptSuppressed] = useState(false);
-  const promptPendingRef = useRef(false);
-  const promptTimeoutRef = useRef<number | null>(null);
+  const handleGoogleLoadError = () => setStatusMessage(GOOGLE_UNAVAILABLE_MESSAGE);
 
-  const initGoogleIdentity = useCallback((clientId: string) => {
-    if (isGoogleInitialized.current) return;
-    if (typeof window === "undefined" || !window.google?.accounts?.id) return;
+  const renderGoogleButton = () => {
+    const container = googleButtonRef.current;
+    const googleIdentity = window.google?.accounts?.id;
+    if (!container || container.childElementCount > 0) return;
+    if (!GOOGLE_CLIENT_ID || !googleIdentity) {
+      handleGoogleLoadError();
+      return;
+    }
 
-    window.google.accounts.id.initialize({
-      client_id: clientId,
-      callback: async (response) => {
-        promptPendingRef.current = false;
-        if (response.credential) {
-          setIsLoading(true);
-          setStatusMessage("Validando credenciales con WordtapAPI...");
-          const res = await authRef.current.loginWithGoogleToken(response.credential);
-          setIsLoading(false);
-          if (!res.success) {
-            setStatusMessage(`Error: ${res.error}`);
+    googleIdentity.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      callback: async ({ credential }) => {
+        if (!credential || submissionPending.current) return;
+        submissionPending.current = true;
+        setStatusMessage("Estamos verificando tu cuenta de Google…");
+        try {
+          const result = await loginRef.current(credential);
+          if (!result.success) {
+            setStatusMessage(`Error: ${result.error ?? "No se pudo completar el acceso con Google."}`);
           }
+        } catch {
+          setStatusMessage("No se pudo completar el acceso con Google. Volvé a intentarlo.");
+        } finally {
+          submissionPending.current = false;
         }
       },
     });
-    isGoogleInitialized.current = true;
-  }, []);
 
-  const handleGoogleSso = () => {
-    if (isLoading) return;
-
-    const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
-
-    if (!clientId) {
-      setStatusMessage("Falta configurar NEXT_PUBLIC_GOOGLE_CLIENT_ID en .env.local.");
-      return;
-    }
-
-    if (typeof window === "undefined" || !window.google?.accounts?.id) {
-      setStatusMessage("Cargando servicios de Google, reintenta en unos segundos...");
-      return;
-    }
-
-    initGoogleIdentity(clientId);
-
-    setIsLoading(true);
-    setStatusMessage("Abriendo diálogo de Google Workspace...");
-
-    promptPendingRef.current = true;
-    window.google.accounts.id.prompt((notification) => {
-      promptPendingRef.current = false;
-      setIsLoading(false);
-      if (
-        notification.isDismissedMoment() &&
-        notification.getDismissedReason() !== "credential_returned"
-      ) {
-        setPromptSuppressed(true);
-      }
+    googleIdentity.renderButton(container, {
+      type: "standard",
+      theme: "outline",
+      size: "large",
+      text: "continue_with",
+      shape: "rectangular",
+      width: container.clientWidth,
     });
-
-    promptTimeoutRef.current = window.setTimeout(() => {
-      if (!promptPendingRef.current) return;
-      promptPendingRef.current = false;
-      setIsLoading(false);
-      setPromptSuppressed(true);
-    }, 3000);
+    setGoogleButtonMounted(true);
   };
 
-  const renderGoogleButton = useCallback(() => {
-    const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
-    if (!clientId || typeof window === "undefined" || !window.google?.accounts?.id) return;
-
-    initGoogleIdentity(clientId);
-
-    const container = document.getElementById("google-signin-container");
-    if (!container) return;
-
-    if (container.childElementCount === 0) {
-      window.google.accounts.id.renderButton(container, {
-        type: "standard",
-        theme: "outline",
-        size: "large",
-        text: "continue_with",
-        shape: "rectangular",
-        width: 360,
-      });
-    }
-
-    setGoogleClientReady(true);
-  }, [initGoogleIdentity]);
-
-  // El botón GIS embebido solo se monta como fallback cuando el prompt es
-  // suprimido; renderizarlo al cargar hacia que Google valide el origen en
-  // cada visita (error visible en desarrollo si el origen no está autorizado).
-  useEffect(() => {
-    if (promptSuppressed) queueMicrotask(() => renderGoogleButton());
-  }, [promptSuppressed, renderGoogleButton]);
-
-  const [gisLoadTimedOut, setGisLoadTimedOut] = useState(false);
-
-  useEffect(() => {
-    if (googleClientReady || typeof window === "undefined") return;
-    if (!["localhost", "127.0.0.1"].includes(window.location.hostname)) return;
-    const timer = window.setTimeout(() => setGisLoadTimedOut(true), 5000);
-    return () => window.clearTimeout(timer);
-  }, [googleClientReady]);
-
-  const showLocalOriginHint =
-    typeof window !== "undefined" &&
-    ["localhost", "127.0.0.1"].includes(window.location.hostname) &&
-    !statusMessage &&
-    (promptSuppressed || gisLoadTimedOut);
-
-  useEffect(() => {
-    return () => {
-      if (promptTimeoutRef.current) window.clearTimeout(promptTimeoutRef.current);
-    };
-  }, []);
-
   return {
-    isLoading,
+    googleButtonRef,
+    googleButtonMounted,
     statusMessage,
-    googleClientReady,
-    promptSuppressed,
-    showLocalOriginHint,
-    handleGoogleSso,
+    renderGoogleButton,
+    handleGoogleLoadError,
   };
 }

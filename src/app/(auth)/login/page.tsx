@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { LoginForm } from "@/features/auth/components/login-form";
 import { useTheme } from "@/hooks/use-theme";
 import { Sun, Moon } from "lucide-react";
@@ -47,12 +48,18 @@ export default function LoginPage() {
       </main>
 
       {/* Pie inferior compacto */}
-      <footer className="w-full max-w-5xl pt-2 border-t border-border-default/50 flex flex-col sm:flex-row items-center justify-between gap-1 text-[10px] sm:text-[11px] text-slate-subtle font-mono flex-shrink-0">
+      <footer className="w-full max-w-5xl pt-2 border-t border-border-default/50 flex flex-col sm:flex-row items-center justify-between gap-1 text-[10px] sm:text-[11px] text-slate-muted font-mono flex-shrink-0">
         <span>© 2026 Wordtap Inc. • Todos los derechos reservados</span>
         <div className="flex items-center gap-4">
-          <span className="hover:text-slate-300 cursor-pointer">Seguridad</span>
-          <span className="hover:text-slate-300 cursor-pointer">Términos de Servicio</span>
-          <span className="hover:text-slate-300 cursor-pointer">Privacidad Docente</span>
+          <Link href="/legal/seguridad" className="hover:text-slate-light transition-colors">
+            Seguridad
+          </Link>
+          <Link href="/legal/terminos" className="hover:text-slate-light transition-colors">
+            Términos de Servicio
+          </Link>
+          <Link href="/legal/privacidad" className="hover:text-slate-light transition-colors">
+            Privacidad Docente
+          </Link>
         </div>
       </footer>
     </div>

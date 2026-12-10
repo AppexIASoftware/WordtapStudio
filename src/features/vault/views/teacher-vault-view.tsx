@@ -7,6 +7,7 @@ import { VaultSkeleton } from "@/features/vault/components/skeleton";
 import { getOfficialVaultItemsApi, getTeacherPrivateVaultApi, ApiVaultItem } from "@/services/api";
 import { NewVaultItemModal } from "@/features/vault/components/new-item-modal";
 import { ToastNotification } from "@/components/ui/toast-notification";
+import { ConfirmActionModal, CONFIRM_ACTION_VARIANT } from "@/components/ui/confirm-action-modal";
 import { useUrlParams, useUrlParam } from "@/hooks/use-url-params";
 import { VaultItemCard } from "@/features/vault/components/item-card";
 import { useVaultMutations } from "@/features/vault/hooks/use-vault-mutations";
@@ -86,6 +87,20 @@ export function TeacherVaultView() {
     queryKey: ["private-vault", activeBank, cefrFilter, debouncedSearch],
     onToast: triggerToast,
   });
+
+  const [pendingDeleteItem, setPendingDeleteItem] = useState<ApiVaultItem | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const handleConfirmDeleteItem = async () => {
+    if (!pendingDeleteItem) return;
+    setDeleteError(null);
+    try {
+      await deleteMutation.mutateAsync(pendingDeleteItem.id);
+      setPendingDeleteItem(null);
+    } catch (err: unknown) {
+      setDeleteError(err instanceof Error ? err.message : "Error al eliminar el término");
+    }
+  };
 
   const items: ApiVaultItem[] = activeTab === "official" ? officialData || [] : privateData || [];
   const isLoading = activeTab === "official" ? loadingOfficial : loadingPrivate;
@@ -239,7 +254,13 @@ export function TeacherVaultView() {
               canEdit={canEdit}
               deleteTitle="Eliminar de mi biblioteca"
               onEdit={(it) => setParams({ view: "edit", itemId: it.id }, "push")}
-              onDelete={(id) => deleteMutation.mutate(id)}
+              onDelete={(id) => {
+                const target = items.find((it) => it.id === id);
+                if (target) {
+                  setDeleteError(null);
+                  setPendingDeleteItem(target);
+                }
+              }}
             />
           ))}
         </div>
@@ -259,6 +280,20 @@ export function TeacherVaultView() {
             await createMutation.mutateAsync(payload);
           }
         }}
+      />
+
+      <ConfirmActionModal
+        isOpen={!!pendingDeleteItem}
+        title="Eliminar término"
+        entityLabel={pendingDeleteItem?.target_text}
+        description="Se eliminará este término de tu biblioteca privada. Esta acción no se puede deshacer."
+        confirmLabel="Eliminar término"
+        submittingLabel="Eliminando..."
+        variant={CONFIRM_ACTION_VARIANT.DESTRUCTIVE}
+        isSubmitting={deleteMutation.isPending}
+        errorMsg={deleteError}
+        onClose={() => setPendingDeleteItem(null)}
+        onConfirm={handleConfirmDeleteItem}
       />
     </div>
   );

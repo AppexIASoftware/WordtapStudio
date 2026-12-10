@@ -126,6 +126,7 @@ export function useCardEditor(
       triggerToast(
         `No se pudo eliminar la tarjeta: ${err instanceof Error ? err.message : "error desconocido"}`
       );
+      throw err;
     }
   };
 

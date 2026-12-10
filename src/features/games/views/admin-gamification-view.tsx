@@ -17,6 +17,7 @@ import { GamificationGlobalPanel } from "../components/gamification-global-panel
 import { GameCreationWorkspace } from "../components/game-creation-workspace";
 import { GameSandboxModal } from "../components/game-sandbox-modal";
 import { ConfirmRemoveModal } from "../components/confirm-remove-modal";
+import { ConfirmActionModal, CONFIRM_ACTION_VARIANT } from "@/components/ui/confirm-action-modal";
 
 type AdminTab = "global" | "teacher";
 type WorkspaceMode = "list" | "create" | "edit";
@@ -44,6 +45,9 @@ export function AdminGamificationView() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [pendingRemoval, setPendingRemoval] = useState<TeacherGameDTO | null>(null);
   const [removing, setRemoving] = useState(false);
+  const [pendingRestoreGame, setPendingRestoreGame] = useState<TeacherGameDTO | null>(null);
+  const [isRestoringGame, setIsRestoringGame] = useState(false);
+  const [restoreError, setRestoreError] = useState<string | null>(null);
 
   const triggerToast = (message: string) => {
     setToastMessage(message);
@@ -173,14 +177,32 @@ export function AdminGamificationView() {
     }
   };
 
-  const handleRestoreGlobalGame = async (id: string) => {
-    const res = await updateGlobalGameApi(id, { is_active: true });
-    if (res.error) {
-      triggerToast(`Error al reactivar: ${res.error}`);
-      return;
+  const handleRestoreGlobalGame = (id: string) => {
+    const game = games.find((item) => item.id === id);
+    if (game) {
+      setRestoreError(null);
+      setPendingRestoreGame(game);
     }
-    triggerToast("Juego global reactivado correctamente");
-    await fetchGames();
+  };
+
+  const confirmRestoreGlobalGame = async () => {
+    if (!pendingRestoreGame || isRestoringGame) return;
+    setIsRestoringGame(true);
+    setRestoreError(null);
+    try {
+      const res = await updateGlobalGameApi(pendingRestoreGame.id, { is_active: true });
+      if (res.error) {
+        setRestoreError(`Error al reactivar: ${res.error}`);
+        return;
+      }
+      triggerToast("Juego global reactivado correctamente");
+      setPendingRestoreGame(null);
+      await fetchGames();
+    } catch {
+      setRestoreError("Error al reactivar el juego global. Intentá de nuevo.");
+    } finally {
+      setIsRestoringGame(false);
+    }
   };
 
   // Formulario de creación y edición de un juego global.
@@ -218,6 +240,20 @@ export function AdminGamificationView() {
     <div className="space-y-6">
       <ToastNotification message={toastMessage} variant="emerald" />
       {pendingRemoval && <ConfirmRemoveModal game={pendingRemoval} busy={removing} onCancel={() => setPendingRemoval(null)} onConfirm={() => void confirmDeleteGlobalGame()} />}
+
+      <ConfirmActionModal
+        isOpen={!!pendingRestoreGame}
+        title="Reactivar juego global"
+        entityLabel={pendingRestoreGame?.title}
+        description="La actividad volverá a estar disponible en el catálogo de minijuegos de la plataforma."
+        confirmLabel="Reactivar juego"
+        submittingLabel="Reactivando..."
+        variant={CONFIRM_ACTION_VARIANT.SUCCESS}
+        isSubmitting={isRestoringGame}
+        errorMsg={restoreError}
+        onClose={() => setPendingRestoreGame(null)}
+        onConfirm={confirmRestoreGlobalGame}
+      />
 
       <GamificationHeader
         scope="admin"

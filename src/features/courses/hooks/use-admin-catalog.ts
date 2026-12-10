@@ -22,6 +22,9 @@ export function useAdminCatalog(basePath = "/admin/courses") {
   const [showNewCourseModal, setShowNewCourseModal] = useState(false);
   const [editingPricingCourse, setEditingPricingCourse] = useState<ApiCourse | null>(null);
   const [editingDetailsCourse, setEditingDetailsCourse] = useState<ApiCourse | null>(null);
+  const [pendingPublishCourse, setPendingPublishCourse] = useState<ApiCourse | null>(null);
+  const [isTogglingPublish, setIsTogglingPublish] = useState(false);
+  const [publishError, setPublishError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const triggerToast = useCallback((msg: string) => {
     setToastMessage(msg);
@@ -63,13 +66,27 @@ export function useAdminCatalog(basePath = "/admin/courses") {
     queryClient.invalidateQueries({ queryKey: ["admin", "courses"] });
     router.push(`${basePath}/${newApiCourse.id}?from=${encodeURIComponent(currentCatalogUrl)}`);
   };
-  const handleTogglePublish = async (course: ApiCourse) => {
-    const nextStatus = course.status === "published" ? "draft" : "published";
-    const res = await updateCourseApi(course.id, { status: nextStatus });
-    if (res.error) { triggerToast(`No se pudo actualizar el estado: ${res.error}`); return; }
-    queryClient.invalidateQueries({ queryKey: ["admin", "courses"] });
-    triggerToast(nextStatus === "published" ? `¡Curso "${course.title}" publicado y activo en la app móvil!` : `Curso "${course.title}" movido a borrador.`);
+  const handleTogglePublish = (course: ApiCourse) => {
+    setPublishError(null);
+    setPendingPublishCourse(course);
   };
+  const handleConfirmTogglePublish = async () => {
+    const course = pendingPublishCourse;
+    if (!course || isTogglingPublish) return;
+    setIsTogglingPublish(true);
+    setPublishError(null);
+    try {
+      const nextStatus = course.status === "published" ? "draft" : "published";
+      const res = await updateCourseApi(course.id, { status: nextStatus });
+      if (res.error) { setPublishError(`No se pudo actualizar el estado: ${res.error}`); return; }
+      queryClient.invalidateQueries({ queryKey: ["admin", "courses"] });
+      triggerToast(nextStatus === "published" ? `¡Curso "${course.title}" publicado y activo en la app móvil!` : `Curso "${course.title}" movido a borrador.`);
+      setPendingPublishCourse(null);
+    } finally {
+      setIsTogglingPublish(false);
+    }
+  };
+  const handleCancelTogglePublish = () => setPendingPublishCourse(null);
   const handleSavePrice = async (newPrice: number, tier?: "free" | "course" | "subscription") => {
     if (!editingPricingCourse) return;
     const finalTier = tier || (newPrice > 0 ? "course" : "free");
@@ -117,6 +134,6 @@ export function useAdminCatalog(basePath = "/admin/courses") {
     toastMessage, currentCatalogUrl, courses, isLoading, platformCourses, teacherCourses, currentTabCourses,
     publishedCount, platformPublishedCount, teacherPublishedCount, proCount, freeCount, tabPublishedCount, tabDraftCount,
     tabInReviewCount, otherTabPublishedCount, filteredCourses, selectedCourseForModal,
-    handleCourseCreated, handleTogglePublish, handleSavePrice, handleSaveCourseDetails, handleDeleteCourse,
+    handleCourseCreated, handleTogglePublish, pendingPublishCourse, isTogglingPublish, publishError, handleConfirmTogglePublish, handleCancelTogglePublish, handleSavePrice, handleSaveCourseDetails, handleDeleteCourse,
   };
 }

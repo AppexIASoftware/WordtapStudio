@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Loader2, Trash2, Edit3, BookOpen } from "lucide-react";
+import { Loader2, Trash2, Edit3 } from "lucide-react";
 import { Course } from "@/features/courses/types";
 import { getVaultCategoriesApi, ApiVaultCategory } from "@/services/api";
 import { PricingTierFields, CourseAccessTier, MIN_TEACHER_COURSE_PRICE } from "./pricing-tier-fields";
 import { NewCategoryModal } from "@/features/vault/components/new-category-modal";
 import { CategoryCombobox } from "@/features/vault/components/category-combobox";
+import { ConfirmActionModal, CONFIRM_ACTION_VARIANT } from "@/components/ui/confirm-action-modal";
 
 interface EditCourseModalProps {
   isOpen: boolean;
@@ -57,6 +58,8 @@ export function EditCourseModal({
   const [price, setPrice] = useState(course.price || 19.99);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isNewCategoryModalOpen, setIsNewCategoryModalOpen] = useState(false);
   const [newCategoryInitialName, setNewCategoryInitialName] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -139,21 +142,24 @@ export function EditCourseModal({
     }
   };
 
+  const handleDeleteRequest = () => {
+    setDeleteError(null);
+    setShowDeleteConfirm(true);
+  };
+
   const handleDelete = async () => {
     if (!onDelete) return;
-    if (
-      !confirm(
-        "¿Estás seguro de que deseas eliminar este curso? Esta acción no se puede deshacer."
-      )
-    )
-      return;
 
     setIsDeleting(true);
+    setDeleteError(null);
     try {
       await onDelete();
+      setShowDeleteConfirm(false);
       onClose();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Error al eliminar el curso");
+      const message = err instanceof Error ? err.message : "Error al eliminar el curso";
+      setDeleteError(message);
+      setError(message);
     } finally {
       setIsDeleting(false);
     }
@@ -304,7 +310,7 @@ export function EditCourseModal({
             {onDelete ? (
               <button
                 type="button"
-                onClick={handleDelete}
+                onClick={handleDeleteRequest}
                 disabled={isDeleting || isSubmitting}
                 className="px-3 py-2 rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/20 hover:bg-rose-500/20 font-bold text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
               >
@@ -358,6 +364,20 @@ export function EditCourseModal({
           setCategories((prev) => [...prev, newCat]);
           setCategoryId(newCat.id);
         }}
+      />
+
+      <ConfirmActionModal
+        isOpen={showDeleteConfirm}
+        title="Eliminar curso"
+        entityLabel={course.title}
+        description="Se eliminará este curso y todo su contenido (lecciones, tarjetas y actividades vinculadas). Esta acción no se puede deshacer."
+        confirmLabel="Eliminar curso"
+        submittingLabel="Eliminando..."
+        variant={CONFIRM_ACTION_VARIANT.DESTRUCTIVE}
+        isSubmitting={isDeleting}
+        errorMsg={deleteError}
+        onClose={() => setShowDeleteConfirm(false)}
+        onConfirm={handleDelete}
       />
     </div>
   );

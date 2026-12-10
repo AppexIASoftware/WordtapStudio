@@ -9,6 +9,7 @@ import { LessonGamePicker } from "./lesson-game-picker";
 import { GameDesigner } from "./game-designer";
 import { LessonItem } from "@/features/courses/types";
 import type { LessonGameDTO } from "@/services/api";
+import { ConfirmActionModal, CONFIRM_ACTION_VARIANT } from "@/components/ui/confirm-action-modal";
 
 interface LessonGamesTabProps {
   lessonId: string;
@@ -55,6 +56,18 @@ export function LessonGamesTab({
     includeMine,
     onToast,
   });
+  const [pendingUnlinkGame, setPendingUnlinkGame] = useState<LessonGameDTO | null>(null);
+
+  const handleRequestUnlink = (gameId: string) => {
+    const target = linkedGames.find((game) => game.game_id === gameId);
+    if (target) setPendingUnlinkGame(target);
+  };
+
+  const handleConfirmUnlink = async () => {
+    if (!pendingUnlinkGame) return;
+    await unlinkGame(pendingUnlinkGame.game_id);
+    setPendingUnlinkGame(null);
+  };
 
   // Si está en modo diseño o edición, ocupa todo el canvas con el diseñador en pantalla completa
   if (isDesigning || editingGame) {
@@ -86,10 +99,6 @@ export function LessonGamesTab({
       </div>
     );
   }
-
-  const availableCount =
-    availableMine.filter((game) => game.is_active).length +
-    availableGlobal.filter((game) => game.is_active).length;
 
   return (
     <div className="p-5 md:p-6 space-y-5">
@@ -152,7 +161,7 @@ export function LessonGamesTab({
               busyGameId={busyGameId}
               onMove={moveGame}
               onToggleRequired={setRequired}
-              onUnlink={unlinkGame}
+              onUnlink={handleRequestUnlink}
               onEdit={(game) => setEditingGame(game)}
             />
           )}
@@ -184,6 +193,19 @@ export function LessonGamesTab({
           </section>
         )}
       </div>
+
+      <ConfirmActionModal
+        isOpen={!!pendingUnlinkGame}
+        title="Desvincular minijuego"
+        entityLabel={pendingUnlinkGame?.title}
+        description="La actividad dejará de aparecer en esta lección. El minijuego no se elimina del catálogo y podrá volver a vincularse cuando quieras."
+        confirmLabel="Desvincular"
+        submittingLabel="Desvinculando..."
+        variant={CONFIRM_ACTION_VARIANT.WARNING}
+        isSubmitting={pendingUnlinkGame ? busyGameId === pendingUnlinkGame.game_id : false}
+        onClose={() => setPendingUnlinkGame(null)}
+        onConfirm={handleConfirmUnlink}
+      />
     </div>
   );
 }

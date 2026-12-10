@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Loader2, Trash2, Edit } from "lucide-react";
 import { Lesson } from "@/features/courses/types";
+import { ConfirmActionModal, CONFIRM_ACTION_VARIANT } from "@/components/ui/confirm-action-modal";
 
 interface EditLessonModalProps {
   isOpen: boolean;
@@ -24,6 +25,8 @@ export function EditLessonModal({
   const [duration, setDuration] = useState(lesson.duration);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const lessonKey = `${isOpen}:${lesson.id}:${lesson.title}:${lesson.subtitle}:${lesson.duration}`;
@@ -55,23 +58,30 @@ export function EditLessonModal({
     }
   };
 
+  const handleDeleteRequest = () => {
+    setDeleteError(null);
+    setShowDeleteConfirm(true);
+  };
+
   const handleDelete = async () => {
-    if (!confirm(`¿Eliminar la lección "${lesson.title}" y todas sus tarjetas?`)) {
-      return;
-    }
     setIsDeleting(true);
+    setDeleteError(null);
     setError(null);
     try {
       await onDelete(lesson.id);
+      setShowDeleteConfirm(false);
       onClose();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Error al eliminar lección");
+      const message = err instanceof Error ? err.message : "Error al eliminar lección";
+      setDeleteError(message);
+      setError(message);
     } finally {
       setIsDeleting(false);
     }
   };
 
   return (
+    <>
     <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
       <div className="bg-card border border-border-default rounded-2xl p-6 max-w-sm w-full space-y-4 shadow-xl">
         <div className="flex items-center justify-between border-b border-border-default pb-3">
@@ -140,7 +150,7 @@ export function EditLessonModal({
           <div className="flex items-center justify-between pt-3 border-t border-border-default">
             <button
               type="button"
-              onClick={handleDelete}
+              onClick={handleDeleteRequest}
               disabled={isDeleting || isSubmitting}
               className="px-3 py-2 rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/20 hover:bg-rose-500/20 font-bold text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
@@ -169,5 +179,20 @@ export function EditLessonModal({
         </form>
       </div>
     </div>
+
+    <ConfirmActionModal
+      isOpen={showDeleteConfirm}
+      title="Eliminar lección"
+      entityLabel={lesson.title}
+      description="Se eliminará esta lección junto con todas sus tarjetas. Esta acción no se puede deshacer."
+      confirmLabel="Eliminar lección"
+      submittingLabel="Eliminando..."
+      variant={CONFIRM_ACTION_VARIANT.DESTRUCTIVE}
+      isSubmitting={isDeleting}
+      errorMsg={deleteError}
+      onClose={() => setShowDeleteConfirm(false)}
+      onConfirm={handleDelete}
+    />
+    </>
   );
 }

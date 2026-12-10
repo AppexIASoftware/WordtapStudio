@@ -13,6 +13,7 @@ import {
 import { NewVaultItemModal } from "./new-item-modal";
 import { DispatchVaultModal } from "./dispatch-modal";
 import { ToastNotification } from "@/components/ui/toast-notification";
+import { ConfirmActionModal, CONFIRM_ACTION_VARIANT } from "@/components/ui/confirm-action-modal";
 import { useVaultMutations } from "../hooks/use-vault-mutations";
 import { VaultAccent, VaultEditorIntent } from "../types/vault";
 import { VaultItemCard } from "./item-card";
@@ -138,6 +139,20 @@ export function VaultOfficialManager({
     queryKey,
     onToast: triggerToast,
   });
+
+  const [pendingDeleteItem, setPendingDeleteItem] = useState<ApiVaultItem | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const handleConfirmDeleteItem = async () => {
+    if (!pendingDeleteItem) return;
+    setDeleteError(null);
+    try {
+      await deleteMutation.mutateAsync(pendingDeleteItem.id);
+      setPendingDeleteItem(null);
+    } catch (err: unknown) {
+      setDeleteError(err instanceof Error ? err.message : "Error al eliminar el término");
+    }
+  };
 
   const items: ApiVaultItem[] = data || [];
 
@@ -272,7 +287,13 @@ export function VaultOfficialManager({
               editTitle="Editar ítem oficial"
               deleteTitle="Eliminar ítem oficial"
               onEdit={onRequestEdit}
-              onDelete={(id) => deleteMutation.mutate(id)}
+              onDelete={(id) => {
+                const target = items.find((it) => it.id === id);
+                if (target) {
+                  setDeleteError(null);
+                  setPendingDeleteItem(target);
+                }
+              }}
               onDispatch={(it) => setDispatchItem(it)}
             />
           ))}
@@ -300,6 +321,20 @@ export function VaultOfficialManager({
             await createMutation.mutateAsync(payload);
           }
         }}
+      />
+
+      <ConfirmActionModal
+        isOpen={!!pendingDeleteItem}
+        title="Eliminar ítem oficial"
+        entityLabel={pendingDeleteItem?.target_text}
+        description="Se eliminará este término del catálogo oficial de Wordtap. Esta acción no se puede deshacer."
+        confirmLabel="Eliminar ítem oficial"
+        submittingLabel="Eliminando..."
+        variant={CONFIRM_ACTION_VARIANT.DESTRUCTIVE}
+        isSubmitting={deleteMutation.isPending}
+        errorMsg={deleteError}
+        onClose={() => setPendingDeleteItem(null)}
+        onConfirm={handleConfirmDeleteItem}
       />
     </div>
   );

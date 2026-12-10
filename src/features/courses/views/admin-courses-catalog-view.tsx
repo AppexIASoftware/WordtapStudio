@@ -8,6 +8,7 @@ import { NewCourseModal } from "../components/new-course-modal";
 import { EditCourseModal } from "../components/edit-course-modal";
 import { PricingModal } from "../components/builder/pricing-modal";
 import { ToastNotification } from "@/components/ui/toast-notification";
+import { ConfirmActionModal, CONFIRM_ACTION_VARIANT } from "@/components/ui/confirm-action-modal";
 
 interface AdminCoursesCatalogViewProps {
   basePath?: string;
@@ -16,6 +17,8 @@ interface AdminCoursesCatalogViewProps {
 export function AdminCoursesCatalogView({ basePath = "/admin/courses" }: AdminCoursesCatalogViewProps = {}) {
   const catalog = useAdminCatalog(basePath);
   const editing = catalog.editingDetailsCourse;
+  const pendingPublish = catalog.pendingPublishCourse;
+  const isPendingPublished = pendingPublish?.status === "published";
 
   return (
     <div className="flex-1 flex flex-col h-full overflow-y-auto bg-canvas p-4 sm:p-6 lg:p-8 space-y-6">
@@ -107,6 +110,27 @@ export function AdminCoursesCatalogView({ basePath = "/admin/courses" }: AdminCo
           onDelete={catalog.handleDeleteCourse}
         />
       )}
+      <ConfirmActionModal
+        isOpen={!!pendingPublish}
+        title={isPendingPublished ? "Mover curso a borrador" : "Publicar curso"}
+        entityLabel={pendingPublish?.title}
+        description={
+          isPendingPublished
+            ? "El curso dejará de estar visible en la app móvil y volverá a estado de borrador."
+            : "El curso se publicará y quedará visible de inmediato en el catálogo de la app móvil."
+        }
+        confirmLabel={isPendingPublished ? "Mover a borrador" : "Publicar curso"}
+        submittingLabel="Actualizando..."
+        variant={
+          isPendingPublished
+            ? CONFIRM_ACTION_VARIANT.WARNING
+            : CONFIRM_ACTION_VARIANT.SUCCESS
+        }
+        isSubmitting={catalog.isTogglingPublish}
+        errorMsg={catalog.publishError}
+        onClose={catalog.handleCancelTogglePublish}
+        onConfirm={catalog.handleConfirmTogglePublish}
+      />
     </div>
   );
 }

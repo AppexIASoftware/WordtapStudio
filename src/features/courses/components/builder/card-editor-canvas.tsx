@@ -1,9 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import { FileEdit, Volume2, Trash2, Save, Plus, X, Loader2, Sparkles } from "lucide-react";
 import { LessonItem } from "@/features/courses/types";
 import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
 import { TagInput } from "@/components/ui/tag-input";
+import { ConfirmActionModal, CONFIRM_ACTION_VARIANT } from "@/components/ui/confirm-action-modal";
 
 interface CardEditorCanvasProps {
   isCreating: boolean;
@@ -57,6 +59,28 @@ export function CardEditorCanvas({
   onStartAddCard,
   onSaveStep,
 }: CardEditorCanvasProps) {
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [isDeletingStep, setIsDeletingStep] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  const handleDeleteRequest = () => {
+    setDeleteError(null);
+    setShowDeleteConfirm(true);
+  };
+
+  const handleConfirmDeleteStep = async () => {
+    setIsDeletingStep(true);
+    setDeleteError(null);
+    try {
+      await onDeleteStep(stepForm.id);
+      setShowDeleteConfirm(false);
+    } catch {
+      setDeleteError("No se pudo eliminar la tarjeta. Intentá de nuevo.");
+    } finally {
+      setIsDeletingStep(false);
+    }
+  };
+
   const isPhrase = activeItemType === "phrase" || activeItemType === "grammar";
 
   const targetLabel = isPhrase
@@ -349,7 +373,7 @@ export function CardEditorCanvas({
             <>
               <button
                 type="button"
-                onClick={() => onDeleteStep(stepForm.id)}
+                onClick={handleDeleteRequest}
                 className="px-4 py-2.5 rounded-xl text-rose-400 hover:bg-rose-500/10 text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 <Trash2 className="w-4 h-4" />
@@ -382,6 +406,20 @@ export function CardEditorCanvas({
           )}
         </div>
       )}
+
+      <ConfirmActionModal
+        isOpen={showDeleteConfirm}
+        title="Eliminar tarjeta"
+        entityLabel={activeEn.trim() || stepForm.en || stepForm.es || "Tarjeta sin título"}
+        description="Se eliminará esta tarjeta de la lección. Si ya estaba guardada, el cambio se aplica de inmediato y no se puede deshacer."
+        confirmLabel="Eliminar tarjeta"
+        submittingLabel="Eliminando..."
+        variant={CONFIRM_ACTION_VARIANT.DESTRUCTIVE}
+        isSubmitting={isDeletingStep}
+        errorMsg={deleteError}
+        onClose={() => setShowDeleteConfirm(false)}
+        onConfirm={handleConfirmDeleteStep}
+      />
     </div>
   );
 }

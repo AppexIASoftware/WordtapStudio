@@ -155,8 +155,11 @@ export async function apiRequest<T>(
 
       // Diagnostics only: any technical detail the API may still emit is
       // logged locally and never concatenated into the message shown to the user.
+      // Expected 4xx responses (e.g. 401 probing session while logged out)
+      // log as warnings; only 5xx are real failures worth error styling.
+      const logApiDiagnostic = res.status >= 500 ? console.error : console.warn;
       if (body.details) {
-        console.error(`[api] ${res.status} ${url}:`, body.details);
+        logApiDiagnostic(`[api] ${res.status} ${url}:`, body.details);
       }
 
       let errorMsg = body.message;
@@ -180,7 +183,7 @@ export async function apiRequest<T>(
       if (!errorMsg) {
         // The raw HTTP status text is infrastructure detail: it is logged
         // locally and never shown to the user.
-        console.error(`[api] ${res.status} ${url}: ${res.statusText}`);
+        logApiDiagnostic(`[api] ${res.status} ${url}: ${res.statusText}`);
         errorMsg = body.error || "No se pudo completar la operación.";
       }
       return { data: null, error: errorMsg };

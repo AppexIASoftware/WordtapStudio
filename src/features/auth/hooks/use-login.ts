@@ -103,23 +103,12 @@ export function useLogin() {
     setGoogleClientReady(true);
   }, [initGoogleIdentity]);
 
+  // El botón GIS embebido solo se monta como fallback cuando el prompt es
+  // suprimido; renderizarlo al cargar hacia que Google valide el origen en
+  // cada visita (error visible en desarrollo si el origen no está autorizado).
   useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    if (window.google?.accounts?.id) {
-      queueMicrotask(() => renderGoogleButton());
-      return;
-    }
-
-    const script = document.querySelector<HTMLScriptElement>(
-      'script[src*="accounts.google.com/gsi/client"]'
-    );
-    if (script) {
-      const handleLoad = () => renderGoogleButton();
-      script.addEventListener("load", handleLoad);
-      return () => script.removeEventListener("load", handleLoad);
-    }
-  }, [renderGoogleButton]);
+    if (promptSuppressed) queueMicrotask(() => renderGoogleButton());
+  }, [promptSuppressed, renderGoogleButton]);
 
   const [gisLoadTimedOut, setGisLoadTimedOut] = useState(false);
 

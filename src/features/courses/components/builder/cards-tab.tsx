@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { CardStrip } from "./card-strip";
 import { CardEditorCanvas } from "./card-editor-canvas";
 import { Lesson, LessonItem } from "@/features/courses/types";

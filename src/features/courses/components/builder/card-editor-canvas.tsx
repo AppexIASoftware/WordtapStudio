@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import { FileEdit, Volume2, Trash2, Save, Plus, X, Loader2, Sparkles } from "lucide-react";
 import { LessonItem } from "@/features/courses/types";
 import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
 import { TagInput } from "@/components/ui/tag-input";
 import { ConfirmActionModal, CONFIRM_ACTION_VARIANT } from "@/components/ui/confirm-action-modal";
+import { useStepActionConfirms } from "@/features/courses/hooks/use-step-action-confirms";
 
 interface CardEditorCanvasProps {
   isCreating: boolean;
@@ -61,38 +61,18 @@ export function CardEditorCanvas({
   onStartAddCard,
   onSaveStep,
 }: CardEditorCanvasProps) {
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [isDeletingStep, setIsDeletingStep] = useState(false);
-  const [deleteError, setDeleteError] = useState<string | null>(null);
-  const [showSaveConfirm, setShowSaveConfirm] = useState(false);
-
-  const handleDeleteRequest = () => {
-    setDeleteError(null);
-    setShowDeleteConfirm(true);
-  };
-
-  const handleConfirmDeleteStep = async () => {
-    setIsDeletingStep(true);
-    setDeleteError(null);
-    try {
-      await onDeleteStep(stepForm.id);
-      setShowDeleteConfirm(false);
-    } catch {
-      setDeleteError("No se pudo eliminar la tarjeta. Intentá de nuevo.");
-    } finally {
-      setIsDeletingStep(false);
-    }
-  };
-
-  const handleSaveRequest = () => {
-    if (!isStepDirty || isSavingStep) return;
-    setShowSaveConfirm(true);
-  };
-
-  const handleConfirmSaveStep = async () => {
-    await onSaveStep();
-    setShowSaveConfirm(false);
-  };
+  const {
+    showDeleteConfirm,
+    isDeletingStep,
+    deleteError,
+    showSaveConfirm,
+    handleDeleteRequest,
+    handleConfirmDeleteStep,
+    handleSaveRequest,
+    handleConfirmSaveStep,
+    closeDeleteConfirm,
+    closeSaveConfirm,
+  } = useStepActionConfirms({ stepForm, onDeleteStep, onSaveStep, isSavingStep, isStepDirty });
 
   const isPhrase = activeItemType === "phrase" || activeItemType === "grammar";
 
@@ -430,7 +410,7 @@ export function CardEditorCanvas({
         variant={CONFIRM_ACTION_VARIANT.DESTRUCTIVE}
         isSubmitting={isDeletingStep}
         errorMsg={deleteError}
-        onClose={() => setShowDeleteConfirm(false)}
+        onClose={closeDeleteConfirm}
         onConfirm={handleConfirmDeleteStep}
       />
 
@@ -443,7 +423,7 @@ export function CardEditorCanvas({
         submittingLabel="Guardando..."
         variant={CONFIRM_ACTION_VARIANT.SUCCESS}
         isSubmitting={isSavingStep}
-        onClose={() => setShowSaveConfirm(false)}
+        onClose={closeSaveConfirm}
         onConfirm={handleConfirmSaveStep}
       />
     </div>

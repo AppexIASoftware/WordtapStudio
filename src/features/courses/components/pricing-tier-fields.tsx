@@ -7,6 +7,12 @@ export type CourseAccessTier = "subscription" | "course" | "free";
 
 export const MIN_TEACHER_COURSE_PRICE = 20.00;
 
+/** Tier inicial de edición: suscripción se conserva; el resto depende del rol. */
+export function resolveInitialCourseTier(courseTier: string, isAdmin: boolean): CourseAccessTier {
+  if (courseTier === "subscription") return "subscription";
+  return isAdmin ? "free" : "course";
+}
+
 interface PricingTierFieldsProps {
   isAdmin: boolean;
   accessTier: CourseAccessTier;

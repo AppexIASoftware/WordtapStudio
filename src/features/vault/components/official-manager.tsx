@@ -15,6 +15,7 @@ import { DispatchVaultModal } from "./dispatch-modal";
 import { ToastNotification } from "@/components/ui/toast-notification";
 import { ConfirmActionModal, CONFIRM_ACTION_VARIANT } from "@/components/ui/confirm-action-modal";
 import { useVaultMutations } from "../hooks/use-vault-mutations";
+import { useVaultDeleteConfirm } from "../hooks/use-vault-delete-confirm";
 import { VaultAccent, VaultEditorIntent } from "../types/vault";
 import { VaultItemCard } from "./item-card";
 
@@ -140,19 +141,14 @@ export function VaultOfficialManager({
     onToast: triggerToast,
   });
 
-  const [pendingDeleteItem, setPendingDeleteItem] = useState<ApiVaultItem | null>(null);
-  const [deleteError, setDeleteError] = useState<string | null>(null);
-
-  const handleConfirmDeleteItem = async () => {
-    if (!pendingDeleteItem) return;
-    setDeleteError(null);
-    try {
-      await deleteMutation.mutateAsync(pendingDeleteItem.id);
-      setPendingDeleteItem(null);
-    } catch (err: unknown) {
-      setDeleteError(err instanceof Error ? err.message : "Error al eliminar el término");
-    }
-  };
+  const {
+    pendingItem: pendingDeleteItem,
+    deleteError,
+    requestDelete: handleRequestDeleteItem,
+    confirmDelete: handleConfirmDeleteItem,
+    cancelDelete: handleCancelDeleteItem,
+    isDeleting: isDeletingVaultItem,
+  } = useVaultDeleteConfirm(deleteMutation);
 
   const items: ApiVaultItem[] = data || [];
 
@@ -287,13 +283,7 @@ export function VaultOfficialManager({
               editTitle="Editar ítem oficial"
               deleteTitle="Eliminar ítem oficial"
               onEdit={onRequestEdit}
-              onDelete={(id) => {
-                const target = items.find((it) => it.id === id);
-                if (target) {
-                  setDeleteError(null);
-                  setPendingDeleteItem(target);
-                }
-              }}
+              onDelete={(id) => handleRequestDeleteItem(items, id)}
               onDispatch={(it) => setDispatchItem(it)}
             />
           ))}
@@ -331,9 +321,9 @@ export function VaultOfficialManager({
         confirmLabel="Eliminar ítem oficial"
         submittingLabel="Eliminando..."
         variant={CONFIRM_ACTION_VARIANT.DESTRUCTIVE}
-        isSubmitting={deleteMutation.isPending}
+        isSubmitting={isDeletingVaultItem}
         errorMsg={deleteError}
-        onClose={() => setPendingDeleteItem(null)}
+        onClose={handleCancelDeleteItem}
         onConfirm={handleConfirmDeleteItem}
       />
     </div>

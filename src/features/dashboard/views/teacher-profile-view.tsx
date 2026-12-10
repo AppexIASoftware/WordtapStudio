@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { GraduationCap, Check, AlertCircle, Sparkles } from "lucide-react";
 import { useAuth } from "@/features/auth/auth-context";
+import { useTeacherProfileDraft } from "../hooks/use-teacher-profile-draft";
 import { updateTeacherProfileApi } from "@/services/api/auth";
 import { ToastNotification } from "@/components/ui/toast-notification";
 import { ConfirmActionModal, CONFIRM_ACTION_VARIANT } from "@/components/ui/confirm-action-modal";
@@ -16,27 +17,23 @@ const MAX_BIO_LENGTH = 500;
 
 export function TeacherProfileView() {
   const { user, refreshSession } = useAuth();
-  const baseSpecialty = user.specialty ?? "";
-  const baseBio = user.bio ?? "";
-  const sourceKey = `${baseSpecialty}\0${baseBio}`;
-  const [draft, setDraft] = useState<{ key: string; specialty: string; bio: string } | null>(null);
+  const {
+    specialty,
+    bio,
+    setSpecialty,
+    setBio,
+    trimmedSpecialty,
+    trimmedBio,
+    isDirty,
+  } = useTeacherProfileDraft("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [showSaveConfirm, setShowSaveConfirm] = useState(false);
 
-  const specialty = draft?.key === sourceKey ? draft.specialty : baseSpecialty;
-  const bio = draft?.key === sourceKey ? draft.bio : baseBio;
-  const setSpecialty = (val: string) => setDraft({ key: sourceKey, specialty: val, bio });
-  const setBio = (val: string) => setDraft({ key: sourceKey, specialty, bio: val });
-
-  const trimmedBio = bio.trim();
-  const trimmedSpecialty = specialty.trim();
   const bioTooLong = trimmedBio.length > MAX_BIO_LENGTH;
   const specialtyTooLong = trimmedSpecialty.length > MAX_SPECIALTY_LENGTH;
   const previewTags = parseSpecialtyTags(trimmedSpecialty);
-  const isDirty =
-    trimmedSpecialty !== baseSpecialty.trim() || trimmedBio !== baseBio.trim();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

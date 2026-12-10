@@ -50,6 +50,42 @@ const CEFR_LEVELS = [
   "C1 Avanzado",
 ];
 
+function SaveActivityButton({
+  saving,
+  isEditing,
+  isDirty,
+  fullWidth = false,
+  onSaveClick,
+}: {
+  saving: boolean;
+  isEditing: boolean;
+  isDirty: boolean;
+  fullWidth?: boolean;
+  onSaveClick: (e: React.MouseEvent) => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onSaveClick}
+      disabled={saving || (isEditing && !isDirty)}
+      className={
+        fullWidth
+          ? "w-full py-2.5 rounded-xl bg-emerald-brand text-canvas font-bold text-xs hover:bg-mint-brand transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-glow-emerald disabled:opacity-50"
+          : "px-4 py-2 rounded-xl bg-emerald-brand text-canvas font-bold text-xs hover:bg-mint-brand transition-colors flex items-center gap-1.5 cursor-pointer shadow-glow-emerald disabled:opacity-50"
+      }
+    >
+      {saving ? (
+        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+      ) : isEditing && !fullWidth ? (
+        <Save className="w-3.5 h-3.5" />
+      ) : (
+        <Sparkles className="w-3.5 h-3.5" />
+      )}
+      <span>{saving ? "Guardando..." : isEditing ? "Guardar Cambios" : "Guardar Actividad"}</span>
+    </button>
+  );
+}
+
 export function GameCreationWorkspace({
   initialGame,
   defaultArchetype,
@@ -130,27 +166,12 @@ export function GameCreationWorkspace({
             <Play className="w-3.5 h-3.5 fill-current" />
             <span>Probar en Sandbox</span>
           </button>
-          <button
-            type="button"
-            onClick={handleSaveClick}
-            disabled={form.saving || (initialGame ? !form.isDirty : false)}
-            className="px-4 py-2 rounded-xl bg-emerald-brand text-canvas font-bold text-xs hover:bg-mint-brand transition-colors flex items-center gap-1.5 cursor-pointer shadow-glow-emerald disabled:opacity-50"
-          >
-            {form.saving ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            ) : initialGame ? (
-              <Save className="w-3.5 h-3.5" />
-            ) : (
-              <Sparkles className="w-3.5 h-3.5" />
-            )}
-            <span>
-              {form.saving
-                ? "Guardando..."
-                : initialGame
-                ? "Guardar Cambios"
-                : "Guardar Actividad"}
-            </span>
-          </button>
+          <SaveActivityButton
+            saving={form.saving}
+            isEditing={Boolean(initialGame)}
+            isDirty={form.isDirty}
+            onSaveClick={handleSaveClick}
+          />
         </div>
       </div>
 
@@ -409,25 +430,13 @@ export function GameCreationWorkspace({
                 <Play className="w-3.5 h-3.5 fill-current" />
                 <span>Ejecutar en Sandbox Interactivo</span>
               </button>
-              <button
-                type="button"
-                onClick={handleSaveClick}
-                disabled={form.saving || (initialGame ? !form.isDirty : false)}
-                className="w-full py-2.5 rounded-xl bg-emerald-brand text-canvas font-bold text-xs hover:bg-mint-brand transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-glow-emerald disabled:opacity-50"
-              >
-                {form.saving ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : (
-                  <Sparkles className="w-3.5 h-3.5" />
-                )}
-                <span>
-                  {form.saving
-                    ? "Guardando..."
-                    : initialGame
-                    ? "Guardar Cambios"
-                : "Guardar Actividad"}
-                </span>
-              </button>
+              <SaveActivityButton
+                saving={form.saving}
+                isEditing={Boolean(initialGame)}
+                isDirty={form.isDirty}
+                fullWidth
+                onSaveClick={handleSaveClick}
+              />
             </div>
           </div>
         </div>

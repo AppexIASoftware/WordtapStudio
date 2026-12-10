@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { X, GraduationCap, Check, AlertCircle, ExternalLink } from "lucide-react";
 import { useAuth } from "@/features/auth/auth-context";
+import { useTeacherProfileDraft } from "../hooks/use-teacher-profile-draft";
 import { updateTeacherProfileApi } from "@/services/api/auth";
 import { SpecialtyTagsInput, MAX_SPECIALTY_LENGTH } from "./specialty-tags-input";
 import { ConfirmActionModal, CONFIRM_ACTION_VARIANT } from "@/components/ui/confirm-action-modal";
@@ -19,30 +20,28 @@ interface TeacherProfileModalProps {
  * Modal de edición de credenciales académicas del docente (especialidad y biografía).
  */
 export function TeacherProfileModal({ isOpen, onClose }: TeacherProfileModalProps) {
-  const { user, refreshSession } = useAuth();
-  const baseSpecialty = user.specialty ?? "";
-  const baseBio = user.bio ?? "";
-  const sourceKey = `${isOpen}\0${baseSpecialty}\0${baseBio}`;
-  const [draft, setDraft] = useState<{ key: string; specialty: string; bio: string } | null>(null);
+  const { refreshSession } = useAuth();
+  const {
+    specialty,
+    bio,
+    setSpecialty,
+    setBio,
+    trimmedSpecialty,
+    trimmedBio,
+    isDirty,
+    sourceKey,
+  } = useTeacherProfileDraft(`${isOpen}`);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorState, setErrorState] = useState<{ key: string; msg: string | null } | null>(null);
   const [showSaveConfirm, setShowSaveConfirm] = useState(false);
 
-  const specialty = draft?.key === sourceKey ? draft.specialty : baseSpecialty;
-  const bio = draft?.key === sourceKey ? draft.bio : baseBio;
-  const setSpecialty = (val: string) => setDraft({ key: sourceKey, specialty: val, bio });
-  const setBio = (val: string) => setDraft({ key: sourceKey, specialty, bio: val });
   const error = errorState?.key === sourceKey ? errorState.msg : null;
   const setError = (msg: string | null) => setErrorState({ key: sourceKey, msg });
 
   if (!isOpen) return null;
 
-  const trimmedBio = bio.trim();
-  const trimmedSpecialty = specialty.trim();
   const bioTooLong = trimmedBio.length > MAX_BIO_LENGTH;
   const specialtyTooLong = trimmedSpecialty.length > MAX_SPECIALTY_LENGTH;
-  const isDirty =
-    trimmedSpecialty !== baseSpecialty.trim() || trimmedBio !== baseBio.trim();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

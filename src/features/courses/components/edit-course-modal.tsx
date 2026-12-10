@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { Loader2, Trash2, Edit3 } from "lucide-react";
 import { Course } from "@/features/courses/types";
 import { getVaultCategoriesApi, ApiVaultCategory } from "@/services/api";
-import { PricingTierFields, CourseAccessTier, MIN_TEACHER_COURSE_PRICE } from "./pricing-tier-fields";
+import { PricingTierFields, CourseAccessTier, MIN_TEACHER_COURSE_PRICE, resolveInitialCourseTier } from "./pricing-tier-fields";
 import { NewCategoryModal } from "@/features/vault/components/new-category-modal";
 import { CategoryCombobox } from "@/features/vault/components/category-combobox";
 import { ConfirmActionModal, CONFIRM_ACTION_VARIANT } from "@/components/ui/confirm-action-modal";
@@ -47,13 +47,7 @@ export function EditCourseModal({
   const [sourceLang, setSourceLang] = useState(course.sourceLang || "es");
   const [targetLang, setTargetLang] = useState(course.targetLang || "en");
   const [accessTier, setAccessTier] = useState<CourseAccessTier>(
-    isAdmin
-      ? course.tier === "subscription"
-        ? "subscription"
-        : "free"
-      : course.tier === "subscription"
-      ? "subscription"
-      : "course"
+    resolveInitialCourseTier(course.tier, isAdmin)
   );
   const [price, setPrice] = useState(course.price || 19.99);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -109,13 +103,7 @@ export function EditCourseModal({
     setError(null);
   }
 
-  const initialTier: CourseAccessTier = isAdmin
-    ? course.tier === "subscription"
-      ? "subscription"
-      : "free"
-    : course.tier === "subscription"
-    ? "subscription"
-    : "course";
+  const initialTier = resolveInitialCourseTier(course.tier, isAdmin);
   const changedLabels: string[] = [];
   if (title.trim() !== course.title.trim()) changedLabels.push("Título");
   if (description !== (course.description || "")) changedLabels.push("Descripción");

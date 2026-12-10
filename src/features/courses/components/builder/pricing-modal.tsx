@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { DollarSign, Crown, Gift, AlertTriangle } from "lucide-react";
 import { Course } from "@/features/courses/types";
-import { PricingTierFields, CourseAccessTier, MIN_TEACHER_COURSE_PRICE } from "../pricing-tier-fields";
+import { PricingTierFields, CourseAccessTier, MIN_TEACHER_COURSE_PRICE, resolveInitialCourseTier } from "../pricing-tier-fields";
 import { ConfirmActionModal, CONFIRM_ACTION_VARIANT } from "@/components/ui/confirm-action-modal";
 
 interface PricingModalProps {
@@ -22,13 +22,7 @@ export function PricingModal({
   onSavePrice,
 }: PricingModalProps) {
   const [selectedTier, setSelectedTier] = useState<CourseAccessTier>(
-    isAdmin
-      ? course.tier === "subscription"
-        ? "subscription"
-        : "free"
-      : course.tier === "subscription"
-      ? "subscription"
-      : "course"
+    resolveInitialCourseTier(course.tier, isAdmin)
   );
   const [price, setPrice] = useState(
     !isAdmin
@@ -45,13 +39,7 @@ export function PricingModal({
 
   const isBelowMin = !isAdmin && price < MIN_TEACHER_COURSE_PRICE;
 
-  const initialTier: CourseAccessTier = isAdmin
-    ? course.tier === "subscription"
-      ? "subscription"
-      : "free"
-    : course.tier === "subscription"
-    ? "subscription"
-    : "course";
+  const initialTier = resolveInitialCourseTier(course.tier, isAdmin);
   const initialPrice = !isAdmin
     ? course.price && course.price > 0
       ? course.price

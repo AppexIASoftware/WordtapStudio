@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { EditorActions, EditorHeader } from "./item-modal/chrome";
 import { LanguageFields } from "./item-modal/language-fields";
 import { LinguisticFields } from "./item-modal/linguistic-fields";
 import { ContextFields } from "./item-modal/context-fields";
-import { createMetadata } from "./item-modal/metadata";
+import { createMetadata, parseVaultItemEditorMetadata } from "./item-modal/metadata";
 import {
   CreateVaultItemPayload,
   ApiVaultItem,
@@ -78,26 +78,15 @@ export function NewVaultItemModal({
       setIpa(initialItem.ipa || "");
       setCefrLevel(initialItem.cefr_level || "A1");
       setDifficulty(initialItem.difficulty || 1);
-      let ex = "";
-      let nt = initialItem.explanation || "";
-      let cat = "";
-      let nType: "bulb" | "pin" = "bulb";
-      if (initialItem.metadata) {
-        try {
-          const parsed = JSON.parse(initialItem.metadata);
-          if (parsed.example) ex = parsed.example;
-          if (parsed.note || parsed.trap) nt = parsed.note || parsed.trap;
-          if (parsed.category) cat = parsed.category;
-          if (Array.isArray(parsed.tags)) setTagsInput(parsed.tags.join(", "));
-          if (parsed.noteType === "pin") nType = "pin";
-        } catch {
-          // ignorar JSON malformado
-        }
-      }
-      setExample(ex);
-      setNote(nt);
-      setCategory(cat);
-      setNoteType(nType);
+      const parsedMetadata = parseVaultItemEditorMetadata(
+        initialItem.metadata,
+        initialItem.explanation || ""
+      );
+      if (parsedMetadata.tags !== null) setTagsInput(parsedMetadata.tags.join(", "));
+      setExample(parsedMetadata.example);
+      setNote(parsedMetadata.note);
+      setCategory(parsedMetadata.category);
+      setNoteType(parsedMetadata.noteType);
     } else {
       setBankType("vocabulary");
       setCategoryId("");
@@ -119,36 +108,23 @@ export function NewVaultItemModal({
 
   const initialSnapshot = useMemo(() => {
     if (!initialItem) return null;
-    let ex = "";
-    let nt = initialItem.explanation || "";
-    let cat = "";
-    let tags = "";
-    let nType: "bulb" | "pin" = "bulb";
-    if (initialItem.metadata) {
-      try {
-        const parsed = JSON.parse(initialItem.metadata);
-        if (parsed.example) ex = parsed.example;
-        if (parsed.note || parsed.trap) nt = parsed.note || parsed.trap;
-        if (parsed.category) cat = parsed.category;
-        if (Array.isArray(parsed.tags)) tags = parsed.tags.join(", ");
-        if (parsed.noteType === "pin") nType = "pin";
-      } catch {
-        // ignorar JSON malformado
-      }
-    }
+    const parsed = parseVaultItemEditorMetadata(
+      initialItem.metadata,
+      initialItem.explanation || ""
+    );
     return {
       bankType: initialItem.bank_type || "vocabulary",
       categoryId: initialItem.category_id || "",
       promptText: initialItem.prompt_text || "",
       targetText: initialItem.target_text || "",
       ipa: initialItem.ipa || "",
-      category: cat,
-      tagsInput: tags,
+      category: parsed.category,
+      tagsInput: parsed.tags ? parsed.tags.join(", ") : "",
       cefrLevel: initialItem.cefr_level || "A1",
       difficulty: initialItem.difficulty || 1,
-      example: ex,
-      note: nt,
-      noteType: nType,
+      example: parsed.example,
+      note: parsed.note,
+      noteType: parsed.noteType,
     };
   }, [initialItem]);
 

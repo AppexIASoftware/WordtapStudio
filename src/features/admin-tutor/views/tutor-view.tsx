@@ -67,6 +67,7 @@ export function TutorView() {
               Partial<TutorTierPolicy> & { daily_speech_limit?: number; daily_tokens_limit?: number }
             >;
           };
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars -- claves legacy omitidas a propósito del merge
           const { quota_mode: _legacyQuotaMode, global_daily_tokens_cap: _legacyGlobalTokensCap, ...restParsed } = parsed;
           const normalizedTiers = { ...INITIAL_TUTOR_POLICY_CONFIG.tiers };
           for (const key of ORDERED_TUTOR_TIERS) {
@@ -74,6 +75,7 @@ export function TutorView() {
             if (!rawTier) continue;
             const {
               daily_speech_limit: legacySpeechLimit,
+              // eslint-disable-next-line @typescript-eslint/no-unused-vars -- clave legacy omitida a propósito del merge
               daily_tokens_limit: _legacyTierTokensLimit,
               ...restTier
             } = rawTier;

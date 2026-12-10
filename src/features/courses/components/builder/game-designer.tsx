@@ -51,7 +51,6 @@ export function GameDesigner({
   courseLevel = "A1",
   initialGame,
   onBack,
-  onTestSimulator,
   onSuccess,
 }: GameDesignerProps) {
   const availableCardsCount = useMemo(() => {
@@ -175,7 +174,7 @@ export function GameDesigner({
       is_active: true,
       created_at: new Date().toISOString(),
     };
-  }, [lessonItems, baseArchetype, generatedTitle, courseLevel, timeLimit, allowedMistakes, rewardXP, itemCount]);
+  }, [lessonItems, baseArchetype, generatedTitle, courseLevel, timeLimit, allowedMistakes, rewardXP, itemCount, availableCardsCount]);
 
   const handleSaveClick = () => {
     if (!initialGame) {

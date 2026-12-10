@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { BookOpen, Plus, AlertTriangle, ChevronDown, ChevronUp, RotateCcw, CheckCircle2, Crown } from "lucide-react";
+import { useState } from "react";
+import { BookOpen, Plus, AlertTriangle, ChevronDown, ChevronUp, RotateCcw, Crown } from "lucide-react";
 import { CoursesSkeleton } from "@/features/courses/components/skeleton";
 import { Course, Lesson, LessonItem, CANVAS_TAB, CanvasTab } from "@/features/courses/types";
 import { ApiCourse } from "@/services/api";

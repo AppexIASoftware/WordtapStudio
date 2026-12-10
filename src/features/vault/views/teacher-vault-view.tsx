@@ -11,6 +11,7 @@ import { ConfirmActionModal, CONFIRM_ACTION_VARIANT } from "@/components/ui/conf
 import { useUrlParams, useUrlParam } from "@/hooks/use-url-params";
 import { VaultItemCard } from "@/features/vault/components/item-card";
 import { useVaultMutations } from "@/features/vault/hooks/use-vault-mutations";
+import { useVaultDeleteConfirm } from "@/features/vault/hooks/use-vault-delete-confirm";
 
 const TEACHER_VAULT_TABS = ["official", "private"] as const;
 
@@ -88,19 +89,14 @@ export function TeacherVaultView() {
     onToast: triggerToast,
   });
 
-  const [pendingDeleteItem, setPendingDeleteItem] = useState<ApiVaultItem | null>(null);
-  const [deleteError, setDeleteError] = useState<string | null>(null);
-
-  const handleConfirmDeleteItem = async () => {
-    if (!pendingDeleteItem) return;
-    setDeleteError(null);
-    try {
-      await deleteMutation.mutateAsync(pendingDeleteItem.id);
-      setPendingDeleteItem(null);
-    } catch (err: unknown) {
-      setDeleteError(err instanceof Error ? err.message : "Error al eliminar el término");
-    }
-  };
+  const {
+    pendingItem: pendingDeleteItem,
+    deleteError,
+    requestDelete: handleRequestDeleteItem,
+    confirmDelete: handleConfirmDeleteItem,
+    cancelDelete: handleCancelDeleteItem,
+    isDeleting: isDeletingVaultItem,
+  } = useVaultDeleteConfirm(deleteMutation);
 
   const items: ApiVaultItem[] = activeTab === "official" ? officialData || [] : privateData || [];
   const isLoading = activeTab === "official" ? loadingOfficial : loadingPrivate;
@@ -254,13 +250,7 @@ export function TeacherVaultView() {
               canEdit={canEdit}
               deleteTitle="Eliminar de mi biblioteca"
               onEdit={(it) => setParams({ view: "edit", itemId: it.id }, "push")}
-              onDelete={(id) => {
-                const target = items.find((it) => it.id === id);
-                if (target) {
-                  setDeleteError(null);
-                  setPendingDeleteItem(target);
-                }
-              }}
+              onDelete={(id) => handleRequestDeleteItem(items, id)}
             />
           ))}
         </div>
@@ -290,9 +280,9 @@ export function TeacherVaultView() {
         confirmLabel="Eliminar término"
         submittingLabel="Eliminando..."
         variant={CONFIRM_ACTION_VARIANT.DESTRUCTIVE}
-        isSubmitting={deleteMutation.isPending}
+        isSubmitting={isDeletingVaultItem}
         errorMsg={deleteError}
-        onClose={() => setPendingDeleteItem(null)}
+        onClose={handleCancelDeleteItem}
         onConfirm={handleConfirmDeleteItem}
       />
     </div>

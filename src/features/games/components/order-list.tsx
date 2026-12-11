@@ -6,7 +6,7 @@ import { useSortable, isSortable } from "@dnd-kit/react/sortable";
 import { GripVertical, Loader2 } from "lucide-react";
 import type { TeacherGameDTO, ReorderTeacherGameItemPayload } from "@/services/api";
 import { ConfirmActionModal, CONFIRM_ACTION_VARIANT } from "@/components/ui/confirm-action-modal";
-import { useGroupedOrderList } from "@/components/ui/use-grouped-order-list";
+import { useGroupedOrderList, RESTRICT_TO_SORTABLE_PARENT } from "@/components/ui/use-grouped-order-list";
 
 const ORDER_GROUPS = [
   { tier: "free", label: "Gratuitos" },
@@ -197,6 +197,7 @@ export function GamesOrderList({
       </div>
 
       <DragDropProvider
+        modifiers={[RESTRICT_TO_SORTABLE_PARENT]}
         onDragEnd={(event) => {
           if (event.canceled) return;
           const { source } = event.operation;

@@ -1,6 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { RestrictToElement } from "@dnd-kit/dom/modifiers";
+
+// Keeps the dragged row inside its own list container.
+export const RESTRICT_TO_SORTABLE_PARENT = RestrictToElement.configure({
+  element: (operation) => operation.source?.element?.parentElement ?? null,
+});
 
 // Grouped drag state shared by the course and game ordering lists.
 export function useGroupedOrderList<T extends { id: string }>(

@@ -6,7 +6,7 @@ import { useSortable, isSortable } from "@dnd-kit/react/sortable";
 import { GripVertical, Loader2 } from "lucide-react";
 import type { ApiCourse, ReorderCourseItemPayload } from "@/services/api";
 import { ConfirmActionModal, CONFIRM_ACTION_VARIANT } from "@/components/ui/confirm-action-modal";
-import { useGroupedOrderList } from "@/components/ui/use-grouped-order-list";
+import { useGroupedOrderList, RESTRICT_TO_SORTABLE_PARENT } from "@/components/ui/use-grouped-order-list";
 import {
   CATALOG_ORDER_GROUPS,
   groupCourses,
@@ -151,6 +151,7 @@ export function CourseOrderList({
       </div>
 
       <DragDropProvider
+        modifiers={[RESTRICT_TO_SORTABLE_PARENT]}
         onDragEnd={(event) => {
           if (event.canceled) return;
           const { source } = event.operation;

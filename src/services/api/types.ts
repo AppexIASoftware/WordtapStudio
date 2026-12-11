@@ -306,6 +306,7 @@ export interface TeacherGameDTO {
   source_id?: string | null;
   custom_words_json?: string | null;
   access_tier?: "free" | "subscription";
+  sort_order: number;
   is_active: boolean;
   /** Cantidad de lecciones que tienen esta actividad vinculada. */
   usage_count?: number;
@@ -343,6 +344,15 @@ export interface CreateTeacherGamePayload {
   audience_scope?: "all_students" | "selected_courses" | "selected_classrooms";
   assigned_course_ids?: string[];
   assigned_classroom_ids?: string[];
+}
+
+export interface ReorderTeacherGameItemPayload {
+  id: string;
+  sort_order: number;
+}
+
+export interface ReorderTeacherGamesPayload {
+  items: ReorderTeacherGameItemPayload[];
 }
 
 export interface UpdateTeacherGamePayload {

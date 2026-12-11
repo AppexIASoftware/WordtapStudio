@@ -3,6 +3,7 @@ import {
   TeacherGameDTO,
   CreateTeacherGamePayload,
   UpdateTeacherGamePayload,
+  ReorderTeacherGamesPayload,
 } from "./types";
 
 function unwrapResponse<T>(res: {
@@ -113,6 +114,27 @@ export async function deleteTeacherGameApi(
     method: "DELETE",
   });
   return unwrapResponse(res);
+}
+
+async function reorderGamesAt(
+  path: string,
+  payload: ReorderTeacherGamesPayload
+): Promise<{ data: { status: string; updated: number } | null; error: string | null }> {
+  const res = await apiRequest<{ status: string; updated: number }>(`${API_V1_URL}${path}`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+  return unwrapResponse(res);
+}
+
+// POST /api/v1/admin/games/reorder
+export function reorderGlobalGamesApi(payload: ReorderTeacherGamesPayload) {
+  return reorderGamesAt("/admin/games/reorder", payload);
+}
+
+// POST /api/v1/teacher/games/reorder
+export function reorderTeacherGamesApi(payload: ReorderTeacherGamesPayload) {
+  return reorderGamesAt("/teacher/games/reorder", payload);
 }
 
 // POST /api/v1/admin/games

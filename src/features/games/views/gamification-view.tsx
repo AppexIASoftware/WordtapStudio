@@ -5,7 +5,7 @@ import { Sparkles, Plus } from "lucide-react";
 import { GameModeItem } from "@/features/games/types";
 import { mapGlobalGameToModeItem } from "../hooks/use-teacher-games";
 import { ToastNotification } from "@/components/ui/toast-notification";
-import { TeacherGameDTO } from "@/services/api/types";
+import { TeacherGameDTO, ReorderTeacherGameItemPayload } from "@/services/api/types";
 import {
   getTeacherGamesApi,
   getTeacherGlobalGamesApi,
@@ -14,6 +14,7 @@ import {
   deleteTeacherGameApi,
   getReviewCalibrationApi,
   saveReviewCalibrationApi,
+  reorderTeacherGamesApi,
   ReviewCalibrationDTO,
 } from "@/services/api/games";
 
@@ -24,6 +25,9 @@ import {
 } from "../components/gamification-filter-bar";
 import { GamificationArchetypeCard } from "../components/gamification-archetype-card";
 import { GamificationCustomCard } from "../components/gamification-custom-card";
+import { GamesOrderList } from "../components/order-list";
+import { CatalogModeToggle, CATALOG_MODE, type CatalogMode } from "@/components/ui/catalog-mode-toggle";
+import { buildTierPositionById } from "@/features/courses/utils/catalog-order";
 import { SupermemoSimulator } from "../components/supermemo-simulator";
 import { GameCreationWorkspace } from "../components/game-creation-workspace";
 import { GameSandboxModal } from "../components/game-sandbox-modal";
@@ -45,6 +49,7 @@ export function GamificationView({ scope = "teacher" }: GamificationViewProps = 
 
   const [baseGames, setBaseGames] = useState<GameModeItem[]>([]);
   const [customGames, setCustomGames] = useState<TeacherGameDTO[]>([]);
+  const [catalogMode, setCatalogMode] = useState<CatalogMode>(CATALOG_MODE.GRID);
   const [reviewCalibration, setReviewCalibration] = useState<ReviewCalibrationDTO | null>(null);
   const [showArchived, setShowArchived] = useState(false);
 
@@ -153,6 +158,15 @@ export function GamificationView({ scope = "teacher" }: GamificationViewProps = 
     await fetchCustomGames();
   };
 
+  const handleReorderGames = async (items: ReorderTeacherGameItemPayload[]) => {
+    const res = await reorderTeacherGamesApi({ items });
+    if (res.error || !res.data) {
+      throw new Error(res.error || "La API no confirmó el nuevo orden de tus juegos");
+    }
+    triggerToast("Orden de tus juegos actualizado");
+    await fetchCustomGames();
+  };
+
   const handleRequestDeleteGame = (id: string) => {
     const target = customGames.find((g) => g.id === id) ?? null;
     if (target) setPendingDeleteGame(target);
@@ -198,6 +212,7 @@ export function GamificationView({ scope = "teacher" }: GamificationViewProps = 
 
   const showCustom = activeFilter === "custom";
   const visibleGames = customGames.filter((game) => showArchived ? !game.is_active : game.is_active);
+  const orderPositionById = buildTierPositionById(visibleGames, (game) => game.is_active);
   const showArchetypes = activeFilter === "archetypes";
   const showSimulator = activeFilter === "simulator";
 
@@ -256,6 +271,14 @@ export function GamificationView({ scope = "teacher" }: GamificationViewProps = 
             </h3>
           </div>
 
+          {!showArchived && (
+            <CatalogModeToggle
+              mode={catalogMode}
+              onModeChange={setCatalogMode}
+              ariaLabel="Vista de mis actividades"
+            />
+          )}
+
           {visibleGames.length === 0 ? (
             <div className="p-8 rounded-2xl bg-card border border-border-default text-center space-y-3">
               <div className="w-12 h-12 mx-auto rounded-2xl bg-mint-brand/10 text-mint-brand flex items-center justify-center">
@@ -274,12 +297,21 @@ export function GamificationView({ scope = "teacher" }: GamificationViewProps = 
                 <span>Crear Primera Actividad</span>
               </button>
             </div>
+          ) : catalogMode === CATALOG_MODE.ORDER ? (
+            <GamesOrderList
+              games={visibleGames}
+              publishedEntityLabel="juegos tuyos"
+              onSave={handleReorderGames}
+              onSaved={() => setCatalogMode(CATALOG_MODE.GRID)}
+              onCancel={() => setCatalogMode(CATALOG_MODE.GRID)}
+            />
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
               {visibleGames.map((game) => (
                 <GamificationCustomCard
                   key={game.id}
                   game={game}
+                  orderPosition={orderPositionById[game.id]}
                   onPlayTest={(g) => setActiveSandboxGame(g)}
                   onEdit={handleOpenEdit}
                   onDelete={handleRequestDeleteGame}

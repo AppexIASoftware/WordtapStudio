@@ -232,6 +232,7 @@ export function useGameForm({
     source_type: sourceType,
     custom_words_json: customWordsText,
     is_active: true,
+    sort_order: initialGame?.sort_order ?? 0,
     created_at: new Date().toISOString(),
   });
 

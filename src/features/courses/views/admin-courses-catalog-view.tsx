@@ -6,7 +6,7 @@ import { CatalogHeader } from "../components/catalog/catalog-header";
 import { CatalogTabs } from "../components/catalog/catalog-tabs";
 import { CoursesTable } from "../components/catalog/courses-table";
 import { CourseOrderList } from "../components/catalog/order-list";
-import { CatalogModeToggle, CATALOG_MODE, type CatalogMode } from "../components/catalog/mode-toggle";
+import { CatalogModeToggle, CATALOG_MODE, type CatalogMode } from "@/components/ui/catalog-mode-toggle";
 import { NewCourseModal } from "../components/new-course-modal";
 import { EditCourseModal } from "../components/edit-course-modal";
 import { PricingModal } from "../components/builder/pricing-modal";

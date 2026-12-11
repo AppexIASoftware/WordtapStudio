@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   Archive,
   ArchiveRestore,
@@ -12,9 +13,12 @@ import {
   RefreshCw,
   Trash2,
 } from "lucide-react";
-import { TeacherGameDTO } from "@/services/api/types";
+import { TeacherGameDTO, ReorderTeacherGameItemPayload } from "@/services/api/types";
 import { GamesSkeleton } from "./skeleton";
 import { ARCHETYPE_LABELS, normalizeArchetype } from "./archetypes";
+import { CatalogModeToggle, CATALOG_MODE, type CatalogMode } from "@/components/ui/catalog-mode-toggle";
+import { buildTierPositionById } from "@/features/courses/utils/catalog-order";
+import { GamesOrderList } from "./order-list";
 
 interface GamificationGlobalPanelProps {
   games: TeacherGameDTO[];
@@ -27,10 +31,12 @@ interface GamificationGlobalPanelProps {
   onDelete: (id: string) => void;
   onRestore?: (id: string) => void;
   onRefresh?: () => void;
+  onReorderGames?: (items: ReorderTeacherGameItemPayload[]) => Promise<void>;
 }
 
 interface GlobalGameCardProps {
   game: TeacherGameDTO;
+  orderPosition?: number;
   onPlayTest: (game: TeacherGameDTO) => void;
   onEdit: (game: TeacherGameDTO) => void;
   onDelete: (id: string) => void;
@@ -41,7 +47,7 @@ interface GlobalGameCardProps {
  * Tarjeta de un juego propio de la plataforma: se puede probar, editar y
  * eliminar sin depender de la cuenta de un docente.
  */
-function GlobalGameCard({ game, onPlayTest, onEdit, onDelete, onRestore }: GlobalGameCardProps) {
+function GlobalGameCard({ game, orderPosition, onPlayTest, onEdit, onDelete, onRestore }: GlobalGameCardProps) {
   const usageCount = game.usage_count ?? 0;
   const isInUse = usageCount > 0;
 
@@ -55,6 +61,14 @@ function GlobalGameCard({ game, onPlayTest, onEdit, onDelete, onRestore }: Globa
             <span className="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-mint-brand/20 text-mint-brand border border-mint-brand/40 shrink-0">
               Plataforma
             </span>
+            {orderPosition !== undefined && (
+              <span
+                title={`Puesto ${orderPosition} en su grupo en la app`}
+                className="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-emerald-brand/15 text-emerald-brand border border-emerald-brand/40 shrink-0"
+              >
+                #{orderPosition}
+              </span>
+            )}
             <span className="text-[10px] font-mono text-slate-muted uppercase truncate">
               {ARCHETYPE_LABELS[normalizeArchetype(game.base_archetype)]}
             </span>
@@ -206,7 +220,11 @@ export function GamificationGlobalPanel({
   onDelete,
   onRestore,
   onRefresh,
+  onReorderGames,
 }: GamificationGlobalPanelProps) {
+  const [catalogMode, setCatalogMode] = useState<CatalogMode>(CATALOG_MODE.GRID);
+  const orderPositionById = buildTierPositionById(games, (game) => game.is_active);
+
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -246,6 +264,14 @@ export function GamificationGlobalPanel({
         </div>
       </div>
 
+      {!isArchivedView && onReorderGames && (
+        <CatalogModeToggle
+          mode={catalogMode}
+          onModeChange={setCatalogMode}
+          ariaLabel="Vista de juegos globales"
+        />
+      )}
+
       {isLoading ? (
         <GamesSkeleton />
       ) : errorMessage ? (
@@ -283,12 +309,21 @@ export function GamificationGlobalPanel({
             </button>
           )}
         </div>
+      ) : catalogMode === CATALOG_MODE.ORDER && onReorderGames ? (
+        <GamesOrderList
+          games={games.filter((game) => game.is_active)}
+          publishedEntityLabel="juegos globales de plataforma"
+          onSave={onReorderGames}
+          onSaved={() => setCatalogMode(CATALOG_MODE.GRID)}
+          onCancel={() => setCatalogMode(CATALOG_MODE.GRID)}
+        />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
           {games.map((game) => (
             <GlobalGameCard
               key={game.id}
               game={game}
+              orderPosition={orderPositionById[game.id]}
               onPlayTest={onPlayTest}
               onEdit={onEdit}
               onDelete={onDelete}

@@ -172,6 +172,7 @@ export function GameDesigner({
       source_type: "course_lesson",
       custom_words_json: customWords.length > 0 ? JSON.stringify(customWords) : undefined,
       is_active: true,
+      sort_order: 0,
       created_at: new Date().toISOString(),
     };
   }, [lessonItems, baseArchetype, generatedTitle, courseLevel, timeLimit, allowedMistakes, rewardXP, itemCount, availableCardsCount]);

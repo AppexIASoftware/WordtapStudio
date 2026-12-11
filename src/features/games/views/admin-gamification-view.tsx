@@ -2,13 +2,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Gamepad2, Globe2 } from "lucide-react";
-import { TeacherGameDTO, CreateTeacherGamePayload } from "@/services/api/types";
+import { TeacherGameDTO, CreateTeacherGamePayload, ReorderTeacherGameItemPayload } from "@/services/api/types";
 import { OWNER_TYPE } from "@/services/api/owner-type";
 import {
   getAdminGamesApi,
   createGlobalGameApi,
   updateGlobalGameApi,
   deleteGlobalGameApi,
+  reorderGlobalGamesApi,
 } from "@/services/api/games";
 import { ToastNotification } from "@/components/ui/toast-notification";
 import { GamificationHeader } from "../components/gamification-header";
@@ -177,6 +178,15 @@ export function AdminGamificationView() {
     }
   };
 
+  const handleReorderGlobalGames = async (items: ReorderTeacherGameItemPayload[]) => {
+    const res = await reorderGlobalGamesApi({ items });
+    if (res.error || !res.data) {
+      throw new Error(res.error || "La API no confirmó el nuevo orden del catálogo");
+    }
+    triggerToast("Orden de juegos globales actualizado en la app");
+    await fetchGames();
+  };
+
   const handleRestoreGlobalGame = (id: string) => {
     const game = games.find((item) => item.id === id);
     if (game) {
@@ -317,6 +327,7 @@ export function AdminGamificationView() {
           onDelete={handleDeleteGlobalGame}
           onRestore={handleRestoreGlobalGame}
           onRefresh={() => void fetchGames()}
+          onReorderGames={handleReorderGlobalGames}
         />
       ) : (
         <GamificationAdminPanel

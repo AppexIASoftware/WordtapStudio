@@ -5,6 +5,7 @@ import { TeacherGameDTO } from "@/services/api/types";
 
 interface GamificationCustomCardProps {
   game: TeacherGameDTO;
+  orderPosition?: number;
   onPlayTest: (game: TeacherGameDTO) => void;
   onEdit: (game: TeacherGameDTO) => void;
   onDelete: (id: string) => void;
@@ -12,6 +13,7 @@ interface GamificationCustomCardProps {
 
 export function GamificationCustomCard({
   game,
+  orderPosition,
   onPlayTest,
   onEdit,
   onDelete,
@@ -26,6 +28,14 @@ export function GamificationCustomCard({
             <span className="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-emerald-brand/20 text-emerald-brand border border-emerald-brand/30 flex items-center gap-1">
               Personalizada
             </span>
+            {orderPosition !== undefined && (
+              <span
+                title={`Puesto ${orderPosition} en su grupo en la app`}
+                className="px-2 py-0.5 rounded text-[9px] font-mono font-bold bg-emerald-brand/15 text-emerald-brand border border-emerald-brand/40 shrink-0"
+              >
+                #{orderPosition}
+              </span>
+            )}
             <span className="text-[10px] font-mono text-slate-muted uppercase">
               {game.base_archetype}
             </span>

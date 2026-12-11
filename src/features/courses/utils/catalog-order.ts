@@ -45,6 +45,28 @@ export function groupCourses(courses: ApiCourse[]): GroupedCourses {
  * 1-based position of each published course inside its access-tier group,
  * matching the "Ordenar en la app" numbering.
  */
+// 1-based position per tier group over items already in catalog order.
+export function buildTierPositionById<T extends { id: string; access_tier?: string | null; sort_order: number }>(
+  items: T[],
+  include: (item: T) => boolean,
+  bucketOf: (item: T) => string = (item) => item.access_tier ?? ""
+): Record<string, number> {
+  const positions: Record<string, number> = {};
+  const counters: Record<string, number> = {};
+  const ordered = [...items].sort(
+    (a, b) =>
+      (ACCESS_TIER_RANK[a.access_tier ?? ""] ?? 3) - (ACCESS_TIER_RANK[b.access_tier ?? ""] ?? 3) ||
+      a.sort_order - b.sort_order
+  );
+  for (const item of ordered) {
+    if (!include(item)) continue;
+    const bucketKey = bucketOf(item);
+    counters[bucketKey] = (counters[bucketKey] ?? 0) + 1;
+    positions[item.id] = counters[bucketKey];
+  }
+  return positions;
+}
+
 export function buildCatalogOrderById(courses: ApiCourse[]): Record<string, number> {
   const positions: Record<string, number> = {};
   const counters: Record<string, number> = {};

@@ -6,12 +6,12 @@ import { useSortable, isSortable } from "@dnd-kit/react/sortable";
 import { GripVertical, Loader2 } from "lucide-react";
 import type { ApiCourse, ReorderCourseItemPayload } from "@/services/api";
 import { ConfirmActionModal, CONFIRM_ACTION_VARIANT } from "@/components/ui/confirm-action-modal";
+import { useGroupedOrderList } from "@/components/ui/use-grouped-order-list";
 import {
   CATALOG_ORDER_GROUPS,
   groupCourses,
   tierOfCourse,
   type CatalogOrderTier,
-  type GroupedCourses,
 } from "../../utils/catalog-order";
 
 interface SortableCourseRowProps {
@@ -76,8 +76,9 @@ export function CourseOrderList({
   onSaved,
   onCancel,
 }: CourseOrderListProps) {
-  const [initialGroups] = useState<GroupedCourses>(() => groupCourses(courses));
-  const [groups, setGroups] = useState<GroupedCourses>(initialGroups);
+  const { groups, isDirty, moveItem, resetGroups } = useGroupedOrderList(() =>
+    groupCourses(courses)
+  );
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [showSaveConfirm, setShowSaveConfirm] = useState(false);
@@ -87,10 +88,6 @@ export function CourseOrderList({
     for (const course of courses) map.set(course.id, tierOfCourse(course));
     return map;
   }, [courses]);
-
-  const isDirty = CATALOG_ORDER_GROUPS.some(({ tier }) =>
-    groups[tier].some((course, index) => initialGroups[tier][index]?.id !== course.id)
-  );
 
   const handleSave = async () => {
     const items = CATALOG_ORDER_GROUPS.flatMap(({ tier }) =>
@@ -116,7 +113,7 @@ export function CourseOrderList({
     if (isSaving) return;
     setShowSaveConfirm(false);
     if (saveError) {
-      setGroups(initialGroups);
+      resetGroups();
       setSaveError(null);
     }
   };
@@ -162,13 +159,7 @@ export function CourseOrderList({
           if (initialIndex === index) return;
           const tier = courseTierById.get(String(id));
           if (!tier) return;
-          setGroups((prev) => {
-            const list = [...prev[tier]];
-            const [moved] = list.splice(initialIndex, 1);
-            if (!moved) return prev;
-            list.splice(index, 0, moved);
-            return { ...prev, [tier]: list };
-          });
+          moveItem(tier, initialIndex, index);
           setSaveError(null);
         }}
       >
@@ -198,7 +189,7 @@ export function CourseOrderList({
         <button
           type="button"
           onClick={() => {
-            setGroups(initialGroups);
+            resetGroups();
             setSaveError(null);
             onCancel();
           }}

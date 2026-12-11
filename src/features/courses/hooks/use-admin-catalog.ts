@@ -3,8 +3,9 @@
 import { useCallback, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { getAdminCoursesApi, updateCourseApi, deleteCourseApi, ApiCourse } from "@/services/api";
+import { getAdminCoursesApi, updateCourseApi, deleteCourseApi, reorderCoursesApi, ApiCourse, ReorderCourseItemPayload } from "@/services/api";
 import { Course } from "@/features/courses/types";
+import { byAppCatalogOrder } from "../utils/catalog-order";
 import { useUrlParam } from "@/hooks/use-url-params";
 
 const CATALOG_TABS = ["platform", "teacher"] as const;
@@ -41,7 +42,22 @@ export function useAdminCatalog(basePath = "/admin/courses") {
     },
     staleTime: 1000 * 60 * 3,
   });
-  const platformCourses = useMemo(() => courses.filter((c) => c.owner_type !== "teacher"), [courses]);
+  const platformCourses = useMemo(
+    () => courses.filter((c) => c.owner_type !== "teacher").sort(byAppCatalogOrder),
+    [courses]
+  );
+  // 1-based position of each published platform course inside its
+  // access-tier group, matching the "Ordenar en la app" numbering.
+  const catalogOrderById = useMemo(() => {
+    const positions: Record<string, number> = {};
+    const counters: Record<string, number> = {};
+    for (const course of platformCourses) {
+      if (course.status !== "published") continue;
+      counters[course.access_tier] = (counters[course.access_tier] ?? 0) + 1;
+      positions[course.id] = counters[course.access_tier];
+    }
+    return positions;
+  }, [platformCourses]);
   const teacherCourses = useMemo(() => courses.filter((c) => c.owner_type === "teacher"), [courses]);
   const currentTabCourses = activeTab === "platform" ? platformCourses : teacherCourses;
   const publishedCount = useMemo(() => courses.filter((c) => c.status === "published").length, [courses]);
@@ -99,7 +115,7 @@ export function useAdminCatalog(basePath = "/admin/courses") {
   };
   const handleSaveCourseDetails = async (updated: {
     title: string; description?: string; level: string; categoryId?: string | null; price: number;
-    tier?: "free" | "course" | "subscription"; sourceLang?: string; targetLang?: string;
+    tier?: "free" | "course" | "subscription"; sourceLang?: string; targetLang?: string; sortOrder?: number;
   }) => {
     if (!editingDetailsCourse) throw new Error("No hay un curso seleccionado para actualizar.");
     const finalTier = updated.tier || (updated.price > 0 ? "course" : "free");
@@ -107,12 +123,22 @@ export function useAdminCatalog(basePath = "/admin/courses") {
     const res = await updateCourseApi(editingDetailsCourse.id, {
       title: updated.title, description: updated.description, level: updated.level, category_id: updated.categoryId,
       access_tier: finalTier, price_cents: priceCents, source_lang: updated.sourceLang, target_lang: updated.targetLang,
+      sort_order: updated.sortOrder,
     });
     if (res.error || !res.data) throw new Error(res.error || "La API no confirmó la actualización del curso");
     queryClient.invalidateQueries({ queryKey: ["admin", "courses"] });
     triggerToast(`¡Curso "${updated.title}" actualizado con éxito!`);
     setEditingDetailsCourse(null);
   };
+  const handleReorderCourses = async (items: ReorderCourseItemPayload[]) => {
+    const res = await reorderCoursesApi({ items });
+    if (res.error || !res.data) {
+      throw new Error(res.error || "La API no confirmó el nuevo orden del catálogo");
+    }
+    queryClient.invalidateQueries({ queryKey: ["admin", "courses"] });
+    triggerToast("Orden de cursos actualizado en la app móvil");
+  };
+
   const handleDeleteCourse = async () => {
     if (!editingDetailsCourse) throw new Error("No hay un curso seleccionado para eliminar.");
     const res = await deleteCourseApi(editingDetailsCourse.id);
@@ -133,7 +159,7 @@ export function useAdminCatalog(basePath = "/admin/courses") {
     showNewCourseModal, setShowNewCourseModal, editingDetailsCourse, setEditingDetailsCourse, setEditingPricingCourse,
     toastMessage, currentCatalogUrl, courses, isLoading, platformCourses, teacherCourses, currentTabCourses,
     publishedCount, platformPublishedCount, teacherPublishedCount, proCount, freeCount, tabPublishedCount, tabDraftCount,
-    tabInReviewCount, otherTabPublishedCount, filteredCourses, selectedCourseForModal,
-    handleCourseCreated, handleTogglePublish, pendingPublishCourse, isTogglingPublish, publishError, handleConfirmTogglePublish, handleCancelTogglePublish, handleSavePrice, handleSaveCourseDetails, handleDeleteCourse,
+    tabInReviewCount, otherTabPublishedCount, filteredCourses, catalogOrderById, selectedCourseForModal,
+    handleCourseCreated, handleTogglePublish, pendingPublishCourse, isTogglingPublish, publishError, handleConfirmTogglePublish, handleCancelTogglePublish, handleSavePrice, handleSaveCourseDetails, handleReorderCourses, handleDeleteCourse,
   };
 }

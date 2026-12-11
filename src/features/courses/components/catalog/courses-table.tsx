@@ -15,6 +15,7 @@ interface CoursesTableProps {
   isLoading: boolean;
   totalCourses: number;
   courses: ApiCourse[];
+  orderPositionById?: Record<string, number>;
   returnUrl: string;
   editorHref?: (course: ApiCourse) => string;
   onChangeTab?: (tab: "platform" | "teacher") => void;
@@ -34,6 +35,7 @@ export function CoursesTable({
   isLoading,
   totalCourses,
   courses,
+  orderPositionById,
   returnUrl,
   editorHref,
   onChangeTab,
@@ -136,6 +138,7 @@ export function CoursesTable({
             <CourseCard
               key={course.id}
               course={course}
+              orderPosition={orderPositionById?.[course.id]}
               scope={scope}
               returnUrl={returnUrl}
               editorHref={editorHref}

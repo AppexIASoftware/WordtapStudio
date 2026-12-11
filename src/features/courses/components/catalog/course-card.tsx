@@ -18,6 +18,7 @@ import { ApiCourse } from "@/services/api";
 
 interface CourseCardProps {
   course: ApiCourse;
+  orderPosition?: number;
   returnUrl?: string;
   editorHref?: (course: ApiCourse) => string;
   scope?: "admin" | "teacher";
@@ -28,6 +29,7 @@ interface CourseCardProps {
 
 export function CourseCard({
   course,
+  orderPosition,
   returnUrl,
   editorHref,
   scope = "admin",
@@ -60,9 +62,19 @@ export function CourseCard({
       {/* Cabecera de la tarjeta: Nivel y Modelo de Acceso */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between gap-2">
-          {/* Nivel CEFR */}
-          <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-md bg-canvas border border-border-default text-emerald-brand uppercase tracking-wider">
-            Nivel {course.level || "A1"}
+          {/* Nivel CEFR y puesto en el catálogo de la app */}
+          <span className="flex items-center gap-1.5">
+            <span className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-md bg-canvas border border-border-default text-emerald-brand uppercase tracking-wider">
+              Nivel {course.level || "A1"}
+            </span>
+            {orderPosition !== undefined && (
+              <span
+                title={`Puesto ${orderPosition} en su grupo en la app`}
+                className="font-mono text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-brand/15 border border-emerald-brand/40 text-emerald-brand"
+              >
+                #{orderPosition}
+              </span>
+            )}
           </span>
 
           {/* Badge de Monetización / Acceso */}

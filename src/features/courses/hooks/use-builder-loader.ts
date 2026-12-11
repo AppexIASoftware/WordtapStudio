@@ -86,6 +86,7 @@ export function useBuilderLoader({
             currency: "PEN",
             author: c.author?.name || userName || "Prof. Mateo Silva",
             status: c.status,
+            sortOrder: c.sort_order,
             ownerType: c.owner_type,
             reviewStatus:
               (revStatus as Course["reviewStatus"]) || (c.status === "in_review" ? "pending" : undefined),

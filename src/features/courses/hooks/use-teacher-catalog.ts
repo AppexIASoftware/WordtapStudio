@@ -151,6 +151,7 @@ export function useTeacherCatalog() {
     tier?: "free" | "course" | "subscription";
     sourceLang?: string;
     targetLang?: string;
+    sortOrder?: number;
   }) => {
     if (!editingDetailsCourse) throw new Error("No hay un curso seleccionado para actualizar.");
     const finalTier = updated.tier || (updated.price > 0 ? "course" : "free");
@@ -165,6 +166,7 @@ export function useTeacherCatalog() {
       price_cents: priceCents,
       source_lang: updated.sourceLang,
       target_lang: updated.targetLang,
+      sort_order: updated.sortOrder,
     });
     if (res.error || !res.data) {
       throw new Error(res.error || "La API no confirmó la actualización del curso");

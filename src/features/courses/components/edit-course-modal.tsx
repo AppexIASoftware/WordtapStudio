@@ -5,6 +5,7 @@ import { Loader2, Trash2, Edit3 } from "lucide-react";
 import { Course } from "@/features/courses/types";
 import { getVaultCategoriesApi, ApiVaultCategory } from "@/services/api";
 import { PricingTierFields, CourseAccessTier, MIN_TEACHER_COURSE_PRICE, resolveInitialCourseTier } from "./pricing-tier-fields";
+import { SortOrderField, resolveSortOrderValidation, type OccupiedOrder } from "./sort-order-field";
 import { NewCategoryModal } from "@/features/vault/components/new-category-modal";
 import { CategoryCombobox } from "@/features/vault/components/category-combobox";
 import { ConfirmActionModal, CONFIRM_ACTION_VARIANT } from "@/components/ui/confirm-action-modal";
@@ -14,6 +15,7 @@ interface EditCourseModalProps {
   course: Course;
   isAdmin?: boolean;
   canCreateCategory?: boolean;
+  occupiedOrders?: OccupiedOrder[];
   onClose: () => void;
   onSave: (updated: {
     title: string;
@@ -24,6 +26,7 @@ interface EditCourseModalProps {
     tier?: CourseAccessTier;
     sourceLang?: string;
     targetLang?: string;
+    sortOrder?: number;
   }) => Promise<void>;
   onDelete?: () => Promise<void>;
 }
@@ -33,6 +36,7 @@ export function EditCourseModal({
   course,
   isAdmin = false,
   canCreateCategory = false,
+  occupiedOrders,
   onClose,
   onSave,
   onDelete,
@@ -50,6 +54,7 @@ export function EditCourseModal({
     resolveInitialCourseTier(course.tier, isAdmin)
   );
   const [price, setPrice] = useState(course.price || 19.99);
+  const [sortOrder, setSortOrder] = useState(String(course.sortOrder ?? 0));
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -100,10 +105,18 @@ export function EditCourseModal({
         : "course"
     );
     setPrice(course.price || 20.00);
+    setSortOrder(String(course.sortOrder ?? 0));
     setError(null);
   }
 
   const initialTier = resolveInitialCourseTier(course.tier, isAdmin);
+  const { parsedSortOrder, sortOrderError } = resolveSortOrderValidation({
+    enabled: isAdmin,
+    value: sortOrder,
+    occupiedOrders,
+    courseId: course.id,
+    accessTier,
+  });
   const changedLabels: string[] = [];
   if (title.trim() !== course.title.trim()) changedLabels.push("Título");
   if (description !== (course.description || "")) changedLabels.push("Descripción");
@@ -113,19 +126,24 @@ export function EditCourseModal({
   if (price !== (course.price || 19.99)) changedLabels.push("Precio");
   if (sourceLang !== (course.sourceLang || "es")) changedLabels.push("Idioma de origen");
   if (targetLang !== (course.targetLang || "en")) changedLabels.push("Idioma de destino");
+  if (isAdmin && Number.isInteger(parsedSortOrder) && parsedSortOrder !== (course.sortOrder ?? 0)) changedLabels.push("Orden en la app");
   const isDirty = changedLabels.length > 0;
 
   if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isDirty || categoriesLoading || categoryLoadError || !title.trim()) return;
+    if (!isDirty || sortOrderError || categoriesLoading || categoryLoadError || !title.trim()) return;
     setShowSaveConfirm(true);
   };
 
   const executeSave = async () => {
     const cleanTitle = title.trim();
     if (!cleanTitle || categoryLoadError || categoriesLoading) return;
+    if (sortOrderError) {
+      setError(sortOrderError);
+      return;
+    }
 
     if (!isAdmin && accessTier === "course" && price < MIN_TEACHER_COURSE_PRICE) {
       setError(`La tarifa mínima fijada por la administración es S/ ${MIN_TEACHER_COURSE_PRICE.toFixed(2)} PEN.`);
@@ -145,6 +163,7 @@ export function EditCourseModal({
         tier: isAdmin ? (accessTier === "subscription" ? "subscription" : "free") : accessTier,
         sourceLang,
         targetLang,
+        sortOrder: isAdmin ? parsedSortOrder : undefined,
       });
       setShowSaveConfirm(false);
       onClose();
@@ -304,6 +323,15 @@ export function EditCourseModal({
                   className="w-full px-3 py-2 text-xs rounded-xl bg-canvas border border-border-default text-white focus:outline-none focus:border-emerald-brand resize-none"
                 />
               </div>
+
+              {isAdmin && (
+                <SortOrderField
+                  value={sortOrder}
+                  onChange={setSortOrder}
+                  error={sortOrderError}
+                  disabled={isSubmitting}
+                />
+              )}
             </div>
 
             {/* Columna derecha: Bloque de Modelo de Acceso & Tarifa */}

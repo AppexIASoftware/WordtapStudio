@@ -5,6 +5,7 @@ import {
   CreateCoursePayload,
   ReviewDecisionPayload,
   SubmitCourseReviewPayload,
+  ReorderCoursesPayload,
   UpdateCoursePayload,
 } from "./types";
 
@@ -75,6 +76,20 @@ export async function updateCourseApi(
     method: "PUT",
     body: JSON.stringify(payload),
   });
+}
+
+// POST /api/v1/admin/courses/reorder
+export async function reorderCoursesApi(payload: ReorderCoursesPayload): Promise<{
+  data: { status: string; updated: number } | null;
+  error: string | null;
+}> {
+  return apiRequest<{ status: string; updated: number }>(
+    `${API_V1_URL}/admin/courses/reorder`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }
+  );
 }
 
 // POST /api/v1/courses/:id/submit-review

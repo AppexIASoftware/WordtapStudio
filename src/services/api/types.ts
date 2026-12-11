@@ -72,8 +72,18 @@ export interface UpdateCoursePayload {
   source_lang?: string;
   target_lang?: string;
   status?: "draft" | "in_review" | "published" | "archived" | string;
+  sort_order?: number;
   cover_image_url?: string;
   change_summary?: string;
+}
+
+export interface ReorderCourseItemPayload {
+  id: string;
+  sort_order: number;
+}
+
+export interface ReorderCoursesPayload {
+  items: ReorderCourseItemPayload[];
 }
 
 export interface ApiCourseReviewRequest {

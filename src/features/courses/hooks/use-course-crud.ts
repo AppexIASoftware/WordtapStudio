@@ -41,6 +41,7 @@ export function useCourseCrud({
     tier?: "free" | "course" | "subscription";
     sourceLang?: string;
     targetLang?: string;
+    sortOrder?: number;
   }) => {
     const currentCourse = courses[currentCourseId];
     const finalTier =
@@ -61,6 +62,7 @@ export function useCourseCrud({
       price_cents: priceCents,
       source_lang: updated.sourceLang,
       target_lang: updated.targetLang,
+      sort_order: updated.sortOrder,
     });
     if (res.error || !res.data)
       throw new Error(res.error || "La API no confirmó la actualización del curso");
@@ -86,6 +88,7 @@ export function useCourseCrud({
             ? "course"
             : "free",
         status: res.data!.status,
+        sortOrder: res.data!.sort_order,
       },
     }));
     triggerToast(

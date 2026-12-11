@@ -14,7 +14,7 @@ export const CATALOG_ORDER_GROUPS = [
 export type CatalogOrderTier = (typeof CATALOG_ORDER_GROUPS)[number]["tier"];
 export type GroupedCourses = Record<CatalogOrderTier, ApiCourse[]>;
 
-export const ACCESS_TIER_RANK: Record<string, number> = {
+const ACCESS_TIER_RANK: Record<string, number> = {
   free: 0,
   course: 1,
   subscription: 2,
@@ -43,4 +43,18 @@ export function groupCourses(courses: ApiCourse[]): GroupedCourses {
     grouped[group.tier].sort((a, b) => byAppCatalogOrder(a, b) || a.title.localeCompare(b.title));
   }
   return grouped;
+}
+
+/**
+ * 1-based position of each published course inside its access-tier group,
+ * matching the "Ordenar en la app" numbering.
+ */
+export function buildCatalogOrderById(courses: ApiCourse[]): Record<string, number> {
+  const positions: Record<string, number> = {};
+  const counters: Record<string, number> = {};
+  for (const course of [...courses].filter((c) => c.status === "published").sort(byAppCatalogOrder)) {
+    counters[course.access_tier] = (counters[course.access_tier] ?? 0) + 1;
+    positions[course.id] = counters[course.access_tier];
+  }
+  return positions;
 }

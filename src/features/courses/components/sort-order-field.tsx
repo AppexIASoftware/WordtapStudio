@@ -32,7 +32,7 @@ export function resolveSortOrderValidation({
     return { parsedSortOrder, sortOrderError: "El orden debe ser un número entero mayor o igual a 0." };
   }
 
-  const effectiveTier = accessTier === "subscription" ? "subscription" : "free";
+  const effectiveTier = accessTier;
   const conflict = (occupiedOrders ?? []).find(
     (o) => o.courseId !== courseId && o.accessTier === effectiveTier && o.sortOrder === parsedSortOrder
   );

@@ -61,12 +61,19 @@ function SortableCourseRow({ course, index, groupId, disabled }: SortableCourseR
 
 interface CourseOrderListProps {
   courses: ApiCourse[];
+  publishedEntityLabel?: string;
   onSave: (items: ReorderCourseItemPayload[]) => Promise<void>;
   onSaved: () => void;
   onCancel: () => void;
 }
 
-export function CourseOrderList({ courses, onSave, onSaved, onCancel }: CourseOrderListProps) {
+export function CourseOrderList({
+  courses,
+  publishedEntityLabel = "cursos publicados de plataforma",
+  onSave,
+  onSaved,
+  onCancel,
+}: CourseOrderListProps) {
   const [initialGroups] = useState<GroupedCourses>(() => groupCourses(courses));
   const [groups, setGroups] = useState<GroupedCourses>(initialGroups);
   const [isSaving, setIsSaving] = useState(false);
@@ -122,7 +129,7 @@ export function CourseOrderList({ courses, onSave, onSaved, onCancel }: CourseOr
       <div className="rounded-2xl border border-dashed border-border-default bg-card/40 p-8 text-center space-y-3">
         <p className="text-sm font-bold text-white">No hay cursos publicados para ordenar</p>
         <p className="text-xs text-slate-muted">
-          Cuando publiques cursos de plataforma, vas a poder definir acá el orden en que se ven en la app.
+          Cuando publiques cursos, vas a poder definir acá el orden en que se ven en la app.
         </p>
         <button
           type="button"
@@ -212,7 +219,7 @@ export function CourseOrderList({ courses, onSave, onSaved, onCancel }: CourseOr
       <ConfirmActionModal
         isOpen={showSaveConfirm}
         title="Guardar nuevo orden"
-        entityLabel={`${courses.length} cursos publicados de plataforma`}
+        entityLabel={`${courses.length} ${publishedEntityLabel}`}
         description={`Los cursos se mostrarán en la app móvil en este nuevo orden dentro de cada grupo (${groupSummary}). El cambio se aplica de inmediato para todos los alumnos.`}
         confirmLabel="Guardar orden"
         submittingLabel="Guardando..."

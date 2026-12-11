@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getAdminCoursesApi, updateCourseApi, deleteCourseApi, reorderCoursesApi, ApiCourse, ReorderCourseItemPayload } from "@/services/api";
 import { Course } from "@/features/courses/types";
-import { byAppCatalogOrder } from "../utils/catalog-order";
+import { buildCatalogOrderById, byAppCatalogOrder } from "../utils/catalog-order";
 import { useUrlParam } from "@/hooks/use-url-params";
 
 const CATALOG_TABS = ["platform", "teacher"] as const;
@@ -46,18 +46,7 @@ export function useAdminCatalog(basePath = "/admin/courses") {
     () => courses.filter((c) => c.owner_type !== "teacher").sort(byAppCatalogOrder),
     [courses]
   );
-  // 1-based position of each published platform course inside its
-  // access-tier group, matching the "Ordenar en la app" numbering.
-  const catalogOrderById = useMemo(() => {
-    const positions: Record<string, number> = {};
-    const counters: Record<string, number> = {};
-    for (const course of platformCourses) {
-      if (course.status !== "published") continue;
-      counters[course.access_tier] = (counters[course.access_tier] ?? 0) + 1;
-      positions[course.id] = counters[course.access_tier];
-    }
-    return positions;
-  }, [platformCourses]);
+  const catalogOrderById = useMemo(() => buildCatalogOrderById(platformCourses), [platformCourses]);
   const teacherCourses = useMemo(() => courses.filter((c) => c.owner_type === "teacher"), [courses]);
   const currentTabCourses = activeTab === "platform" ? platformCourses : teacherCourses;
   const publishedCount = useMemo(() => courses.filter((c) => c.status === "published").length, [courses]);

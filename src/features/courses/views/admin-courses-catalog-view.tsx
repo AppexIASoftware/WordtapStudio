@@ -6,6 +6,7 @@ import { CatalogHeader } from "../components/catalog/catalog-header";
 import { CatalogTabs } from "../components/catalog/catalog-tabs";
 import { CoursesTable } from "../components/catalog/courses-table";
 import { CourseOrderList } from "../components/catalog/order-list";
+import { CatalogModeToggle, CATALOG_MODE, type CatalogMode } from "../components/catalog/mode-toggle";
 import { NewCourseModal } from "../components/new-course-modal";
 import { EditCourseModal } from "../components/edit-course-modal";
 import { PricingModal } from "../components/builder/pricing-modal";
@@ -18,7 +19,7 @@ interface AdminCoursesCatalogViewProps {
 
 export function AdminCoursesCatalogView({ basePath = "/admin/courses" }: AdminCoursesCatalogViewProps = {}) {
   const catalog = useAdminCatalog(basePath);
-  const [catalogMode, setCatalogMode] = useState<"grid" | "order">("grid");
+  const [catalogMode, setCatalogMode] = useState<CatalogMode>(CATALOG_MODE.GRID);
   const editing = catalog.editingDetailsCourse;
   const pendingPublish = catalog.pendingPublishCourse;
   const isPendingPublished = pendingPublish?.status === "published";
@@ -53,31 +54,18 @@ export function AdminCoursesCatalogView({ basePath = "/admin/courses" }: AdminCo
         teacherCount={catalog.teacherCourses.length}
       />
       {catalog.activeTab === "platform" && (
-        <div className="flex items-center gap-2" role="group" aria-label="Vista del catálogo de plataforma">
-          <button
-            type="button"
-            aria-pressed={catalogMode === "grid"}
-            onClick={() => setCatalogMode("grid")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${catalogMode === "grid" ? "bg-emerald-brand text-canvas" : "border border-border-default text-slate-muted hover:text-white"}`}
-          >
-            Catálogo
-          </button>
-          <button
-            type="button"
-            aria-pressed={catalogMode === "order"}
-            onClick={() => setCatalogMode("order")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${catalogMode === "order" ? "bg-emerald-brand text-canvas" : "border border-border-default text-slate-muted hover:text-white"}`}
-          >
-            Ordenar en la app
-          </button>
-        </div>
+        <CatalogModeToggle
+          mode={catalogMode}
+          onModeChange={setCatalogMode}
+          ariaLabel="Vista del catálogo de plataforma"
+        />
       )}
-      {catalogMode === "order" && catalog.activeTab === "platform" ? (
+      {catalogMode === CATALOG_MODE.ORDER && catalog.activeTab === "platform" ? (
         <CourseOrderList
           courses={catalog.platformCourses.filter((c) => c.status === "published")}
           onSave={catalog.handleReorderCourses}
-          onSaved={() => setCatalogMode("grid")}
-          onCancel={() => setCatalogMode("grid")}
+          onSaved={() => setCatalogMode(CATALOG_MODE.GRID)}
+          onCancel={() => setCatalogMode(CATALOG_MODE.GRID)}
         />
       ) : (
         <CoursesTable

@@ -78,18 +78,26 @@ export async function updateCourseApi(
   });
 }
 
-// POST /api/v1/admin/courses/reorder
-export async function reorderCoursesApi(payload: ReorderCoursesPayload): Promise<{
+type ReorderCoursesResponse = {
   data: { status: string; updated: number } | null;
   error: string | null;
-}> {
-  return apiRequest<{ status: string; updated: number }>(
-    `${API_V1_URL}/admin/courses/reorder`,
-    {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }
-  );
+};
+
+async function reorderCoursesAt(path: string, payload: ReorderCoursesPayload): Promise<ReorderCoursesResponse> {
+  return apiRequest<{ status: string; updated: number }>(`${API_V1_URL}${path}`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+// POST /api/v1/admin/courses/reorder
+export function reorderCoursesApi(payload: ReorderCoursesPayload): Promise<ReorderCoursesResponse> {
+  return reorderCoursesAt("/admin/courses/reorder", payload);
+}
+
+// POST /api/v1/teacher/courses/reorder
+export function reorderTeacherCoursesApi(payload: ReorderCoursesPayload): Promise<ReorderCoursesResponse> {
+  return reorderCoursesAt("/teacher/courses/reorder", payload);
 }
 
 // POST /api/v1/courses/:id/submit-review

@@ -16,6 +16,7 @@ interface EditCourseModalProps {
   isAdmin?: boolean;
   canCreateCategory?: boolean;
   occupiedOrders?: OccupiedOrder[];
+  canEditSortOrder?: boolean;
   onClose: () => void;
   onSave: (updated: {
     title: string;
@@ -37,6 +38,7 @@ export function EditCourseModal({
   isAdmin = false,
   canCreateCategory = false,
   occupiedOrders,
+  canEditSortOrder,
   onClose,
   onSave,
   onDelete,
@@ -110,8 +112,9 @@ export function EditCourseModal({
   }
 
   const initialTier = resolveInitialCourseTier(course.tier, isAdmin);
+  const showSortOrderField = canEditSortOrder ?? isAdmin;
   const { parsedSortOrder, sortOrderError } = resolveSortOrderValidation({
-    enabled: isAdmin,
+    enabled: showSortOrderField,
     value: sortOrder,
     occupiedOrders,
     courseId: course.id,
@@ -126,7 +129,7 @@ export function EditCourseModal({
   if (price !== (course.price || 19.99)) changedLabels.push("Precio");
   if (sourceLang !== (course.sourceLang || "es")) changedLabels.push("Idioma de origen");
   if (targetLang !== (course.targetLang || "en")) changedLabels.push("Idioma de destino");
-  if (isAdmin && Number.isInteger(parsedSortOrder) && parsedSortOrder !== (course.sortOrder ?? 0)) changedLabels.push("Orden en la app");
+  if (showSortOrderField && Number.isInteger(parsedSortOrder) && parsedSortOrder !== (course.sortOrder ?? 0)) changedLabels.push("Orden en la app");
   const isDirty = changedLabels.length > 0;
 
   if (!isOpen) return null;
@@ -163,7 +166,7 @@ export function EditCourseModal({
         tier: isAdmin ? (accessTier === "subscription" ? "subscription" : "free") : accessTier,
         sourceLang,
         targetLang,
-        sortOrder: isAdmin ? parsedSortOrder : undefined,
+        sortOrder: showSortOrderField ? parsedSortOrder : undefined,
       });
       setShowSaveConfirm(false);
       onClose();
@@ -324,7 +327,7 @@ export function EditCourseModal({
                 />
               </div>
 
-              {isAdmin && (
+              {showSortOrderField && (
                 <SortOrderField
                   value={sortOrder}
                   onChange={setSortOrder}

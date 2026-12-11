@@ -68,12 +68,14 @@ export function CohortCreationWorkspace({
     isSubmitting,
     setIsSubmitting,
     toggleCourse,
+    reorderSelectedCourse,
     toggleLesson,
     toggleAllLessonsForCourse,
     handleCancelEdit,
     handleTabChange,
     simulatedCode,
     primaryCourse,
+    selectedCoursesInOrder,
   } = useCohortForm({ initialClassroom, initialMode });
 
   const [studentFilter, setStudentFilter] = useState<CohortStudentFilter>("all");
@@ -82,8 +84,8 @@ export function CohortCreationWorkspace({
   const classroomCourses =
     initialClassroom?.courses !== undefined
       ? initialClassroom.courses
-      : availableCourses
-          .filter((c) => c.status === "published" && selectedCourseIds.includes(c.id))
+      : selectedCoursesInOrder
+          .filter((c) => c.status === "published")
           .map((c) => ({ id: c.id, title: c.title }));
   const filteredClassroomStudents = filterClassroomStudents(
     classroomStudents,
@@ -254,18 +256,19 @@ export function CohortCreationWorkspace({
               onDescriptionChange={setDescription}
               level={level}
               onSelectLevel={isEditing ? setLevel : () => {}}
-              selectedCourses={availableCourses.filter((c) =>
-                selectedCourseIds.includes(c.id)
-              )}
+              selectedCourses={selectedCoursesInOrder}
             />
 
             <CohortCourseSelector
               availableCourses={availableCourses}
               selectedCourseIds={selectedCourseIds}
+              selectedCoursesInOrder={selectedCoursesInOrder}
               selectedLessonIds={selectedLessonIds}
+              isEditing={isEditing}
               onToggleCourse={toggleCourse}
               onToggleLesson={toggleLesson}
               onToggleAllLessonsForCourse={toggleAllLessonsForCourse}
+              onReorderCourse={reorderSelectedCourse}
             />
 
             <CohortGoalSelector
@@ -327,9 +330,7 @@ export function CohortCreationWorkspace({
             </div>
           ) : activeTab === COHORT_TAB.CURRICULUM ? (
         <CohortCurriculumPanel
-          selectedCourses={availableCourses.filter((c) =>
-            selectedCourseIds.includes(c.id)
-          )}
+          selectedCourses={selectedCoursesInOrder}
           weeklyGoal={weeklyGoal}
           selectedLessonIds={selectedLessonIds}
           isExisting={isExisting}

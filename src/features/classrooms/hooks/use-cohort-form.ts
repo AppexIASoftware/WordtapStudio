@@ -168,7 +168,10 @@ export function useCohortForm({
                 : initialClassroom.courseId
                 ? [initialClassroom.courseId]
                 : [mapped[0].id];
-            const assignedObjs = mapped.filter((c) => assigned.includes(c.id));
+            const assignedObjs = assigned.flatMap((id) => {
+              const course = mapped.find((c) => c.id === id);
+              return course ? [course] : [];
+            });
             const allLessons = assignedObjs.flatMap((c) => c.lessons?.map((l) => l.id) || []);
             setSelectedLessonIds(initialClassroom.assignedLessons ?? allLessons);
           }
@@ -202,6 +205,20 @@ export function useCohortForm({
         ]);
         return [...prev, id];
       }
+    });
+  };
+
+  // Per-classroom order: moves a selected course within selectedCourseIds.
+  const reorderSelectedCourse = (courseId: string, toIndex: number) => {
+    if (!isEditing) return;
+    setSelectedCourseIds((prev) => {
+      const fromIndex = prev.indexOf(courseId);
+      if (fromIndex < 0 || fromIndex === toIndex) return prev;
+      const next = [...prev];
+      const [moved] = next.splice(fromIndex, 1);
+      if (!moved) return prev;
+      next.splice(toIndex, 0, moved);
+      return next;
     });
   };
 
@@ -270,6 +287,11 @@ export function useCohortForm({
   const simulatedCode = initialClassroom?.code || `WT-${levelPrefix}-9420`;
   const primaryCourse =
     availableCourses.find((c) => c.id === selectedCourseIds[0]) || availableCourses[0];
+  // Classroom order follows selectedCourseIds, not the catalog order.
+  const selectedCoursesInOrder = selectedCourseIds.flatMap((id) => {
+    const course = availableCourses.find((c) => c.id === id);
+    return course ? [course] : [];
+  });
 
   return {
     isExisting,
@@ -300,6 +322,7 @@ export function useCohortForm({
     isSubmitting,
     setIsSubmitting,
     toggleCourse,
+    reorderSelectedCourse,
     toggleLesson,
     toggleAllLessonsForCourse,
     toggleGame,
@@ -308,5 +331,6 @@ export function useCohortForm({
     levelPrefix,
     simulatedCode,
     primaryCourse,
+    selectedCoursesInOrder,
   };
 }

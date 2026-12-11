@@ -23,11 +23,6 @@ const DESTINATIONS = [
     label: "Para el aula (Desafíos en la app)",
     description: "Estas actividades se muestran en la pestaña Desafíos del aula asignada.",
   },
-  {
-    key: "lesson",
-    label: "Solo en lecciones",
-    description: "Estas actividades aparecen dentro de la lección donde las vinculás, no en Desafíos.",
-  },
 ] as const;
 
 type DestinationKey = (typeof DESTINATIONS)[number]["key"];
@@ -42,7 +37,7 @@ function gameTier(game: TeacherGameDTO): OrderTier {
 function groupKeyOf(game: TeacherGameDTO, groupByDestination: boolean): string {
   const tier = gameTier(game);
   if (!groupByDestination) return tier;
-  return `${game.is_published_standalone ? "standalone" : "lesson"}-${tier}`;
+  return `standalone-${tier}`;
 }
 
 function groupGames(games: TeacherGameDTO[], groupByDestination: boolean): GroupedGames {
@@ -120,8 +115,14 @@ export function GamesOrderList({
   onSaved,
   onCancel,
 }: GamesOrderListProps) {
+  // Lesson-only games keep their order from the lesson link in the course
+  // editor, so in destination mode they are not shown or reordered here.
+  const reorderableGames = useMemo(
+    () => (groupByDestination ? games.filter((game) => game.is_published_standalone) : games),
+    [games, groupByDestination]
+  );
   const { groups, isDirty, moveItem, resetGroups } = useGroupedOrderList(() =>
-    groupGames(games, groupByDestination)
+    groupGames(reorderableGames, groupByDestination)
   );
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -129,9 +130,9 @@ export function GamesOrderList({
 
   const groupKeyById = useMemo(() => {
     const map = new Map<string, string>();
-    for (const game of games) map.set(game.id, groupKeyOf(game, groupByDestination));
+    for (const game of reorderableGames) map.set(game.id, groupKeyOf(game, groupByDestination));
     return map;
-  }, [games, groupByDestination]);
+  }, [reorderableGames, groupByDestination]);
 
   const handleSave = async () => {
     const items = Object.values(groups).flatMap((list) =>
@@ -163,9 +164,9 @@ export function GamesOrderList({
   };
 
   const groupSummary = ORDER_GROUPS.filter(({ tier }) =>
-    games.some((game) => gameTier(game) === tier)
+    reorderableGames.some((game) => gameTier(game) === tier)
   )
-    .map(({ tier, label }) => `${label}: ${games.filter((game) => gameTier(game) === tier).length}`)
+    .map(({ tier, label }) => `${label}: ${reorderableGames.filter((game) => gameTier(game) === tier).length}`)
     .join(" · ");
 
   if (games.length === 0) {
@@ -247,13 +248,7 @@ export function GamesOrderList({
                         index={index}
                         groupId={`game-order-${key}`}
                         disabled={isSaving}
-                        destinationLabel={
-                          groupByDestination
-                            ? game.is_published_standalone
-                              ? "Standalone (aula)"
-                              : "Solo en lección"
-                            : undefined
-                        }
+                        destinationLabel={groupByDestination ? "Standalone (aula)" : undefined}
                       />
                     ))}
                   </div>
@@ -263,6 +258,12 @@ export function GamesOrderList({
           );
         })}
       </DragDropProvider>
+
+      {groupByDestination && reorderableGames.length === 0 && games.length > 0 && (
+        <p className="text-xs text-slate-muted">
+          Tus juegos «solo en lecciones» se ordenan dentro de cada lección, en el editor del curso.
+        </p>
+      )}
 
       <div className="flex items-center justify-end gap-2.5">
         <button
@@ -291,7 +292,7 @@ export function GamesOrderList({
       <ConfirmActionModal
         isOpen={showSaveConfirm}
         title="Guardar nuevo orden"
-        entityLabel={`${games.length} ${publishedEntityLabel}`}
+        entityLabel={`${reorderableGames.length} ${publishedEntityLabel}`}
         description={`Los juegos se mostrarán en la app en este nuevo orden dentro de cada grupo (${groupSummary}). El cambio se aplica de inmediato.`}
         confirmLabel="Guardar orden"
         submittingLabel="Guardando..."

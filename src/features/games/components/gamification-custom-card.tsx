@@ -1,6 +1,6 @@
 "use client";
 
-import { Play, Pencil, Trash2, BookOpen, Sparkles, Heart, Clock, Smartphone } from "lucide-react";
+import { Play, Pencil, Trash2, BookOpen, Sparkles, Heart, Clock, Smartphone, RotateCcw } from "lucide-react";
 import { TeacherGameDTO } from "@/services/api/types";
 
 interface GamificationCustomCardProps {
@@ -9,6 +9,7 @@ interface GamificationCustomCardProps {
   onPlayTest: (game: TeacherGameDTO) => void;
   onEdit: (game: TeacherGameDTO) => void;
   onDelete: (id: string) => void;
+  onRestore?: (id: string) => void;
 }
 
 export function GamificationCustomCard({
@@ -17,6 +18,7 @@ export function GamificationCustomCard({
   onPlayTest,
   onEdit,
   onDelete,
+  onRestore,
 }: GamificationCustomCardProps) {
   return (
     <div className="h-full p-4 rounded-2xl bg-card border border-mint-brand/30 space-y-3 shadow-sm hover:border-mint-brand/60 transition-all flex flex-col justify-between relative overflow-hidden group">
@@ -125,6 +127,17 @@ export function GamificationCustomCard({
           >
             {game.is_active ? "Activa" : "Archivada"}
           </span>
+          {!game.is_active && onRestore && (
+            <button
+              type="button"
+              onClick={() => onRestore(game.id)}
+              className="p-1.5 rounded-lg bg-card border border-border-default hover:border-emerald-brand text-slate-400 hover:text-emerald-brand transition-colors"
+              title="Restaurar actividad"
+              aria-label={`Restaurar ${game.title}`}
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+            </button>
+          )}
           <button
             type="button"
             onClick={() => onEdit(game)}

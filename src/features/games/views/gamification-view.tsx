@@ -150,6 +150,16 @@ export function GamificationView({ scope = "teacher" }: GamificationViewProps = 
     await fetchCustomGames();
   };
 
+  const handleRestoreGame = async (id: string) => {
+    const res = await updateTeacherGameApi(id, { is_active: true });
+    if (res.error) {
+      triggerToast(res.error);
+      return;
+    }
+    triggerToast("Actividad restaurada correctamente");
+    await fetchCustomGames();
+  };
+
   // Modo supervisión: la experiencia administrativa completa (juegos globales de
   // la plataforma y supervisión de las actividades docentes) se delega en su
   // propia vista, que ya no comparte estado con la gestión del docente.
@@ -320,6 +330,7 @@ export function GamificationView({ scope = "teacher" }: GamificationViewProps = 
                   onPlayTest={(g) => setActiveSandboxGame(g)}
                   onEdit={handleOpenEdit}
                   onDelete={handleRequestDeleteGame}
+                  onRestore={handleRestoreGame}
                 />
               ))}
             </div>

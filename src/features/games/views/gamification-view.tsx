@@ -1,34 +1,23 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { Sparkles, Plus } from "lucide-react";
+import { useState, useEffect, useCallback, type ReactNode } from "react";
+import { Sparkles, Plus, Users, BookOpen } from "lucide-react";
 import { GameModeItem } from "@/features/games/types";
-import { mapGlobalGameToModeItem } from "../hooks/use-teacher-games";
 import { ToastNotification } from "@/components/ui/toast-notification";
 import { TeacherGameDTO, ReorderTeacherGameItemPayload } from "@/services/api/types";
 import {
   getTeacherGamesApi,
-  getTeacherGlobalGamesApi,
   createTeacherGameApi,
   updateTeacherGameApi,
   deleteTeacherGameApi,
-  getReviewCalibrationApi,
-  saveReviewCalibrationApi,
   reorderTeacherGamesApi,
-  ReviewCalibrationDTO,
 } from "@/services/api/games";
 
 import { GamificationHeader } from "../components/gamification-header";
-import {
-  GamificationFilterBar,
-  GamificationFilter,
-} from "../components/gamification-filter-bar";
-import { GamificationArchetypeCard } from "../components/gamification-archetype-card";
 import { GamificationCustomCard } from "../components/gamification-custom-card";
 import { GamesOrderList } from "../components/order-list";
 import { CatalogModeToggle, CATALOG_MODE, type CatalogMode } from "@/components/ui/catalog-mode-toggle";
 import { buildTierPositionById } from "@/features/courses/utils/catalog-order";
-import { SupermemoSimulator } from "../components/supermemo-simulator";
 import { GameCreationWorkspace } from "../components/game-creation-workspace";
 import { GameSandboxModal } from "../components/game-sandbox-modal";
 import { DeleteGameModal } from "../components/delete-game-modal";
@@ -47,17 +36,9 @@ export function GamificationView({ scope = "teacher" }: GamificationViewProps = 
   const isAdmin = scope === "admin";
   const { get, setParams } = useUrlParams();
 
-  const [baseGames, setBaseGames] = useState<GameModeItem[]>([]);
   const [customGames, setCustomGames] = useState<TeacherGameDTO[]>([]);
   const [catalogMode, setCatalogMode] = useState<CatalogMode>(CATALOG_MODE.GRID);
-  const [reviewCalibration, setReviewCalibration] = useState<ReviewCalibrationDTO | null>(null);
   const [showArchived, setShowArchived] = useState(false);
-
-  const [activeFilter, setActiveFilter] = useUrlParam<GamificationFilter>(
-    "tab",
-    ["custom", "archetypes", "simulator"],
-    "custom"
-  );
 
   const [activeSandboxGame, setActiveSandboxGame] = useState<GameModeItem | TeacherGameDTO | null>(null);
   const [pendingDeleteGame, setPendingDeleteGame] = useState<TeacherGameDTO | null>(null);
@@ -91,19 +72,9 @@ export function GamificationView({ scope = "teacher" }: GamificationViewProps = 
     let cancelled = false;
     (async () => {
       try {
-        const [customRes, globalRes, calRes] = await Promise.all([
-          getTeacherGamesApi(),
-          getTeacherGlobalGamesApi(),
-          getReviewCalibrationApi(),
-        ]);
+        const customRes = await getTeacherGamesApi();
         if (!cancelled && customRes.data && Array.isArray(customRes.data)) {
           setCustomGames(customRes.data);
-        }
-        if (!cancelled && globalRes.data && Array.isArray(globalRes.data)) {
-          setBaseGames(globalRes.data.map(mapGlobalGameToModeItem));
-        }
-        if (!cancelled && calRes.data) {
-          setReviewCalibration(calRes.data);
         }
       } catch {
         // Usar estado local si API no responde
@@ -210,11 +181,53 @@ export function GamificationView({ scope = "teacher" }: GamificationViewProps = 
     );
   }
 
-  const showCustom = activeFilter === "custom";
   const visibleGames = customGames.filter((game) => showArchived ? !game.is_active : game.is_active);
-  const orderPositionById = buildTierPositionById(visibleGames, (game) => game.is_active);
-  const showArchetypes = activeFilter === "archetypes";
-  const showSimulator = activeFilter === "simulator";
+  const orderPositionById = buildTierPositionById(
+    visibleGames,
+    (game) => game.is_active,
+    (game) => `${game.is_published_standalone ? "standalone" : "lesson"}|${game.access_tier ?? ""}`
+  );
+  const standaloneGames = visibleGames.filter((game) => game.is_published_standalone);
+  const lessonOnlyGames = visibleGames.filter((game) => !game.is_published_standalone);
+
+  const renderGamesSection = (
+    title: string,
+    description: string,
+    list: TeacherGameDTO[],
+    icon: ReactNode,
+    iconClassName: string
+  ) => (
+    <div className="space-y-3">
+      <div className="flex items-start gap-3">
+        <span
+          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${iconClassName}`}
+        >
+          {icon}
+        </span>
+        <div className="min-w-0">
+          <h4 className="text-sm font-bold text-white flex flex-wrap items-center gap-2">
+            {title}
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-mint-brand/20 text-mint-brand border border-mint-brand/40">
+              {list.length}
+            </span>
+          </h4>
+          <p className="text-xs text-slate-muted mt-1 leading-relaxed">{description}</p>
+        </div>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        {list.map((game) => (
+          <GamificationCustomCard
+            key={game.id}
+            game={game}
+            orderPosition={orderPositionById[game.id]}
+            onPlayTest={(g) => setActiveSandboxGame(g)}
+            onEdit={handleOpenEdit}
+            onDelete={handleRequestDeleteGame}
+          />
+        ))}
+      </div>
+    </div>
+  );
 
   return (
     <div className="p-6 md:p-8 max-w-7xl mx-auto space-y-6">
@@ -223,21 +236,13 @@ export function GamificationView({ scope = "teacher" }: GamificationViewProps = 
       {/* Cabecera y KPIs */}
       <GamificationHeader
         customGamesCount={customGames.length}
+        standaloneCount={customGames.filter((g) => g.is_active && g.is_published_standalone).length}
+        lessonOnlyCount={customGames.filter((g) => g.is_active && !g.is_published_standalone).length}
         onNewGame={() => handleOpenCreate("match")}
       />
 
-      {/* Selector de Pestañas */}
-      <GamificationFilterBar
-        activeFilter={activeFilter}
-        onChangeFilter={(filter) =>
-          setActiveFilter(filter, { clear: ["view", "gameId", "archetype"] })
-        }
-        customCount={customGames.length}
-      />
-
-      {/* Pestaña: Mis Actividades en Base de Datos */}
-      {showCustom && (
-        <div className="space-y-3">
+      {/* Mis Actividades */}
+      <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-3" role="group" aria-label="Estado de mis actividades">
             <span className="text-xs font-semibold text-slate-400">Mostrar</span>
             <div className="inline-flex items-center gap-1 rounded-xl border border-border-default bg-card p-1">
@@ -262,22 +267,21 @@ export function GamificationView({ scope = "teacher" }: GamificationViewProps = 
               </button>
             </div>
           </div>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
               <span>Tus Actividades Personalizadas</span>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-mint-brand/20 text-mint-brand border border-mint-brand/40">
                 {visibleGames.length} {visibleGames.length === 1 ? "guardada" : "guardadas"}
               </span>
             </h3>
+            {!showArchived && (
+              <CatalogModeToggle
+                mode={catalogMode}
+                onModeChange={setCatalogMode}
+                ariaLabel="Vista de mis actividades"
+              />
+            )}
           </div>
-
-          {!showArchived && (
-            <CatalogModeToggle
-              mode={catalogMode}
-              onModeChange={setCatalogMode}
-              ariaLabel="Vista de mis actividades"
-            />
-          )}
 
           {visibleGames.length === 0 ? (
             <div className="p-8 rounded-2xl bg-card border border-border-default text-center space-y-3">
@@ -301,11 +305,12 @@ export function GamificationView({ scope = "teacher" }: GamificationViewProps = 
             <GamesOrderList
               games={visibleGames}
               publishedEntityLabel="juegos tuyos"
+              groupByDestination
               onSave={handleReorderGames}
               onSaved={() => setCatalogMode(CATALOG_MODE.GRID)}
               onCancel={() => setCatalogMode(CATALOG_MODE.GRID)}
             />
-          ) : (
+          ) : showArchived ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
               {visibleGames.map((game) => (
                 <GamificationCustomCard
@@ -318,58 +323,27 @@ export function GamificationView({ scope = "teacher" }: GamificationViewProps = 
                 />
               ))}
             </div>
+          ) : (
+            <div className="space-y-8">
+              {standaloneGames.length > 0 &&
+                renderGamesSection(
+                  "Para el aula (Desafíos en la app)",
+                  "Estas actividades se muestran en la pestaña Desafíos del aula asignada.",
+                  standaloneGames,
+                  <Users className="w-4 h-4" />,
+                  "bg-emerald-brand/15 text-emerald-brand border-emerald-brand/25"
+                )}
+              {lessonOnlyGames.length > 0 &&
+                renderGamesSection(
+                  "Solo en lecciones",
+                  "Estas actividades aparecen dentro de la lección donde las vinculás, no en Desafíos.",
+                  lessonOnlyGames,
+                  <BookOpen className="w-4 h-4" />,
+                  "bg-amber-500/15 text-amber-300 border-amber-500/25"
+                )}
+            </div>
           )}
         </div>
-      )}
-
-      {/* Pestaña: Plantillas de Demostración del Catálogo */}
-      {showArchetypes && (
-        <div className="space-y-3 pt-2">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold text-white">
-                Plantillas & Arquetipos Base de Demostración
-              </h3>
-              <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                Demo
-              </span>
-            </div>
-            <span className="text-xs text-slate-subtle">
-              Modelos listos para derivar y personalizar con vocabulario real
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {baseGames.map((game) => (
-              <GamificationArchetypeCard
-                key={game.id}
-                game={game}
-                onPlayTest={(g) => setActiveSandboxGame(g)}
-                onCreateDerived={(arch) => handleOpenCreate(arch)}
-              />
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Calibrador SuperMemo (SM-2) */}
-      {showSimulator && (
-        <div className="pt-2">
-          <SupermemoSimulator
-            initialConfig={reviewCalibration}
-            onSaveConfig={async (ease_factor, quality, repetitions) => {
-              const res = await saveReviewCalibrationApi({ ease_factor, quality, repetitions });
-              if (res.error || !res.data) {
-                triggerToast(res.error || "No se pudo guardar la calibración pedagógica.");
-                return false;
-              }
-              setReviewCalibration(res.data);
-              triggerToast("¡Parámetros pedagógicos calibrados y guardados en el servidor!");
-              return true;
-            }}
-          />
-        </div>
-      )}
 
       {/* Modal de Sandbox Jugable */}
       {activeSandboxGame && (

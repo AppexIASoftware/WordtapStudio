@@ -1,9 +1,13 @@
 "use client";
 
-import { Plus, Sparkles, Gamepad2, Brain, CheckCircle2, Users, BookOpen, Globe2 } from "lucide-react";
+import { Plus, Sparkles, Gamepad2, CheckCircle2, Users, BookOpen, Globe2 } from "lucide-react";
 
 interface GamificationHeaderProps {
   customGamesCount: number;
+  /** Active standalone games shown in classroom Desafíos. Teacher scope only. */
+  standaloneCount?: number;
+  /** Active lesson-only games. Teacher scope only. */
+  lessonOnlyCount?: number;
   onNewGame?: () => void;
   /** Modo de la vista: el docente gestiona sus actividades, el admin supervisa el catálogo completo. */
   scope?: "teacher" | "admin";
@@ -22,6 +26,8 @@ interface GamificationHeaderProps {
 
 export function GamificationHeader({
   customGamesCount,
+  standaloneCount,
+  lessonOnlyCount,
   onNewGame,
   scope = "teacher",
   teachersCount = 0,
@@ -46,7 +52,7 @@ export function GamificationHeader({
           <p className="text-sm text-slate-muted mt-1">
             {isAdmin
               ? "Revisa las dinámicas lúdicas que los docentes crearon sobre cursos, bóveda de contenidos y vocabulario propio, y pruébalas en el simulador antes de habilitarlas en el aula."
-              : "Diseña actividades lúdicas personalizadas derivadas de modelos base, vincula vocabulario real de cursos o bóveda y calibra la repetición espaciada."}
+              : "Diseña actividades lúdicas personalizadas, vincula vocabulario real de cursos o bóveda y ordénalas como se verán en la app."}
           </p>
         </div>
 
@@ -128,20 +134,7 @@ export function GamificationHeader({
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="p-4 rounded-2xl bg-card border border-border-default space-y-1">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono uppercase text-slate-subtle">
-                Plantillas Base
-              </span>
-              <span className="text-[9px] font-mono font-bold px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                Demo
-              </span>
-            </div>
-            <p className="text-xl font-bold font-mono text-white">12 Modelos</p>
-            <span className="text-[11px] text-slate-muted block">Arquetipos oficiales</span>
-          </div>
-
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           <div className="p-4 rounded-2xl bg-card border border-border-default space-y-1">
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-mono uppercase text-slate-subtle flex items-center gap-1">
@@ -160,24 +153,24 @@ export function GamificationHeader({
 
           <div className="p-4 rounded-2xl bg-card border border-border-default space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono uppercase text-slate-subtle">
-                Habilitados en App
+              <span className="text-[10px] font-mono uppercase text-slate-subtle flex items-center gap-1">
+                <Users className="w-3 h-3 text-mint-brand" />
+                Para el Aula
               </span>
-              <Gamepad2 className="w-3.5 h-3.5 text-emerald-brand" />
             </div>
-            <p className="text-xl font-bold font-mono text-emerald-brand">2 Activos</p>
-            <span className="text-[11px] text-slate-muted block">WordMatch y Memory</span>
+            <p className="text-xl font-bold font-mono text-white">{standaloneCount ?? 0}</p>
+            <span className="text-[11px] text-slate-muted block">Visibles en Desafíos de la app</span>
           </div>
 
           <div className="p-4 rounded-2xl bg-card border border-border-default space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono uppercase text-slate-subtle">
-                Modelo de Repaso
+              <span className="text-[10px] font-mono uppercase text-slate-subtle flex items-center gap-1">
+                <BookOpen className="w-3 h-3 text-amber-300" />
+                Solo en Lecciones
               </span>
-              <Brain className="w-3.5 h-3.5 text-amber-300" />
             </div>
-            <p className="text-xl font-bold font-mono text-amber-300">Repaso</p>
-            <span className="text-[11px] text-slate-muted block">Calibración del motor activa</span>
+            <p className="text-xl font-bold font-mono text-white">{lessonOnlyCount ?? 0}</p>
+            <span className="text-[11px] text-slate-muted block">Dentro de la lección vinculada</span>
           </div>
         </div>
       )}

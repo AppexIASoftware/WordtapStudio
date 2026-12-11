@@ -52,7 +52,7 @@ function GlobalGameCard({ game, orderPosition, onPlayTest, onEdit, onDelete, onR
   const isInUse = usageCount > 0;
 
   return (
-    <div className="p-4 rounded-2xl bg-card border border-mint-brand/30 space-y-3 shadow-sm hover:border-mint-brand/60 transition-all flex flex-col justify-between relative overflow-hidden group">
+    <div className="h-full p-4 rounded-2xl bg-card border border-mint-brand/30 space-y-3 shadow-sm hover:border-mint-brand/60 transition-all flex flex-col justify-between relative overflow-hidden group">
       <div className="absolute top-0 right-0 w-24 h-24 bg-mint-brand/5 rounded-bl-full pointer-events-none" />
 
       <div className="space-y-2">

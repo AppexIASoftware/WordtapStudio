@@ -1,11 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { useTeacherCatalog } from "../hooks/use-teacher-catalog";
 import { CatalogHeader } from "../components/catalog/catalog-header";
 import { CoursesTable } from "../components/catalog/courses-table";
-import { CourseOrderList } from "../components/catalog/order-list";
-import { CatalogModeToggle, CATALOG_MODE, type CatalogMode } from "@/components/ui/catalog-mode-toggle";
 import { NewCourseModal } from "../components/new-course-modal";
 import { EditCourseModal } from "../components/edit-course-modal";
 import { PricingModal } from "../components/builder/pricing-modal";
@@ -13,7 +10,6 @@ import { ToastNotification } from "@/components/ui/toast-notification";
 
 export function TeacherCoursesCatalogView() {
   const catalog = useTeacherCatalog();
-  const [catalogMode, setCatalogMode] = useState<CatalogMode>(CATALOG_MODE.GRID);
   const editing = catalog.editingDetailsCourse;
 
   return (
@@ -35,24 +31,7 @@ export function TeacherCoursesCatalogView() {
         onStatusChange={catalog.setSelectedStatus}
         onOpenNewCourseModal={() => catalog.setShowNewCourseModal(true)}
       />
-      {catalog.selectedStatus === "published" && (
-        <CatalogModeToggle
-          mode={catalogMode}
-          onModeChange={setCatalogMode}
-          ariaLabel="Vista de mis cursos"
-        />
-      )}
-      {catalogMode === CATALOG_MODE.ORDER && catalog.selectedStatus === "published" ? (
-        <CourseOrderList
-          courses={catalog.courses.filter((c) => c.status === "published")}
-          publishedEntityLabel="cursos publicados tuyos"
-          orderRuleNote="En el aula: el alumno verá primero el curso que ya compró o al que tiene acceso; el resto seguirá el orden que definas acá."
-          onSave={catalog.handleReorderCourses}
-          onSaved={() => setCatalogMode(CATALOG_MODE.GRID)}
-          onCancel={() => setCatalogMode(CATALOG_MODE.GRID)}
-        />
-      ) : (
-        <CoursesTable
+      <CoursesTable
         scope="teacher"
         selectedStatus={catalog.selectedStatus}
         selectedLevel={catalog.selectedLevel}
@@ -65,9 +44,7 @@ export function TeacherCoursesCatalogView() {
         onCreate={() => catalog.setShowNewCourseModal(true)}
         onEditDetails={catalog.setEditingDetailsCourse}
         onEditPricing={catalog.setEditingPricingCourse}
-        orderPositionById={catalog.catalogOrderById}
-        />
-      )}
+      />
       <NewCourseModal
         isOpen={catalog.showNewCourseModal}
         isAdmin={false}
@@ -109,7 +86,7 @@ export function TeacherCoursesCatalogView() {
           }}
           isAdmin={false}
           canCreateCategory={true}
-          canEditSortOrder={true}
+          canEditSortOrder={false}
           occupiedOrders={catalog.courses.map((c) => ({
             courseId: c.id,
             title: c.title,

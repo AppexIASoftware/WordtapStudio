@@ -63,7 +63,7 @@ export function AdminCoursesCatalogView({ basePath = "/admin/courses" }: AdminCo
       {catalogMode === CATALOG_MODE.ORDER && catalog.activeTab === "platform" && catalog.selectedStatus === "published" ? (
         <CourseOrderList
           courses={catalog.platformCourses.filter((c) => c.status === "published")}
-          orderRuleNote="En la app: primero se verán los cursos ya terminados (100%), luego los que están en progreso y al final los sin empezar; dentro de cada grupo se respeta el orden que definas acá."
+          orderRuleNote="En la app: primero se verán los cursos ya terminados (100%), luego los que están en progreso y al final los sin empezar; dentro de cada grupo se respeta el orden que definas acá. En las aulas, cada docente define su propio orden al editar el aula, y la app aplica la misma regla de progreso por alumno sobre ese orden."
           onSave={catalog.handleReorderCourses}
           onSaved={() => setCatalogMode(CATALOG_MODE.GRID)}
           onCancel={() => setCatalogMode(CATALOG_MODE.GRID)}

@@ -95,11 +95,6 @@ export function reorderCoursesApi(payload: ReorderCoursesPayload): Promise<Reord
   return reorderCoursesAt("/admin/courses/reorder", payload);
 }
 
-// POST /api/v1/teacher/courses/reorder
-export function reorderTeacherCoursesApi(payload: ReorderCoursesPayload): Promise<ReorderCoursesResponse> {
-  return reorderCoursesAt("/teacher/courses/reorder", payload);
-}
-
 // POST /api/v1/courses/:id/submit-review
 export async function submitCourseReviewApi(
   id: string,

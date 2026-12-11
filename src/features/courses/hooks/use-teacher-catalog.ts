@@ -8,12 +8,10 @@ import {
   getTeacherCourseReviewsApi,
   updateCourseApi,
   deleteCourseApi,
-  reorderTeacherCoursesApi,
   ApiCourse,
-  ReorderCourseItemPayload,
 } from "@/services/api";
 import { Course } from "@/features/courses/types";
-import { buildCatalogOrderById, byAppCatalogOrder } from "../utils/catalog-order";
+import { byAppCatalogOrder } from "../utils/catalog-order";
 import { useUrlParam } from "@/hooks/use-url-params";
 
 const STATUS_OPTIONS = ["", "published", "draft", "in_review"] as const;
@@ -118,8 +116,6 @@ export function useTeacherCatalog() {
     }).sort(byAppCatalogOrder);
   }, [courses, selectedStatus, selectedLevel, searchQuery]);
 
-  const catalogOrderById = useMemo(() => buildCatalogOrderById(courses), [courses]);
-
   const handleCourseCreated = (newApiCourse: ApiCourse) => {
     triggerToast(`¡Curso "${newApiCourse.title}" creado con éxito!`);
     queryClient.invalidateQueries({ queryKey: ["teacher", "courses"] });
@@ -181,15 +177,6 @@ export function useTeacherCatalog() {
     setEditingDetailsCourse(null);
   };
 
-  const handleReorderCourses = async (items: ReorderCourseItemPayload[]) => {
-    const res = await reorderTeacherCoursesApi({ items });
-    if (res.error || !res.data) {
-      throw new Error(res.error || "La API no confirmó el nuevo orden de tus cursos");
-    }
-    queryClient.invalidateQueries({ queryKey: ["teacher", "courses"] });
-    triggerToast("Orden de tus cursos actualizado");
-  };
-
   const handleDeleteCourse = async () => {
     if (!editingDetailsCourse) throw new Error("No hay un curso seleccionado para eliminar.");
     const res = await deleteCourseApi(editingDetailsCourse.id);
@@ -241,12 +228,10 @@ export function useTeacherCatalog() {
     inReviewCount,
     draftCount,
     filteredCourses,
-    catalogOrderById,
     selectedCourseForModal,
     handleCourseCreated,
     handleSavePrice,
     handleSaveCourseDetails,
-    handleReorderCourses,
     handleDeleteCourse,
   };
 }

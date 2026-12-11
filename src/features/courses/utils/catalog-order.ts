@@ -1,10 +1,6 @@
 import type { ApiCourse } from "@/services/api";
 
-/**
- * Single owner of the public catalog ordering semantics in Studio.
- * Mirrors WordtapAPI FindPublished: free courses first, then paid, then
- * subscription, each by sort_order ascending and created_at ascending.
- */
+// Single owner of Studio catalog ordering (mirrors API FindPublished).
 export const CATALOG_ORDER_GROUPS = [
   { tier: "free", label: "Cursos gratuitos" },
   { tier: "course", label: "Cursos de pago único" },

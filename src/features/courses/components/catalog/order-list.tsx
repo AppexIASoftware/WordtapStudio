@@ -103,8 +103,7 @@ export function CourseOrderList({
       setShowSaveConfirm(false);
       onSaved();
     } catch (err: unknown) {
-      // The confirmation modal stays open with the error inside it; the
-      // dragged order is only discarded when the admin closes it.
+      // Keep the modal open on error; discard only when it is closed.
       setSaveError(
         err instanceof Error ? err.message : "No se pudo guardar el nuevo orden. Revisá la conexión e intentá de nuevo."
       );
@@ -151,11 +150,7 @@ export function CourseOrderList({
         <p className="text-xs text-slate-muted">
           Arrastrá cada curso dentro de su grupo con la manito. Los gratuitos siempre van antes que los de pago, y estos antes que los de la Suscripción Pro. Cuando termines, guardá el orden.
         </p>
-        {orderRuleNote && (
-          <p className="text-xs text-slate-muted">
-            <span className="font-bold text-slate-300">En el aula:</span> {orderRuleNote}
-          </p>
-        )}
+        {orderRuleNote && <p className="text-xs text-slate-muted">{orderRuleNote}</p>}
       </div>
 
       <DragDropProvider

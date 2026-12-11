@@ -15,10 +15,7 @@ interface SortOrderValidationInput {
   accessTier: string;
 }
 
-/**
- * Parses the typed catalog position and, when enabled, checks it against the
- * occupied numbers of the same access-tier group.
- */
+// Parses the position and checks it against occupied numbers in its tier group.
 export function resolveSortOrderValidation({
   enabled,
   value,

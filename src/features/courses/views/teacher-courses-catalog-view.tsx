@@ -46,6 +46,7 @@ export function TeacherCoursesCatalogView() {
         <CourseOrderList
           courses={catalog.courses.filter((c) => c.status === "published")}
           publishedEntityLabel="cursos publicados tuyos"
+          orderRuleNote="el alumno verá primero el curso que ya compró o al que tiene acceso; el resto seguirá el orden que definas acá."
           onSave={catalog.handleReorderCourses}
           onSaved={() => setCatalogMode(CATALOG_MODE.GRID)}
           onCancel={() => setCatalogMode(CATALOG_MODE.GRID)}

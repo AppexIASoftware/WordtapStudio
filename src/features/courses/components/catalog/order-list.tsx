@@ -62,6 +62,7 @@ function SortableCourseRow({ course, index, groupId, disabled }: SortableCourseR
 interface CourseOrderListProps {
   courses: ApiCourse[];
   publishedEntityLabel?: string;
+  orderRuleNote?: string;
   onSave: (items: ReorderCourseItemPayload[]) => Promise<void>;
   onSaved: () => void;
   onCancel: () => void;
@@ -70,6 +71,7 @@ interface CourseOrderListProps {
 export function CourseOrderList({
   courses,
   publishedEntityLabel = "cursos publicados de plataforma",
+  orderRuleNote,
   onSave,
   onSaved,
   onCancel,
@@ -149,6 +151,11 @@ export function CourseOrderList({
         <p className="text-xs text-slate-muted">
           Arrastrá cada curso dentro de su grupo con la manito. Los gratuitos siempre van antes que los de pago, y estos antes que los de la Suscripción Pro. Cuando termines, guardá el orden.
         </p>
+        {orderRuleNote && (
+          <p className="text-xs text-slate-muted">
+            <span className="font-bold text-slate-300">En el aula:</span> {orderRuleNote}
+          </p>
+        )}
       </div>
 
       <DragDropProvider

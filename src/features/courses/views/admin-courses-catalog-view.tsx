@@ -53,14 +53,14 @@ export function AdminCoursesCatalogView({ basePath = "/admin/courses" }: AdminCo
         platformCount={catalog.platformCourses.length}
         teacherCount={catalog.teacherCourses.length}
       />
-      {catalog.activeTab === "platform" && (
+      {catalog.activeTab === "platform" && catalog.selectedStatus === "published" && (
         <CatalogModeToggle
           mode={catalogMode}
           onModeChange={setCatalogMode}
           ariaLabel="Vista del catálogo de plataforma"
         />
       )}
-      {catalogMode === CATALOG_MODE.ORDER && catalog.activeTab === "platform" ? (
+      {catalogMode === CATALOG_MODE.ORDER && catalog.activeTab === "platform" && catalog.selectedStatus === "published" ? (
         <CourseOrderList
           courses={catalog.platformCourses.filter((c) => c.status === "published")}
           onSave={catalog.handleReorderCourses}

@@ -35,12 +35,14 @@ export function TeacherCoursesCatalogView() {
         onStatusChange={catalog.setSelectedStatus}
         onOpenNewCourseModal={() => catalog.setShowNewCourseModal(true)}
       />
-      <CatalogModeToggle
-        mode={catalogMode}
-        onModeChange={setCatalogMode}
-        ariaLabel="Vista de mis cursos"
-      />
-      {catalogMode === CATALOG_MODE.ORDER ? (
+      {catalog.selectedStatus === "published" && (
+        <CatalogModeToggle
+          mode={catalogMode}
+          onModeChange={setCatalogMode}
+          ariaLabel="Vista de mis cursos"
+        />
+      )}
+      {catalogMode === CATALOG_MODE.ORDER && catalog.selectedStatus === "published" ? (
         <CourseOrderList
           courses={catalog.courses.filter((c) => c.status === "published")}
           publishedEntityLabel="cursos publicados tuyos"

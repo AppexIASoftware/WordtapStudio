@@ -9,6 +9,7 @@ import { SortOrderField, resolveSortOrderValidation, type OccupiedOrder } from "
 import { NewCategoryModal } from "@/features/vault/components/new-category-modal";
 import { CategoryCombobox } from "@/features/vault/components/category-combobox";
 import { ConfirmActionModal, CONFIRM_ACTION_VARIANT } from "@/components/ui/confirm-action-modal";
+import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
 
 interface EditCourseModalProps {
   isOpen: boolean;
@@ -318,8 +319,8 @@ export function EditCourseModal({
                 <label className="text-[11px] font-mono text-slate-subtle block mb-1">
                   Descripción &amp; Objetivo Pedagógico
                 </label>
-                <textarea
-                  rows={2}
+                <AutoResizeTextarea
+                  minHeight={52}
                   placeholder="Breve resumen de las competencias que desarrollará el estudiante..."
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}

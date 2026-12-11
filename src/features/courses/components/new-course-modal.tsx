@@ -6,6 +6,7 @@ import { createCourseApi, getVaultCategoriesApi, ApiCourse, ApiVaultCategory, Cr
 import { NewCategoryModal } from "@/features/vault/components/new-category-modal";
 import { CategoryCombobox } from "@/features/vault/components/category-combobox";
 import { PricingTierFields, CourseAccessTier, MIN_TEACHER_COURSE_PRICE } from "./pricing-tier-fields";
+import { AutoResizeTextarea } from "@/components/ui/auto-resize-textarea";
 
 interface NewCourseModalProps {
   isOpen: boolean;
@@ -203,8 +204,8 @@ export function NewCourseModal({
                 <label className="text-[11px] font-mono text-slate-subtle block mb-1">
                   Descripción &amp; Objetivo Pedagógico
                 </label>
-                <textarea
-                  rows={2}
+                <AutoResizeTextarea
+                  minHeight={52}
                   placeholder="Breve resumen de las competencias que desarrollará el estudiante..."
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}

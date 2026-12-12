@@ -68,6 +68,7 @@ export function BuilderHeader({
   const isApproved = isPublished || currentCourse?.reviewStatus === "approved";
   const isChangesRequested = currentCourse?.reviewStatus === "changes_requested";
   const isInReview = currentCourse?.reviewStatus === "pending" || (!isChangesRequested && !isApproved && currentCourse?.status === "in_review");
+  const hasPendingDraft = Boolean(currentCourse?.hasPendingDraft) && isPublished;
 
   return (
     <div className="h-13 border-b border-border-default bg-card px-3 md:px-4 flex items-center justify-between flex-shrink-0 gap-2 text-xs">
@@ -251,6 +252,26 @@ export function BuilderHeader({
                 <span>Publicar Curso</span>
               </button>
             )
+          ) : isInReview ? (
+            <button
+              type="button"
+              disabled
+              className="px-3 py-1.5 rounded-lg font-bold text-xs flex items-center gap-1.5 bg-blue-500/20 text-blue-300 border border-blue-500/30 cursor-not-allowed"
+              title="Tus cambios están siendo revisados. El curso publicado sigue activo para los alumnos hasta la aprobación."
+            >
+              <CheckCircle2 className="w-3 h-3" />
+              <span>{hasPendingDraft ? "Cambios en Revisión" : "En Revisión"}</span>
+            </button>
+          ) : hasPendingDraft ? (
+            <button
+              type="button"
+              onClick={onSubmitReview}
+              className="px-3 py-1.5 rounded-lg font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer bg-amber-500 text-canvas hover:bg-amber-400 font-extrabold shadow-sm"
+              title="Enviar los cambios de contenido al administrador. Lo publicado sigue visible hasta que apruebe."
+            >
+              <CheckCircle2 className="w-3 h-3" />
+              <span>Enviar cambios a revisión</span>
+            </button>
           ) : isApproved ? (
             <span className="px-2.5 py-1.5 rounded-lg font-bold text-xs flex items-center gap-1.5 bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
               <CheckCircle2 className="w-3 h-3 text-emerald-400" />

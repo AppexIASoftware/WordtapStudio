@@ -22,6 +22,7 @@ interface LessonGamesTabProps {
   isAdmin?: boolean;
   readOnlyReason: string | null;
   onToast: (message: string) => void;
+  onContentChanged?: () => void;
 }
 
 export function LessonGamesTab({
@@ -35,6 +36,7 @@ export function LessonGamesTab({
   isAdmin = false,
   readOnlyReason,
   onToast,
+  onContentChanged,
 }: LessonGamesTabProps) {
   const [isDesigning, setIsDesigning] = useState(false);
   const [editingGame, setEditingGame] = useState<LessonGameDTO | null>(null);
@@ -55,6 +57,7 @@ export function LessonGamesTab({
     enabled: Boolean(lessonId),
     includeMine,
     onToast,
+    onContentChanged,
   });
   const [pendingUnlinkGame, setPendingUnlinkGame] = useState<LessonGameDTO | null>(null);
 

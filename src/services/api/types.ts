@@ -48,6 +48,7 @@ export interface ApiCourse {
   created_at: string;
   updated_at: string;
   lessons?: ApiLesson[];
+  has_pending_draft?: boolean;
 }
 
 export interface CreateCoursePayload {

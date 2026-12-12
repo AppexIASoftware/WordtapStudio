@@ -90,6 +90,7 @@ export function useBuilderLoader({
             ownerType: c.owner_type,
             reviewStatus:
               (revStatus as Course["reviewStatus"]) || (c.status === "in_review" ? "pending" : undefined),
+            hasPendingDraft: Boolean(c.has_pending_draft),
             feedbackNotes: feedback || undefined,
             reviewerName: reviewer || undefined,
             lessons: courseLessons,

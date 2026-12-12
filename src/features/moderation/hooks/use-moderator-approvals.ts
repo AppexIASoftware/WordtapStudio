@@ -10,6 +10,7 @@ import {
   ApiCourseReviewRequest,
 } from "@/services/api";
 import { ModeratorPR } from "@/features/moderation/types";
+import { describeDiffChange } from "@/features/moderation/utils/diff-inspector";
 import { belongsToReviewTab, latestReviewIds, type ReviewTab } from "./review-selection";
 
 function formatApprovalDiffText(text: string): string {
@@ -43,11 +44,16 @@ function mapApiToModeratorPr(req: ApiCourseReviewRequest): ModeratorPR {
     try {
       const parsed = JSON.parse(req.diff_summary);
       if (parsed && Array.isArray(parsed.fields_changed)) {
-        diffItems = parsed.fields_changed.map((f: string) => ({
-          field: "Modificación",
-          original: "Versión anterior",
-          proposed: formatApprovalDiffText(f),
-        }));
+        diffItems = parsed.fields_changed.map((f: string) => {
+          const described = describeDiffChange(formatApprovalDiffText(f));
+          return {
+            field: described.title,
+            original: described.detail ?? "Versión anterior",
+            proposed: described.title,
+            kind: described.kind,
+            lesson: described.lesson,
+          };
+        });
       }
     } catch {
       // Non-JSON fallback
@@ -239,6 +245,8 @@ export function useModeratorApprovals(options?: { isAdmin?: boolean }) {
     triggerToast(`¡Curso "${activePr.title}" aprobado y publicado en App Móvil!`);
     queryClient.invalidateQueries({ queryKey: ["teacher", "courses"] });
     queryClient.invalidateQueries({ queryKey: ["admin", "courses"] });
+    queryClient.invalidateQueries({ queryKey: ["admin", "nav", "reviews-count"] });
+    queryClient.invalidateQueries({ queryKey: ["moderator", "nav", "reviews-count"] });
     void refreshReviews();
   };
 
@@ -271,6 +279,8 @@ export function useModeratorApprovals(options?: { isAdmin?: boolean }) {
     triggerToast("Correcciones solicitadas y feedback pedagógico enviado al docente");
     queryClient.invalidateQueries({ queryKey: ["teacher", "courses"] });
     queryClient.invalidateQueries({ queryKey: ["admin", "courses"] });
+    queryClient.invalidateQueries({ queryKey: ["admin", "nav", "reviews-count"] });
+    queryClient.invalidateQueries({ queryKey: ["moderator", "nav", "reviews-count"] });
     void refreshReviews();
   };
 
@@ -301,6 +311,8 @@ export function useModeratorApprovals(options?: { isAdmin?: boolean }) {
     setShowRejectModal(false);
     setActiveTab("my");
     triggerToast("Curso rechazado y feedback pedagógico enviado al docente");
+    queryClient.invalidateQueries({ queryKey: ["admin", "nav", "reviews-count"] });
+    queryClient.invalidateQueries({ queryKey: ["moderator", "nav", "reviews-count"] });
     void refreshReviews();
   };
 
@@ -329,6 +341,8 @@ export function useModeratorApprovals(options?: { isAdmin?: boolean }) {
 
     queryClient.invalidateQueries({ queryKey: ["courses"] });
     queryClient.invalidateQueries({ queryKey: ["teacher-courses"] });
+    queryClient.invalidateQueries({ queryKey: ["admin", "nav", "reviews-count"] });
+    queryClient.invalidateQueries({ queryKey: ["moderator", "nav", "reviews-count"] });
     await refreshReviews();
     if (res.data.request?.id) {
       setSelectedPrId(res.data.request.id);

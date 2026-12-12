@@ -58,6 +58,11 @@ export function useCardEditor(
     onUnavailable: (text) => triggerToast("Pronunciando: " + text),
   });
 
+  // Saving content of a published course creates unpublished changes: flag
+  // them immediately so the header offers "Enviar cambios a revisión".
+  const withPendingDraftFlag = (course: Course): Course =>
+    course.status === "published" ? { ...course, hasPendingDraft: true } : course;
+
   const handleSaveStep = async () => {
     if (!currentLesson) {
       triggerToast("Seleccioná una lección antes de guardar la tarjeta.");
@@ -88,7 +93,7 @@ export function useCardEditor(
       setCourses((prev) => ({
         ...prev,
         [currentCourseId]: {
-          ...prev[currentCourseId],
+          ...withPendingDraftFlag(prev[currentCourseId]),
           lessons: prev[currentCourseId].lessons.map((lesson) => {
             if (lesson.id !== currentLesson.id) return lesson;
             const exists = lesson.items.some(
@@ -127,7 +132,7 @@ export function useCardEditor(
       setCourses((prev) => ({
         ...prev,
         [currentCourseId]: {
-          ...prev[currentCourseId],
+          ...withPendingDraftFlag(prev[currentCourseId]),
           lessons: prev[currentCourseId].lessons.map((lesson) =>
             lesson.id === currentLesson.id ? { ...lesson, items: remaining } : lesson
           ),
@@ -167,7 +172,7 @@ export function useCardEditor(
     setCourses((prev) => ({
       ...prev,
       [currentCourseId]: {
-        ...prev[currentCourseId],
+        ...withPendingDraftFlag(prev[currentCourseId]),
         lessons: prev[currentCourseId].lessons.map((lesson) =>
           lesson.id === currentLesson.id
             ? { ...lesson, items: [...lesson.items, optimisticStep] }
@@ -199,7 +204,7 @@ export function useCardEditor(
       setCourses((prev) => ({
         ...prev,
         [currentCourseId]: {
-          ...prev[currentCourseId],
+          ...withPendingDraftFlag(prev[currentCourseId]),
           lessons: prev[currentCourseId].lessons.map((lesson) =>
             lesson.id === currentLesson.id
               ? {

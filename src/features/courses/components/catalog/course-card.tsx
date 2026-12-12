@@ -227,6 +227,15 @@ export function CourseCard({
               <span>Borrador</span>
             </span>
           )}
+          {course.has_pending_draft && (
+            <span
+              className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 font-mono text-[9px] font-semibold"
+              title="Tenés cambios sin publicar: el curso sigue visible tal cual está mientras el administrador los revisa"
+            >
+              <AlertTriangle className="w-2.5 h-2.5 text-amber-400" />
+              <span>Cambios pendientes</span>
+            </span>
+          )}
         </div>
       </div>
 

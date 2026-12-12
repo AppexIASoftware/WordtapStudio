@@ -14,6 +14,8 @@ interface UseBuilderReviewsProps {
   setCourses: Dispatch<SetStateAction<Record<string, Course>>>;
   setIsLoading: Dispatch<SetStateAction<boolean>>;
   triggerToast: (msg: string) => void;
+  /** Reloads authoritative course content after a withdrawal discards a draft clone. */
+  onWithdrawn?: () => void;
 }
 
 /** Hook que gestiona las solicitudes de aprobacion y retiro de revisiones para cursos. */
@@ -24,6 +26,7 @@ export function useBuilderReviews({
   setCourses,
   setIsLoading,
   triggerToast,
+  onWithdrawn,
 }: UseBuilderReviewsProps) {
   const handleSubmitReview = async (changeSummary?: string) => {
     if (!currentCourse) return;
@@ -57,6 +60,7 @@ export function useBuilderReviews({
         status: res.data?.status || "in_review",
         reviewStatus: "pending",
         feedbackNotes: undefined,
+        hasPendingDraft: prev[currentCourseId]?.hasPendingDraft ?? currentCourse.hasPendingDraft,
       },
     }));
 
@@ -76,18 +80,30 @@ export function useBuilderReviews({
       triggerToast(result.error || "No se pudo retirar la solicitud.");
       return;
     }
-    setCourses((prev) => ({
-      ...prev,
-      [currentCourseId]: {
-        ...prev[currentCourseId],
-        status: "draft",
-        reviewStatus: undefined,
-        feedbackNotes: undefined,
-      },
-    }));
+    setCourses((prev) => {
+      const previous = prev[currentCourseId];
+      const wasPublishedCourse = previous?.status === "published";
+      return {
+        ...prev,
+        [currentCourseId]: {
+          ...previous,
+          // Withdrawing a draft-clone review discards the unpublished changes
+          // and keeps the published course live; a plain draft goes back to draft.
+          status: wasPublishedCourse ? "published" : "draft",
+          reviewStatus: undefined,
+          feedbackNotes: undefined,
+          hasPendingDraft: false,
+        },
+      };
+    });
     setIsLoading(false);
+    // The discarded clone's lessons vanish server-side; reload so the builder
+    // never keeps editing dead draft lesson IDs from local state.
+    onWithdrawn?.();
     triggerToast(
-      `Solicitud retirada. El curso "${currentCourse.title}" volvió a borrador para edición.`
+      currentCourse.status === "published"
+        ? `Solicitud retirada. Los cambios pendientes de "${currentCourse.title}" se descartaron; lo publicado sigue activo.`
+        : `Solicitud retirada. El curso "${currentCourse.title}" volvió a borrador para edición.`
     );
   };
 

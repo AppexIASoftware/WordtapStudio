@@ -95,7 +95,9 @@ export function SubmitReviewModal({
               className="w-full px-3.5 py-2.5 bg-canvas border border-border-default rounded-xl text-white text-xs focus:border-emerald-brand outline-none resize-none leading-relaxed"
             />
             <p className="text-[11px] text-slate-muted">
-              {isResubmission
+              {course.hasPendingDraft
+                ? "Tus cambios se enviarán al administrador para su aprobación. Mientras tanto, el curso publicado sigue activo para los alumnos tal como está hoy; lo nuevo se publica recién cuando se apruebe."
+                : isResubmission
                 ? "Este resumen se registrará en la auditoría del revisor para que pueda validar tus cambios rápidamente."
                 : "Se enviará al equipo de moderación para iniciar la evaluación pedagógica."}
             </p>

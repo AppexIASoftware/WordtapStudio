@@ -125,7 +125,21 @@ export function useCourseBuilder(
     setCourses,
     setIsLoading,
     triggerToast,
+    onWithdrawn: loadCoursesData,
   });
+
+  // Content mutations living outside the card/lesson hooks (lesson games)
+  // report success here so published courses instantly flag pending changes.
+  const handleContentChanged = useCallback(() => {
+    setCourses((prev) => {
+      const course = prev[currentCourseId];
+      if (!course || course.status !== "published" || course.hasPendingDraft) return prev;
+      return {
+        ...prev,
+        [currentCourseId]: { ...course, hasPendingDraft: true },
+      };
+    });
+  }, [currentCourseId, setCourses]);
 
   const isAdmin = options?.scope === "admin";
 
@@ -176,6 +190,7 @@ export function useCourseBuilder(
     handleSelectLesson,
     handleSubmitReview,
     handleWithdrawReview,
+    handleContentChanged,
     handleAdminPublish,
     handleRefreshCourses: loadCoursesData,
     handleEditCourse,

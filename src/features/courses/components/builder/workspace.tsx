@@ -82,6 +82,7 @@ interface CourseBuilderWorkspaceProps {
   onCopyExport: () => void;
   onRefresh?: () => void;
   onWithdrawReview?: () => void;
+  onContentChanged?: () => void;
 }
 
 export function CourseBuilderWorkspace(props: CourseBuilderWorkspaceProps) {
@@ -301,6 +302,7 @@ export function CourseBuilderWorkspace(props: CourseBuilderWorkspaceProps) {
                   isAdmin={props.isAdmin}
                   readOnlyReason={readOnlyReason}
                   onToast={props.onToast}
+                  onContentChanged={props.onContentChanged}
                 />
               )}
               {activeCanvasTab === CANVAS_TAB.JOURNEY && currentCourse && (

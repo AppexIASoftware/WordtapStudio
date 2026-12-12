@@ -88,6 +88,8 @@ export function useCourseCrud({
             ? "course"
             : "free",
         status: res.data!.status,
+        hasPendingDraft:
+          Boolean(res.data!.has_pending_draft) || prev[currentCourseId]?.hasPendingDraft,
         sortOrder: res.data!.sort_order,
       },
     }));
@@ -133,6 +135,10 @@ export function useCourseCrud({
       ...prev,
       [currentCourseId]: {
         ...prev[currentCourseId],
+        hasPendingDraft:
+          prev[currentCourseId]?.status === "published"
+            ? true
+            : prev[currentCourseId]?.hasPendingDraft,
         lessons: prev[currentCourseId].lessons.map((lesson) =>
           lesson.id === lessonId
             ? {
@@ -164,6 +170,7 @@ export function useCourseCrud({
       ...prev,
       [currentCourseId]: {
         ...course,
+        hasPendingDraft: course.status === "published" ? true : course.hasPendingDraft,
         lessons: remainingLessons,
       },
     }));
@@ -179,6 +186,7 @@ export function useCourseCrud({
       const updated = { ...prev };
       const course = { ...updated[currentCourseId] };
       if (!course) return prev;
+      if (course.status === "published") course.hasPendingDraft = true;
       course.lessons = [...course.lessons, newLesson];
       updated[currentCourseId] = course;
       return updated;
@@ -204,6 +212,11 @@ export function useCourseCrud({
       ...prev,
       [currentCourseId]: {
         ...prev[currentCourseId],
+        hasPendingDraft:
+          Boolean(res.data!.has_pending_draft) ||
+          (prev[currentCourseId]?.status === "published"
+            ? true
+            : prev[currentCourseId]?.hasPendingDraft),
         price: finalTier === "subscription" ? 0 : newPrice,
         tier: finalTier,
       },

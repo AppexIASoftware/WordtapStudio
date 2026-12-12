@@ -17,6 +17,7 @@ interface UseLessonGamesOptions {
   enabled: boolean;
   includeMine: boolean;
   onToast: (message: string) => void;
+  onContentChanged?: () => void;
 }
 
 /**
@@ -28,6 +29,7 @@ export function useLessonGames({
   enabled,
   includeMine,
   onToast,
+  onContentChanged,
 }: UseLessonGamesOptions) {
   const [linkedGames, setLinkedGames] = useState<LessonGameDTO[]>([]);
   const [mine, setMine] = useState<TeacherGameDTO[]>([]);
@@ -114,12 +116,13 @@ export function useLessonGames({
           return;
         }
         onToast(successMessage);
+        onContentChanged?.();
         await load();
       } finally {
         setBusyGameId(null);
       }
     },
-    [load, onToast]
+    [load, onToast, onContentChanged]
   );
 
   const linkGame = useCallback(
@@ -133,12 +136,13 @@ export function useLessonGames({
         }
         // El backend avisa cuando el nivel de la actividad difiere del curso.
         onToast(res.data?.level_warning || "Minijuego vinculado.");
+        onContentChanged?.();
         await load();
       } finally {
         setBusyGameId(null);
       }
     },
-    [lessonId, load, onToast]
+    [lessonId, load, onToast, onContentChanged]
   );
 
   const unlinkGame = useCallback(
@@ -190,12 +194,13 @@ export function useLessonGames({
           return;
         }
 
+        onContentChanged?.();
         await load();
       } finally {
         setBusyGameId(null);
       }
     },
-    [lessonId, linkedGames, load, onToast]
+    [lessonId, linkedGames, load, onToast, onContentChanged]
   );
 
   return {

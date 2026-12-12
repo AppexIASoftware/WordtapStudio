@@ -1,3 +1,5 @@
+import type { DiffChangeKind } from "../utils/diff-inspector";
+
 export interface ApprovalRequest {
   id: string;
   courseId?: string;
@@ -40,6 +42,8 @@ export interface ModeratorPR {
     original: string;
     proposed: string;
     note?: string;
+    kind?: DiffChangeKind;
+    lesson?: string;
   }[];
 }
 

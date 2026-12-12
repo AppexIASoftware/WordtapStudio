@@ -50,6 +50,7 @@ export interface Course {
   sortOrder?: number;
   ownerType?: "platform" | "teacher";
   reviewStatus?: "pending" | "in_review" | "approved" | "changes_requested" | "rejected";
+  hasPendingDraft?: boolean;
   feedbackNotes?: string;
   reviewerName?: string;
   lessons: Lesson[];

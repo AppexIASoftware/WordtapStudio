@@ -1,5 +1,6 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import {
   LayoutDashboard,
   CheckCircle2,
@@ -14,6 +15,7 @@ import {
   Bot,
   ScrollText,
 } from "lucide-react";
+import { getAdminCourseReviewsApi } from "@/services/api";
 import { NavItem } from "./nav-item";
 
 interface AdminNavProps {
@@ -21,6 +23,15 @@ interface AdminNavProps {
 }
 
 export function AdminNav({ collapsed = false }: AdminNavProps) {
+  const { data: reviewsCount = 0 } = useQuery({
+    queryKey: ["admin", "nav", "reviews-count"],
+    queryFn: async () => {
+      const res = await getAdminCourseReviewsApi();
+      return res.data?.length ?? 0;
+    },
+    staleTime: 60_000,
+  });
+
   return (
     <div className="space-y-4">
       {/* 1. SUPERVISIÓN */}
@@ -42,7 +53,7 @@ export function AdminNav({ collapsed = false }: AdminNavProps) {
             href="/admin/approvals"
             label="Aprobaciones"
             icon={CheckCircle2}
-            badge="2"
+            badge={reviewsCount > 0 ? String(reviewsCount) : undefined}
             badgeColor="amber"
             collapsed={collapsed}
             roleTheme="admin"

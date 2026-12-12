@@ -16,8 +16,17 @@ import {
   FileText,
   ExternalLink,
   PauseCircle,
+  Plus,
+  Minus,
+  Pencil,
+  ArrowUpDown,
+  SlidersHorizontal,
 } from "lucide-react";
 import { ModeratorPR } from "@/features/moderation/types";
+import {
+  DIFF_CHANGE_KIND,
+  type DiffChangeKind,
+} from "@/features/moderation/utils/diff-inspector";
 import { PublishCourseModal } from "./publish-course-modal";
 import { ReassignReviewerModal } from "./reassign-reviewer-modal";
 import { RejectCourseModal } from "./reject-course-modal";
@@ -38,6 +47,48 @@ const PR_STATUS = {
   REJECTED: "rejected",
   WITHDRAWN: "withdrawn",
 } as const;
+
+const DIFF_KIND_STYLE: Record<
+  DiffChangeKind,
+  { label: string; badge: string; accent: string; icon: typeof Plus }
+> = {
+  [DIFF_CHANGE_KIND.ADDED]: {
+    label: "Agregada",
+    badge: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+    accent: "border-l-emerald-400",
+    icon: Plus,
+  },
+  [DIFF_CHANGE_KIND.REMOVED]: {
+    label: "Eliminada",
+    badge: "bg-rose-500/15 text-rose-300 border-rose-500/30",
+    accent: "border-l-rose-400",
+    icon: Minus,
+  },
+  [DIFF_CHANGE_KIND.EDITED]: {
+    label: "Editada",
+    badge: "bg-blue-500/15 text-blue-300 border-blue-500/30",
+    accent: "border-l-blue-400",
+    icon: Pencil,
+  },
+  [DIFF_CHANGE_KIND.REORDERED]: {
+    label: "Reordenada",
+    badge: "bg-slate-500/15 text-slate-300 border-slate-500/30",
+    accent: "border-l-slate-400",
+    icon: ArrowUpDown,
+  },
+  [DIFF_CHANGE_KIND.COURSE]: {
+    label: "Curso",
+    badge: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+    accent: "border-l-amber-400",
+    icon: SlidersHorizontal,
+  },
+  [DIFF_CHANGE_KIND.GENERIC]: {
+    label: "Cambio",
+    badge: "bg-slate-500/15 text-slate-300 border-slate-500/30",
+    accent: "border-l-slate-500",
+    icon: FileText,
+  },
+};
 
 const CAN_REVIEW_STATUS: Record<ModeratorPR["status"], boolean> = {
   [PR_STATUS.OPEN]: true,
@@ -166,6 +217,25 @@ export function ApprovalAuditDrawer({
   };
 
   if (!isOpen || !activePr) return null;
+
+  const diffKindCounts = activePr.diffItems.reduce<Partial<Record<DiffChangeKind, number>>>(
+    (acc, item) => {
+      const kind = item.kind ?? DIFF_CHANGE_KIND.GENERIC;
+      acc[kind] = (acc[kind] ?? 0) + 1;
+      return acc;
+    },
+    {}
+  );
+  const diffSummaryChips = (
+    [
+      DIFF_CHANGE_KIND.ADDED,
+      DIFF_CHANGE_KIND.EDITED,
+      DIFF_CHANGE_KIND.REMOVED,
+      DIFF_CHANGE_KIND.REORDERED,
+      DIFF_CHANGE_KIND.COURSE,
+      DIFF_CHANGE_KIND.GENERIC,
+    ] as DiffChangeKind[]
+  ).filter((kind) => (diffKindCounts[kind] ?? 0) > 0);
 
   return (
     <div
@@ -364,18 +434,78 @@ export function ApprovalAuditDrawer({
                     Cambios Detectados en el Curso
                   </span>
                   <span className="px-2 py-0.5 rounded bg-card text-slate-400 font-mono text-[10px]">
-                    Diff Inspector
+                    {activePr.diffItems.length}{" "}
+                    {activePr.diffItems.length === 1 ? "cambio" : "cambios"}
                   </span>
                 </div>
 
+                {diffSummaryChips.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {diffSummaryChips.map((kind) => {
+                      const style = DIFF_KIND_STYLE[kind];
+                      const Icon = style.icon;
+                      return (
+                        <span
+                          key={kind}
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-bold ${style.badge}`}
+                        >
+                          <Icon className="w-3 h-3" />
+                          {diffKindCounts[kind]} {style.label}
+                          {diffKindCounts[kind] === 1 ? "" : "s"}
+                        </span>
+                      );
+                    })}
+                  </div>
+                )}
+
                 <div className="space-y-2">
-                  {activePr.diffItems.map((item, idx) => (
-                    <div key={idx} className="p-3.5 rounded-xl bg-card border border-border-default space-y-1">
-                      <span className="font-bold text-white text-xs block">{item.field}</span>
-                      <p className="text-slate-400 text-[11px] line-through">{item.original}</p>
-                      <p className="text-emerald-brand text-xs font-semibold">{item.proposed}</p>
-                    </div>
-                  ))}
+                  {activePr.diffItems.length === 0 ? (
+                    <p className="text-slate-400 text-xs px-1 py-2">
+                      Sin cambios detectados en esta solicitud.
+                    </p>
+                  ) : (
+                    activePr.diffItems.map((item, idx) => {
+                      const kind = item.kind ?? DIFF_CHANGE_KIND.GENERIC;
+                      const style = DIFF_KIND_STYLE[kind];
+                      const Icon = style.icon;
+                      const hasDetail =
+                        item.original && item.original !== "Versión anterior";
+                      return (
+                        <div
+                          key={idx}
+                          className={`flex gap-3 p-3 rounded-xl bg-card border border-border-default border-l-4 ${style.accent}`}
+                        >
+                          <span
+                            className={`inline-flex items-center justify-center w-7 h-7 rounded-lg border flex-shrink-0 ${style.badge}`}
+                          >
+                            <Icon className="w-3.5 h-3.5" />
+                          </span>
+                          <div className="min-w-0 space-y-1">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span
+                                className={`inline-flex items-center px-1.5 py-0.5 rounded-full border text-[9px] font-bold uppercase tracking-wide ${style.badge}`}
+                              >
+                                {style.label}
+                              </span>
+                              {item.lesson && (
+                                <span className="text-slate-subtle text-[10px] font-semibold uppercase tracking-wide">
+                                  {item.lesson}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-slate-100 text-xs font-semibold break-words">
+                              {item.field}
+                            </p>
+                            {hasDetail && (
+                              <p className="text-slate-400 text-[11px] break-words">
+                                {item.original}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
                 </div>
               </div>
 

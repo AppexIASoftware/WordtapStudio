@@ -60,6 +60,7 @@ export function CourseBuilderView({
         onSpeak={b.speak}
         onSubmitReview={b.handleSubmitReview}
         onWithdrawReview={b.handleWithdrawReview}
+        onContentChanged={b.handleContentChanged}
         onAdminPublish={b.handleAdminPublish}
         onRefresh={b.handleRefreshCourses}
         onSaveCourse={b.handleEditCourse}

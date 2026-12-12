@@ -242,7 +242,7 @@ export function TeacherVaultView() {
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="columns-1 md:columns-2 xl:columns-3 gap-3">
           {items.map((item) => (
             <VaultItemCard
               key={item.id}

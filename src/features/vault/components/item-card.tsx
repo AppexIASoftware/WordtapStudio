@@ -42,10 +42,12 @@ export function VaultItemCard({
   const speak = useSpeak();
 
   let tags: string[] = [];
+  let example = "";
   if (item.metadata) {
     try {
       const parsed = JSON.parse(item.metadata);
       if (Array.isArray(parsed.tags)) tags = parsed.tags;
+      if (typeof parsed.example === "string") example = parsed.example.trim();
     } catch {
       // Ignore invalid JSON metadata
     }
@@ -53,7 +55,7 @@ export function VaultItemCard({
 
   return (
     <div
-      className={`p-4 rounded-2xl bg-card border border-border-default ${tone.hover} transition-all space-y-2.5 shadow-sm`}
+      className={`p-4 rounded-2xl bg-card border border-border-default ${tone.hover} transition-all shadow-sm flex flex-col gap-2.5 break-inside-avoid mb-3`}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="space-y-1">
@@ -70,7 +72,15 @@ export function VaultItemCard({
               </span>
             )}
           </div>
-          <p className="text-xs text-slate-300 mt-0.5">{item.prompt_text}</p>
+          <p className="text-xs text-slate-300 mt-0.5 line-clamp-2">{item.prompt_text}</p>
+          {example && (
+            <div className="border-l-2 border-emerald-brand/40 pl-2 pt-0.5">
+              <span className="block text-[9px] font-mono font-bold uppercase tracking-wide text-emerald-brand/80">
+                Ejemplo
+              </span>
+              <p className="text-[11px] italic text-slate-400 line-clamp-3">{example}</p>
+            </div>
+          )}
           {tags.length > 0 && (
             <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
               {tags.map((tag) => (
@@ -127,7 +137,7 @@ export function VaultItemCard({
         </div>
       </div>
 
-      <div className="flex items-center justify-between pt-2 border-t border-border-default/60 text-[10px] font-mono text-slate-subtle">
+      <div className="flex items-center justify-between pt-2 border-t border-border-default/60 text-[10px] font-mono text-slate-subtle mt-auto">
         <span className="uppercase px-1.5 py-0.5 rounded bg-canvas border border-border-default">
           {item.bank_type}
         </span>

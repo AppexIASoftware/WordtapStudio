@@ -309,6 +309,7 @@ export function AdminGamificationView() {
         })}
       </div>
 
+      {activeTab === "global" && (
       <div className="flex flex-wrap items-center gap-3" role="group" aria-label="Estado de los juegos">
         <span className="text-xs font-semibold text-slate-400">Mostrar</span>
         <div className="inline-flex items-center gap-1 rounded-xl border border-border-default bg-card p-1">
@@ -316,6 +317,7 @@ export function AdminGamificationView() {
           <button type="button" aria-pressed={showArchived} onClick={() => setShowArchived(true)} className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-mint-brand ${showArchived ? "bg-emerald-brand text-canvas" : "text-slate-400 hover:text-white"}`}>Archivados <span className={`rounded-md px-1.5 py-0.5 text-[10px] ${showArchived ? "bg-black/15" : "bg-canvas text-slate-300"}`}>{archivedGames.length}</span></button>
         </div>
       </div>
+      )}
 
       {activeTab === "global" ? (
         <GamificationGlobalPanel
@@ -333,10 +335,10 @@ export function AdminGamificationView() {
         />
       ) : (
         <GamificationAdminPanel
-          games={showArchived ? archivedGames : teacherGames}
+          games={teacherGames}
           isLoading={isLoading}
           errorMessage={errorMessage}
-          isArchivedView={showArchived}
+          isArchivedView={false}
           onPlayTest={(game) => setActiveSandboxGame(game)}
           onRefresh={() => void fetchGames()}
         />

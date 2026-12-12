@@ -33,14 +33,6 @@ export const INITIAL_TUTOR_POLICY_CONFIG: TutorPolicyConfig = {
       custom_voices_enabled: true,
       max_input_chars: 800,
     },
-    [TUTOR_TIER_KEY.CLASSROOM]: {
-      enabled: true,
-      daily_turns_limit: 40,
-      cloud_voice_enabled: true,
-      voice_live_enabled: true,
-      custom_voices_enabled: true,
-      max_input_chars: 800,
-    },
     [TUTOR_TIER_KEY.SUBSCRIPTION]: {
       enabled: true,
       daily_turns_limit: 80,
@@ -63,7 +55,6 @@ export const ORDERED_TUTOR_TIERS: TutorTierKey[] = [
   TUTOR_TIER_KEY.FREE,
   TUTOR_TIER_KEY.TRIAL,
   TUTOR_TIER_KEY.COURSE_BUYER,
-  TUTOR_TIER_KEY.CLASSROOM,
   TUTOR_TIER_KEY.SUBSCRIPTION,
 ];
 
@@ -89,14 +80,8 @@ export const TUTOR_TIER_META: Record<
     subtitle: "Estudiantes con al menos un curso individual adquirido.",
     badgeClass: "bg-purple-500/15 text-purple-300",
   },
-  [TUTOR_TIER_KEY.CLASSROOM]: {
-    badge: "NIVEL 4 • AULA",
-    title: "Aulas de Docentes",
-    subtitle: "Alumnos matriculados en aulas activas y cursos por aula.",
-    badgeClass: "bg-sky-500/15 text-sky-300",
-  },
   [TUTOR_TIER_KEY.SUBSCRIPTION]: {
-    badge: "NIVEL 5 • PRO",
+    badge: "NIVEL 4 • PRO",
     title: "Suscripción Mensual",
     subtitle: "Límites más altos por defecto y experiencia completa de voz.",
     badgeClass: "bg-emerald-brand/15 text-emerald-brand",

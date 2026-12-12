@@ -9,7 +9,6 @@ export const TUTOR_TIER_KEY = {
   FREE: "free",
   TRIAL: "trial",
   COURSE_BUYER: "course_buyer",
-  CLASSROOM: "classroom",
   SUBSCRIPTION: "subscription",
 } as const;
 

@@ -21,6 +21,7 @@ import { buildTierPositionById } from "@/features/courses/utils/catalog-order";
 import { GameCreationWorkspace } from "../components/game-creation-workspace";
 import { GameSandboxModal } from "../components/game-sandbox-modal";
 import { DeleteGameModal } from "../components/delete-game-modal";
+import { ConfirmActionModal, CONFIRM_ACTION_VARIANT } from "@/components/ui/confirm-action-modal";
 import { AdminGamificationView } from "./admin-gamification-view";
 import { useUrlParams, useUrlParam } from "@/hooks/use-url-params";
 
@@ -42,6 +43,9 @@ export function GamificationView({ scope = "teacher" }: GamificationViewProps = 
 
   const [activeSandboxGame, setActiveSandboxGame] = useState<GameModeItem | TeacherGameDTO | null>(null);
   const [pendingDeleteGame, setPendingDeleteGame] = useState<TeacherGameDTO | null>(null);
+  const [pendingRestoreGame, setPendingRestoreGame] = useState<TeacherGameDTO | null>(null);
+  const [isRestoring, setIsRestoring] = useState(false);
+  const [restoreError, setRestoreError] = useState<string | null>(null);
   const presetArchetype = get("archetype") ?? "match";
 
   // El modo de vista se deriva de la URL (?view= create|edit) con fallback a "list".
@@ -146,18 +150,35 @@ export function GamificationView({ scope = "teacher" }: GamificationViewProps = 
   const handleConfirmDeleteGame = async (id: string) => {
     const res = await deleteTeacherGameApi(id);
     if (res.error) throw new Error(res.error);
-    triggerToast("Actividad eliminada correctamente");
+    const archived = (res.data as { archived?: boolean } | null)?.archived;
+    triggerToast(archived ? "Actividad archivada correctamente" : "Actividad eliminada correctamente");
     await fetchCustomGames();
   };
 
-  const handleRestoreGame = async (id: string) => {
-    const res = await updateTeacherGameApi(id, { is_active: true });
-    if (res.error) {
-      triggerToast(res.error);
-      return;
+  const handleRequestRestoreGame = (id: string) => {
+    const target = customGames.find((g) => g.id === id) ?? null;
+    if (target) {
+      setRestoreError(null);
+      setPendingRestoreGame(target);
     }
-    triggerToast("Actividad restaurada correctamente");
-    await fetchCustomGames();
+  };
+
+  const handleConfirmRestoreGame = async () => {
+    if (!pendingRestoreGame || isRestoring) return;
+    setIsRestoring(true);
+    setRestoreError(null);
+    try {
+      const res = await updateTeacherGameApi(pendingRestoreGame.id, { is_active: true });
+      if (res.error) {
+        setRestoreError(res.error);
+        return;
+      }
+      triggerToast("Actividad restaurada correctamente");
+      setPendingRestoreGame(null);
+      await fetchCustomGames();
+    } finally {
+      setIsRestoring(false);
+    }
   };
 
   // Modo supervisión: la experiencia administrativa completa (juegos globales de
@@ -330,7 +351,7 @@ export function GamificationView({ scope = "teacher" }: GamificationViewProps = 
                   onPlayTest={(g) => setActiveSandboxGame(g)}
                   onEdit={handleOpenEdit}
                   onDelete={handleRequestDeleteGame}
-                  onRestore={handleRestoreGame}
+                  onRestore={handleRequestRestoreGame}
                 />
               ))}
             </div>
@@ -370,6 +391,28 @@ export function GamificationView({ scope = "teacher" }: GamificationViewProps = 
           game={pendingDeleteGame}
           onConfirm={handleConfirmDeleteGame}
           onClose={() => setPendingDeleteGame(null)}
+        />
+      )}
+
+      {/* Modal de Confirmación de Restauración */}
+      {pendingRestoreGame && (
+        <ConfirmActionModal
+          isOpen
+          title="Restaurar actividad"
+          entityLabel={pendingRestoreGame.title}
+          description="La actividad volverá a estar disponible para los alumnos y para nuevas lecciones. Se conservará su historial de progreso."
+          confirmLabel="Restaurar actividad"
+          submittingLabel="Restaurando..."
+          variant={CONFIRM_ACTION_VARIANT.SUCCESS}
+          isSubmitting={isRestoring}
+          errorMsg={restoreError}
+          onClose={() => {
+            if (!isRestoring) {
+              setPendingRestoreGame(null);
+              setRestoreError(null);
+            }
+          }}
+          onConfirm={handleConfirmRestoreGame}
         />
       )}
     </div>

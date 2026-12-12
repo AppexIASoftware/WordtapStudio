@@ -310,6 +310,9 @@ export interface TeacherGameDTO {
   is_active: boolean;
   /** Cantidad de lecciones que tienen esta actividad vinculada. */
   usage_count?: number;
+  /** True when students already completed this activity at least once. */
+  has_progress?: boolean;
+  completions_count?: number;
   /** Platform-owned games are visible to every teacher and cannot be edited by them. */
   owner_type?: import("./owner-type").OwnerType;
   /**

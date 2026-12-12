@@ -49,7 +49,7 @@ interface GlobalGameCardProps {
  */
 function GlobalGameCard({ game, orderPosition, onPlayTest, onEdit, onDelete, onRestore }: GlobalGameCardProps) {
   const usageCount = game.usage_count ?? 0;
-  const isInUse = usageCount > 0;
+  const isInUse = usageCount > 0 || Boolean(game.has_progress) || (game.completions_count ?? 0) > 0;
 
   return (
     <div className="h-full p-4 rounded-2xl bg-card border border-mint-brand/30 space-y-3 shadow-sm hover:border-mint-brand/60 transition-all flex flex-col justify-between relative overflow-hidden group">

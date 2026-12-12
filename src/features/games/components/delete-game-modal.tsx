@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AlertCircle, Trash2, X } from "lucide-react";
+import { AlertCircle, Archive, Trash2, X } from "lucide-react";
 import { TeacherGameDTO } from "@/services/api/types";
 
 interface DeleteGameModalProps {
@@ -13,6 +13,9 @@ interface DeleteGameModalProps {
 export function DeleteGameModal({ game, onConfirm, onClose }: DeleteGameModalProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const hasUsage = (game.usage_count ?? 0) > 0;
+  const hasProgress = Boolean(game.has_progress) || (game.completions_count ?? 0) > 0;
+  const willArchive = game.is_active && (hasUsage || hasProgress);
 
   const handleConfirm = async () => {
     setIsSubmitting(true);
@@ -33,9 +36,11 @@ export function DeleteGameModal({ game, onConfirm, onClose }: DeleteGameModalPro
         <div className="p-5 border-b border-border-default flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-red-400">
-              <Trash2 className="w-4 h-4" />
+              {willArchive ? <Archive className="w-4 h-4" /> : <Trash2 className="w-4 h-4" />}
             </div>
-            <h3 className="text-sm font-bold text-white">Eliminar actividad personalizada</h3>
+            <h3 className="text-sm font-bold text-white">
+              {willArchive ? "Archivar actividad personalizada" : "Eliminar actividad personalizada"}
+            </h3>
           </div>
           <button
             type="button"
@@ -57,10 +62,11 @@ export function DeleteGameModal({ game, onConfirm, onClose }: DeleteGameModalPro
           </div>
 
           <p className="text-slate-300 leading-relaxed">
-            Esta acción eliminará la actividad personalizada de tu catálogo.
-            {(game.usage_count ?? 0) > 0
-              ? ` Actualmente se usa en ${game.usage_count} lección(es), por lo que dejará de estar disponible allí.`
-              : " Esta operación no se puede deshacer."}
+            {willArchive
+              ? hasUsage
+                ? `No se puede eliminar de forma permanente porque está vinculada a ${game.usage_count} lección(es) y borrarla rompería esos vínculos. Se archivará: se conservarán los vínculos, pero dejará de estar disponible para los alumnos y para nuevas lecciones.`
+                : `No se puede eliminar de forma permanente porque ya tiene progreso de ${game.completions_count ?? 0} alumno(s) registrado. Se archivará: se conservará su historial, pero dejará de estar disponible para los alumnos y para nuevas lecciones.`
+              : "Esta acción eliminará la actividad personalizada de tu catálogo. Esta operación no se puede deshacer."}
           </p>
 
           {error && (
@@ -85,7 +91,7 @@ export function DeleteGameModal({ game, onConfirm, onClose }: DeleteGameModalPro
               onClick={handleConfirm}
               className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold cursor-pointer transition-colors disabled:opacity-50"
             >
-              {isSubmitting ? "Eliminando..." : "Confirmar eliminación"}
+              {isSubmitting ? (willArchive ? "Archivando..." : "Eliminando...") : willArchive ? "Archivar actividad" : "Confirmar eliminación"}
             </button>
           </div>
         </div>

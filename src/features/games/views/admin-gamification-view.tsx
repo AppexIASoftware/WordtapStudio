@@ -165,7 +165,9 @@ export function AdminGamificationView() {
     if (res.data?.archived) {
       const archivedUsage = res.data.usage_count ?? 0;
       triggerToast(
-        `Actividad archivada: está en uso en ${archivedUsage} lección(es).`
+        archivedUsage > 0
+          ? `Actividad archivada: está en uso en ${archivedUsage} lección(es).`
+          : "Actividad archivada: ya tiene progreso de alumnos."
       );
     } else {
       triggerToast("Juego global eliminado correctamente");

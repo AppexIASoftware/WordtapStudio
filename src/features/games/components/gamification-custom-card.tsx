@@ -1,6 +1,6 @@
 "use client";
 
-import { Play, Pencil, Trash2, BookOpen, Sparkles, Heart, Clock, Smartphone, RotateCcw } from "lucide-react";
+import { Play, Pencil, Trash2, Archive, BookOpen, Sparkles, Heart, Clock, Smartphone, RotateCcw } from "lucide-react";
 import { TeacherGameDTO } from "@/services/api/types";
 
 interface GamificationCustomCardProps {
@@ -20,6 +20,10 @@ export function GamificationCustomCard({
   onDelete,
   onRestore,
 }: GamificationCustomCardProps) {
+  const willArchive =
+    game.is_active &&
+    ((game.usage_count ?? 0) > 0 || Boolean(game.has_progress) || (game.completions_count ?? 0) > 0);
+
   return (
     <div className="h-full p-4 rounded-2xl bg-card border border-mint-brand/30 space-y-3 shadow-sm hover:border-mint-brand/60 transition-all flex flex-col justify-between relative overflow-hidden group">
       <div className="absolute top-0 right-0 w-24 h-24 bg-mint-brand/5 rounded-bl-full pointer-events-none" />
@@ -149,10 +153,15 @@ export function GamificationCustomCard({
           <button
             type="button"
             onClick={() => onDelete(game.id)}
-            className="p-1.5 rounded-lg bg-card border border-border-default hover:border-rose-500/40 text-slate-400 hover:text-rose-400 transition-colors"
-            title="Eliminar actividad"
+            className={`p-1.5 rounded-lg bg-card border border-border-default transition-colors ${
+              willArchive
+                ? "text-slate-400 hover:border-amber-500/40 hover:text-amber-400"
+                : "text-slate-400 hover:border-rose-500/40 hover:text-rose-400"
+            }`}
+            title={willArchive ? "Archivar actividad" : "Eliminar actividad"}
+            aria-label={willArchive ? `Archivar ${game.title}` : `Eliminar ${game.title}`}
           >
-            <Trash2 className="w-3.5 h-3.5" />
+            {willArchive ? <Archive className="w-3.5 h-3.5" /> : <Trash2 className="w-3.5 h-3.5" />}
           </button>
         </div>
       </div>

@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { SandboxEngineProps } from "./sandbox-types";
+import { useMemo, useState } from "react";
+import { SandboxEngineProps, deterministicShuffle } from "./sandbox-types";
 import { Sparkles } from "lucide-react";
 
-const FILLIN_QUESTIONS = [
+const FALLBACK_QUESTIONS = [
   {
     sentenceBefore: "To master a new language, students need great",
     target: "patience",
@@ -29,17 +29,48 @@ const FILLIN_QUESTIONS = [
 ];
 
 export function SandboxFillin({
+  wordPairs,
   onCorrect,
   onMistake,
   onWin,
 }: SandboxEngineProps) {
+  const questions = useMemo(() => {
+    if (!wordPairs.length) return FALLBACK_QUESTIONS;
+    return wordPairs.map((pair) => {
+      let sentenceBefore = "I always";
+      let sentenceAfter = "with dedication.";
+      if (pair.example && pair.term && pair.example.toLowerCase().includes(pair.term.toLowerCase())) {
+        const parts = pair.example.split(new RegExp(pair.term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"));
+        sentenceBefore = parts[0] || "";
+        sentenceAfter = parts.slice(1).join(pair.term) || "";
+      }
+      const distractors = deterministicShuffle(
+        wordPairs.filter((p) => p.term !== pair.term),
+        (p) => p.term,
+        pair.term
+      ).slice(0, 3).map((p) => p.term);
+      const options = deterministicShuffle(
+        [pair.term, ...distractors],
+        (t) => t,
+        `${pair.term}-options`
+      );
+      return {
+        sentenceBefore,
+        target: pair.term,
+        sentenceAfter,
+        translation: pair.translation,
+        options,
+      };
+    });
+  }, [wordPairs]);
+
   const [currentIndex, setCurrentIndex] = useState(0);
-  const current = FILLIN_QUESTIONS[currentIndex] || FILLIN_QUESTIONS[0];
+  const current = questions[currentIndex] || questions[0];
 
   const handleSelect = (option: string) => {
     if (option === current.target) {
       onCorrect(20);
-      if (currentIndex + 1 >= FILLIN_QUESTIONS.length) {
+      if (currentIndex + 1 >= questions.length) {
         onWin();
       } else {
         setCurrentIndex((prev) => prev + 1);
@@ -52,7 +83,7 @@ export function SandboxFillin({
   return (
     <div className="w-full space-y-4 text-center">
       <div className="flex justify-between items-center text-slate-muted text-[11px] font-semibold px-1">
-        <span>Fill-in Blank: Desafío {currentIndex + 1} de {FILLIN_QUESTIONS.length}</span>
+        <span>Fill-in Blank: Desafío {currentIndex + 1} de {questions.length}</span>
         <span className="text-mint-brand font-mono text-[10px] flex items-center gap-1">
           <Sparkles className="w-3 h-3" /> Cloze Test
         </span>

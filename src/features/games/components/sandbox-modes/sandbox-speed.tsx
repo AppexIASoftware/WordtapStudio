@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { SandboxEngineProps } from "./sandbox-types";
 import { Check, X, Zap } from "lucide-react";
 
@@ -24,17 +24,34 @@ export function SandboxSpeed({
     return { isMatchChallenge: shouldMatch, displayedTranslation };
   }, [currentIndex, currentPair, wordPairs]);
 
+  const [selected, setSelected] = useState<boolean | null>(null);
+  const timeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current !== null) window.clearTimeout(timeoutRef.current);
+    };
+  }, []);
+
   const handleAnswer = (userSaysMatch: boolean) => {
+    if (selected !== null) return;
+    setSelected(userSaysMatch);
     const isCorrect = userSaysMatch === isMatchChallenge;
     if (isCorrect) {
       onCorrect(10);
-      if (currentIndex + 1 >= wordPairs.length) {
-        onWin();
-      } else {
-        setCurrentIndex((prev) => prev + 1);
-      }
+      timeoutRef.current = window.setTimeout(() => {
+        setSelected(null);
+        if (currentIndex + 1 >= wordPairs.length) {
+          onWin();
+        } else {
+          setCurrentIndex((prev) => prev + 1);
+        }
+      }, 800);
     } else {
-      onMistake();
+      timeoutRef.current = window.setTimeout(() => {
+        setSelected(null);
+        onMistake();
+      }, 800);
     }
   };
 
@@ -62,16 +79,34 @@ export function SandboxSpeed({
       <div className="grid grid-cols-2 gap-3 pt-2">
         <button
           type="button"
+          disabled={selected !== null}
           onClick={() => handleAnswer(false)}
-          className="p-3.5 rounded-xl bg-rose-500/15 border border-rose-500/40 hover:bg-rose-500/25 text-rose-300 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
+          className={`p-3.5 rounded-xl border font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 disabled:cursor-not-allowed ${
+            selected === false
+              ? !isMatchChallenge
+                ? "bg-emerald-brand border-emerald-brand text-white shadow-sm"
+                : "bg-rose-500/20 border-rose-500 text-rose-300 animate-pulse"
+              : selected !== null
+                ? "bg-rose-500/10 border-rose-500/30 text-rose-300/50"
+                : "bg-rose-500/15 border-rose-500/40 hover:bg-rose-500/25 text-rose-300"
+          }`}
         >
           <X className="w-4 h-4 stroke-[3]" />
           <span>Falso</span>
         </button>
         <button
           type="button"
+          disabled={selected !== null}
           onClick={() => handleAnswer(true)}
-          className="p-3.5 rounded-xl bg-emerald-brand/15 border border-emerald-brand/40 hover:bg-emerald-brand/25 text-emerald-brand font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95"
+          className={`p-3.5 rounded-xl border font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition-all active:scale-95 disabled:cursor-not-allowed ${
+            selected === true
+              ? isMatchChallenge
+                ? "bg-emerald-brand border-emerald-brand text-white shadow-sm"
+                : "bg-rose-500/20 border-rose-500 text-rose-300 animate-pulse"
+              : selected !== null
+                ? "bg-emerald-brand/10 border-emerald-brand/30 text-emerald-brand/50"
+                : "bg-emerald-brand/15 border-emerald-brand/40 hover:bg-emerald-brand/25 text-emerald-brand"
+          }`}
         >
           <Check className="w-4 h-4 stroke-[3]" />
           <span>Correcto</span>

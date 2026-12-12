@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { SandboxEngineProps } from "./sandbox-types";
 import { Check, Sparkles } from "lucide-react";
 
@@ -11,7 +11,7 @@ import { Check, Sparkles } from "lucide-react";
 // E N C E O L
 // S I L I E N
 // C E Z Z Z Z
-const GRID_LETTERS = [
+const FALLBACK_GRID = [
   ["F", "L", "U", "E", "N", "C"],
   ["Y", "M", "A", "S", "T", "E"],
   ["R", "X", "P", "A", "T", "I"],
@@ -20,13 +20,31 @@ const GRID_LETTERS = [
   ["C", "E", "G", "O", "A", "L"],
 ];
 
-const TARGET_WORDS = ["FLUENCY", "MASTERY", "GOAL"];
+const FALLBACK_TARGETS = ["FLUENCY", "MASTERY", "GOAL"];
 
 export function SandboxWordSearch({
+  wordPairs,
   onCorrect,
   onMistake,
   onWin,
 }: SandboxEngineProps) {
+  const { grid, targets } = useMemo(() => {
+    const words = wordPairs
+      .map((pair) => pair.term.toUpperCase().replace(/[^A-Z]/g, ""))
+      .filter((word) => word.length >= 3)
+      .slice(0, 3);
+    if (!words.length) return { grid: FALLBACK_GRID, targets: FALLBACK_TARGETS };
+    const width = Math.max(...words.map((word) => word.length));
+    const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const grid = words.map((word, rowIdx) => {
+      const row = word.split("");
+      while (row.length < width) {
+        row.push(alphabet[(rowIdx * 7 + row.length * 13) % alphabet.length]);
+      }
+      return row;
+    });
+    return { grid, targets: words };
+  }, [wordPairs]);
   const [foundWords, setFoundWords] = useState<string[]>([]);
   const [selectedWord, setSelectedWord] = useState<string>("");
 
@@ -35,16 +53,16 @@ export function SandboxWordSearch({
     setSelectedWord(next);
 
     // Verificar si coincide con alguna palabra objetivo
-    if (TARGET_WORDS.includes(next) && !foundWords.includes(next)) {
+    if (targets.includes(next) && !foundWords.includes(next)) {
       const nextFound = [...foundWords, next];
       setFoundWords(nextFound);
       setSelectedWord("");
       onCorrect(25);
 
-      if (nextFound.length === TARGET_WORDS.length) {
+      if (nextFound.length === targets.length) {
         onWin();
       }
-    } else if (next.length > 7) {
+    } else if (next.length > Math.max(...targets.map((word) => word.length))) {
       // Excedió longitud máxima posible
       setSelectedWord("");
       onMistake();
@@ -58,15 +76,15 @@ export function SandboxWordSearch({
   return (
     <div className="w-full space-y-4 text-center">
       <div className="flex justify-between items-center text-slate-muted text-[11px] font-semibold px-1">
-        <span>Sopa de Letras ({foundWords.length}/{TARGET_WORDS.length} palabras)</span>
+        <span>Sopa de Letras ({foundWords.length}/{targets.length} palabras)</span>
         <span className="text-mint-brand font-mono text-[10px] flex items-center gap-1">
-          <Sparkles className="w-3 h-3" /> Matriz 6x6
+          <Sparkles className="w-3 h-3" /> Matriz {grid[0]?.length ?? 0}×{grid.length}
         </span>
       </div>
 
       {/* Lista de palabras a encontrar */}
       <div className="flex flex-wrap items-center justify-center gap-2">
-        {TARGET_WORDS.map((w) => {
+        {targets.map((w) => {
           const isFound = foundWords.includes(w);
           return (
             <span
@@ -85,8 +103,11 @@ export function SandboxWordSearch({
       </div>
 
       {/* Cuadrícula 6x6 */}
-      <div className="inline-grid grid-cols-6 gap-1.5 p-3 bg-canvas/80 rounded-2xl border border-border-default/60 mx-auto">
-        {GRID_LETTERS.map((row, rIdx) =>
+      <div
+        className="inline-grid gap-1.5 p-3 bg-canvas/80 rounded-2xl border border-border-default/60 mx-auto"
+        style={{ gridTemplateColumns: `repeat(${grid[0]?.length ?? 6}, minmax(0, 1fr))` }}
+      >
+        {grid.map((row, rIdx) =>
           row.map((letter, cIdx) => (
             <button
               key={`${rIdx}-${cIdx}`}

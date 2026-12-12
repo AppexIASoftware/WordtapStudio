@@ -47,16 +47,19 @@ export function GameSandboxModal({ game, onClose }: GameSandboxModalProps) {
     return DEFAULT_PAIRS;
   }, [isCustom, game]);
 
+  // Demo floor: real limits (e.g. 10s) make several engines unwinnable in sandbox.
+  const demoTimeLimit = Math.max(timeLimit, 120);
+
   // Estado del bucle de juego
   const [gameState, setGameState] = useState<"ready" | "playing" | "won" | "lost">("ready");
-  const [timeLeft, setTimeLeft] = useState(timeLimit);
+  const [timeLeft, setTimeLeft] = useState(demoTimeLimit);
   const [lives, setLives] = useState(initialLives);
   const [score, setScore] = useState(0);
 
   // Iniciar partida
   const startGame = () => {
     setGameState("playing");
-    setTimeLeft(timeLimit);
+    setTimeLeft(demoTimeLimit);
     setLives(initialLives);
     setScore(0);
   };

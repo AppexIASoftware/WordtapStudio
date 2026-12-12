@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { SandboxEngineProps, deterministicShuffle } from "./sandbox-types";
 
 export function SandboxTrivia({
@@ -19,16 +19,34 @@ export function SandboxTrivia({
     return deterministicShuffle([currentPair, ...shuffledOthers], (p) => p.translation, currentPair.term);
   }, [wordPairs, currentPair]);
 
+  const [selected, setSelected] = useState<string | null>(null);
+  const timeoutRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current !== null) window.clearTimeout(timeoutRef.current);
+    };
+  }, []);
+
   const handleSelect = (translation: string) => {
-    if (translation === currentPair.translation) {
+    if (selected !== null) return;
+    setSelected(translation);
+    const isCorrect = translation === currentPair.translation;
+    if (isCorrect) {
       onCorrect(15);
-      if (currentIndex + 1 >= wordPairs.length) {
-        onWin();
-      } else {
-        setCurrentIndex((prev) => prev + 1);
-      }
+      timeoutRef.current = window.setTimeout(() => {
+        setSelected(null);
+        if (currentIndex + 1 >= wordPairs.length) {
+          onWin();
+        } else {
+          setCurrentIndex((prev) => prev + 1);
+        }
+      }, 800);
     } else {
-      onMistake();
+      timeoutRef.current = window.setTimeout(() => {
+        setSelected(null);
+        onMistake();
+      }, 800);
     }
   };
 
@@ -57,8 +75,17 @@ export function SandboxTrivia({
           <button
             key={opt.translation}
             type="button"
+            disabled={selected !== null}
             onClick={() => handleSelect(opt.translation)}
-            className="p-3 rounded-xl bg-card border border-border-default hover:border-mint-brand text-slate-200 hover:text-white font-bold text-xs transition-all flex items-center justify-between cursor-pointer group"
+            className={`p-3 rounded-xl border font-bold text-xs transition-all flex items-center justify-between cursor-pointer group disabled:cursor-not-allowed ${
+              selected === opt.translation
+                ? opt.translation === currentPair.translation
+                  ? "bg-emerald-brand/20 border-emerald-brand text-white shadow-sm"
+                  : "bg-rose-500/20 border-rose-500 text-rose-300 animate-pulse"
+                : selected !== null && opt.translation === currentPair.translation
+                  ? "bg-emerald-brand/10 border-emerald-brand/50 text-emerald-brand"
+                  : "bg-card border-border-default hover:border-mint-brand text-slate-200 hover:text-white"
+            }`}
           >
             <span className="text-[10px] font-mono text-slate-muted group-hover:text-mint-brand">
               0{i + 1}.

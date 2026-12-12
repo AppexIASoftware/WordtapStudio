@@ -11,16 +11,38 @@ const SAMPLE_SENTENCES = [
   { target: "Every small achievement builds your confidence", translation: "Cada pequeño logro construye tu confianza" },
 ];
 
+const SENTENCE_TEMPLATES = [
+  { en: "I practice {term} every day", es: "Practico {translation} todos los días" },
+  { en: "She learned {term} very quickly", es: "Ella aprendió {translation} muy rápido" },
+  { en: "We use {term} in class today", es: "Usamos {translation} en clase hoy" },
+  { en: "He remembered {term} without mistakes", es: "Él recordó {translation} sin errores" },
+];
+
 export function SandboxSentence({
+  wordPairs,
   onCorrect,
   onMistake,
   onWin,
 }: SandboxEngineProps) {
+  const sentences = useMemo(() => {
+    if (!wordPairs.length) return SAMPLE_SENTENCES;
+    return wordPairs.map((pair, idx) => {
+      if (pair.example?.trim()) {
+        return { target: pair.example.trim().replace(/[.,/#!$%^&*;:{}=\-_`~()]/g, ""), translation: pair.translation };
+      }
+      const template = SENTENCE_TEMPLATES[idx % SENTENCE_TEMPLATES.length];
+      return {
+        target: template.en.replace("{term}", pair.term),
+        translation: template.es.replace("{translation}", pair.translation),
+      };
+    });
+  }, [wordPairs]);
+
   const [currentIndex, setCurrentIndex] = useState(0);
-  const currentSentence = SAMPLE_SENTENCES[currentIndex] || SAMPLE_SENTENCES[0];
+  const currentSentence = sentences[currentIndex] || sentences[0];
 
   const targetTokens = useMemo(() => {
-    return currentSentence.target.split(" ");
+    return currentSentence.target.split(" ").filter(Boolean);
   }, [currentSentence]);
 
   const shuffledTokens = useMemo(() => {
@@ -49,7 +71,7 @@ export function SandboxSentence({
       const assembled = nextSelected.map((t) => t.word).join(" ");
       if (assembled === currentSentence.target) {
         onCorrect(25);
-        if (currentIndex + 1 >= SAMPLE_SENTENCES.length) {
+        if (currentIndex + 1 >= sentences.length) {
           onWin();
         } else {
           setCurrentIndex((prev) => prev + 1);
@@ -76,7 +98,7 @@ export function SandboxSentence({
   return (
     <div className="w-full space-y-4 text-center">
       <div className="flex justify-between items-center text-slate-muted text-[11px] font-semibold px-1">
-        <span>Sentence Builder: Oración {currentIndex + 1} de {SAMPLE_SENTENCES.length}</span>
+        <span>Sentence Builder: Oración {currentIndex + 1} de {sentences.length}</span>
         <span className="text-mint-brand flex items-center gap-1 font-mono text-[10px]">
           <Sparkles className="w-3 h-3" /> Sintaxis Gramatical
         </span>
@@ -86,7 +108,6 @@ export function SandboxSentence({
         Traduce construyendo: &quot;{currentSentence.translation}&quot;
       </p>
 
-      {/* Área de oración construida */}
       <div className="p-4 bg-canvas/80 rounded-2xl border border-border-default/60 min-h-[64px] flex flex-wrap items-center justify-center gap-2">
         {selectedTokens.length === 0 ? (
           <span className="text-xs text-slate-500 italic">
@@ -108,7 +129,6 @@ export function SandboxSentence({
         )}
       </div>
 
-      {/* Bloques de palabras disponibles */}
       <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
         {availableTokens.map((tok) => (
           <button
@@ -122,7 +142,6 @@ export function SandboxSentence({
         ))}
       </div>
 
-      {/* Acciones */}
       <div className="flex items-center justify-center gap-3 pt-2">
         <button
           type="button"

@@ -94,7 +94,7 @@ export function SandboxMemory({
                 isMatched
                   ? "bg-emerald-brand/15 border-emerald-brand/50 text-emerald-brand shadow-sm scale-95"
                   : isFlipped
-                  ? "bg-mint-brand/20 border-mint-brand text-white shadow-md rotate-y-180"
+                  ? "bg-mint-brand/20 border-mint-brand text-white shadow-md"
                   : "bg-card border-border-default text-slate-400 hover:border-slate-500 hover:bg-canvas/80"
               }`}
             >

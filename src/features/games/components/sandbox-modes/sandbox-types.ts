@@ -1,8 +1,10 @@
 "use client";
 
 export interface WordPair {
+  id?: string;
   term: string;
   translation: string;
+  example?: string;
 }
 
 export interface SandboxEngineProps {

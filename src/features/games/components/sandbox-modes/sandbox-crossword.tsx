@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { SandboxEngineProps } from "./sandbox-types";
 import { Sparkles, Check } from "lucide-react";
 
@@ -11,19 +11,36 @@ interface CrosswordClue {
   clue: string;
 }
 
-const CLUES: CrosswordClue[] = [
+const FALLBACK_CLUES: CrosswordClue[] = [
   { id: 1, direction: "H", word: "FLUENCY", clue: "Capacidad de expresarse con fluidez y naturalidad" },
   { id: 2, direction: "V", word: "MASTERY", clue: "Dominio supremo o destreza en un idioma" },
   { id: 3, direction: "H", word: "PATIENCE", clue: "Virtud necesaria para aprender sin frustración" },
 ];
 
 export function SandboxCrossword({
+  wordPairs,
   onCorrect,
   onMistake,
   onWin,
 }: SandboxEngineProps) {
+  const clues = useMemo<CrosswordClue[]>(() => {
+    const derived = wordPairs
+      .map((pair) => ({
+        word: pair.term.toUpperCase().replace(/[^A-Z]/g, ""),
+        clue: pair.translation,
+      }))
+      .filter((entry) => entry.word.length >= 3);
+    if (derived.length < 2) return FALLBACK_CLUES;
+    return derived.map((entry, idx) => ({
+      id: idx + 1,
+      direction: idx % 2 === 0 ? "H" : "V",
+      word: entry.word,
+      clue: entry.clue,
+    }));
+  }, [wordPairs]);
+
   const [solvedIds, setSolvedIds] = useState<number[]>([]);
-  const [selectedClue, setSelectedClue] = useState<CrosswordClue>(CLUES[0]);
+  const [selectedClue, setSelectedClue] = useState<CrosswordClue>(() => clues[0]);
   const [inputVal, setInputVal] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -34,10 +51,10 @@ export function SandboxCrossword({
       setInputVal("");
       onCorrect(25);
 
-      if (nextSolved.length === CLUES.length) {
+      if (nextSolved.length === clues.length) {
         onWin();
       } else {
-        const nextClue = CLUES.find((c) => !nextSolved.includes(c.id));
+        const nextClue = clues.find((c) => !nextSolved.includes(c.id));
         if (nextClue) setSelectedClue(nextClue);
       }
     } else {
@@ -48,7 +65,7 @@ export function SandboxCrossword({
   return (
     <div className="w-full space-y-4">
       <div className="flex justify-between items-center text-slate-muted text-[11px] font-semibold px-1">
-        <span>Crucigrama Temático ({solvedIds.length}/{CLUES.length} resueltas)</span>
+        <span>Crucigrama Temático ({solvedIds.length}/{clues.length} resueltas)</span>
         <span className="text-mint-brand font-mono text-[10px] flex items-center gap-1">
           <Sparkles className="w-3 h-3" /> Pistas Cruzadas
         </span>
@@ -56,7 +73,7 @@ export function SandboxCrossword({
 
       {/* Selector de pistas */}
       <div className="space-y-2">
-        {CLUES.map((clue) => {
+        {clues.map((clue) => {
           const isSolved = solvedIds.includes(clue.id);
           const isSelected = selectedClue.id === clue.id;
 

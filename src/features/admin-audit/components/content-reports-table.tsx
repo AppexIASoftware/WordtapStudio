@@ -82,7 +82,7 @@ export function ContentReportsTable({
                 <th className="p-3.5">Descripción de la Falla</th>
                 <th className="p-3.5">Fecha</th>
                 <th className="p-3.5">Estado</th>
-                <th className="p-3.5 text-right">Triaje / Acción</th>
+                <th className="p-3.5 text-center">Triaje / Acción</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border-default font-medium">
@@ -173,33 +173,43 @@ export function ContentReportsTable({
                       )}
                     </td>
 
-                    <td className="p-3.5 text-right whitespace-nowrap">
-                      {!isResolved && (
+                    <td className="p-3.5 whitespace-nowrap">
+                      {/* Tres acciones siempre visibles y centradas; en reportes resueltos quedan deshabilitadas. */}
+                      <div className="flex items-center justify-center gap-1.5">
                         <button
                           type="button"
+                          disabled={isResolved}
                           onClick={() => onRequestTriage(rep, REPORT_TRIAGE_ACTION.RESOLVED)}
-                          className="px-2.5 py-1 rounded-lg bg-emerald-brand text-canvas font-bold text-xs hover:bg-mint-brand transition-colors cursor-pointer mr-1.5"
+                          className="px-2.5 py-1 rounded-lg bg-emerald-brand text-canvas font-bold text-xs hover:bg-mint-brand transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           Resolver
                         </button>
-                      )}
-                      {correctionHref && (
-                        <Link
-                          href={correctionHref}
-                          className="inline-block px-2.5 py-1 rounded-lg bg-canvas border border-border-default hover:border-emerald-brand text-xs font-semibold text-slate-200 transition-colors mr-1.5"
-                        >
-                          Corregir
-                        </Link>
-                      )}
-                      {isOpen && (
-                        <button
-                          type="button"
-                          onClick={() => onRequestTriage(rep, REPORT_TRIAGE_ACTION.DISMISSED)}
-                          className="text-xs text-slate-500 hover:text-rose-400 cursor-pointer"
-                        >
-                          Descartar
-                        </button>
-                      )}
+                        {correctionHref && !isResolved ? (
+                          <Link
+                            href={correctionHref}
+                            className="inline-block px-2.5 py-1 rounded-lg bg-canvas border border-border-default hover:border-emerald-brand text-xs font-semibold text-slate-200 transition-colors"
+                          >
+                            Corregir
+                          </Link>
+                        ) : (
+                          <span
+                            aria-disabled="true"
+                            className="inline-block px-2.5 py-1 rounded-lg bg-canvas border border-border-default text-xs font-semibold text-slate-200 opacity-40"
+                          >
+                            Corregir
+                          </span>
+                        )}
+                        {(isOpen || isResolved) && (
+                          <button
+                            type="button"
+                            disabled={isResolved}
+                            onClick={() => onRequestTriage(rep, REPORT_TRIAGE_ACTION.DISMISSED)}
+                            className="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                          >
+                            Descartar
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 );

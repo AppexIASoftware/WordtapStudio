@@ -64,7 +64,7 @@ export function PlatformSettingsCard({ onNotify, isAdmin }: PlatformSettingsCard
   const handleRequestSave = (e: React.FormEvent) => {
     e.preventDefault();
     if (!isAdmin) {
-      onNotify("Solo administradores pueden modificar los datos institucionales");
+      onNotify("Solo administradores pueden modificar los datos de contacto");
       return;
     }
     if (
@@ -96,7 +96,7 @@ export function PlatformSettingsCard({ onNotify, isAdmin }: PlatformSettingsCard
         return;
       }
 
-      onNotify("Datos institucionales actualizados correctamente.");
+      onNotify("Datos de contacto actualizados correctamente.");
       queryClient.invalidateQueries({ queryKey: ["public-settings"] });
       setDraftSettings(null);
       setIsConfirmOpen(false);
@@ -121,7 +121,7 @@ export function PlatformSettingsCard({ onNotify, isAdmin }: PlatformSettingsCard
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Building2 size={16} className="text-emerald-brand" />
-            <h4 className="text-sm font-bold text-white">Datos Institucionales & Soporte</h4>
+            <h4 className="text-sm font-bold text-white">Datos de Contacto & Soporte</h4>
           </div>
           <span className="text-[11px] font-mono text-slate-subtle">
             Visible en /pending-approval
@@ -149,7 +149,7 @@ export function PlatformSettingsCard({ onNotify, isAdmin }: PlatformSettingsCard
                 onChange={(e) =>
                   setFormSettings({ ...formSettings, contact_email: e.target.value })
                 }
-                placeholder="soporte@wordtap.app"
+                placeholder="contacto@gmail.com"
                 className="w-full pl-9 pr-3 py-2 text-xs bg-canvas rounded-xl border border-border-default focus:border-emerald-brand focus:outline-none text-white font-mono disabled:opacity-50"
               />
             </div>
@@ -226,7 +226,7 @@ export function PlatformSettingsCard({ onNotify, isAdmin }: PlatformSettingsCard
                 className="px-4 py-2 rounded-xl bg-emerald-brand text-canvas font-bold text-xs hover:bg-mint-brand transition-colors flex items-center gap-1.5 cursor-pointer shadow-glow-emerald disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Save size={13} />
-                <span>Guardar Datos Institucionales</span>
+                <span>Guardar Datos de Contacto</span>
               </button>
             </>
           )}
@@ -242,7 +242,7 @@ export function PlatformSettingsCard({ onNotify, isAdmin }: PlatformSettingsCard
                   <Save size={16} />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-white">Actualizar datos institucionales</h3>
+                  <h3 className="text-base font-bold text-white">Actualizar datos de contacto</h3>
                   <p className="text-[11px] text-slate-muted">Confirmación de cambios públicos</p>
                 </div>
               </div>

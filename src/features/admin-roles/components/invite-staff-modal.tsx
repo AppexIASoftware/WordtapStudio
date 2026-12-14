@@ -27,7 +27,11 @@ export function InviteStaffModal({ isOpen, onClose, onInvite }: InviteStaffModal
     e.preventDefault();
     if (submitting) return;
     if (!email.trim()) {
-      setErrorMsg("El correo electrónico institucional es obligatorio.");
+      setErrorMsg("El correo electrónico es obligatorio.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setErrorMsg("Ingresá un correo electrónico válido (por ejemplo, usuario@gmail.com).");
       return;
     }
 
@@ -87,12 +91,12 @@ export function InviteStaffModal({ isOpen, onClose, onInvite }: InviteStaffModal
           <div>
             <label className="block font-semibold text-slate-200 mb-1 flex items-center gap-1.5">
               <Mail size={13} className="text-emerald-brand" />
-              <span>Correo Electrónico Institucional</span>
+              <span>Correo electrónico (Gmail)</span>
             </label>
             <input
               type="email"
               required
-              placeholder="admin@wordtap.app"
+              placeholder="usuario@gmail.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full px-3.5 py-2.5 bg-canvas border border-border-default rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-emerald-brand text-xs font-mono"

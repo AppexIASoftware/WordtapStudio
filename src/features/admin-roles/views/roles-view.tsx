@@ -277,7 +277,7 @@ export function RolesView() {
         />
       )}
 
-      {/* 2. Postulaciones Docentes & Configuración Institucional */}
+      {/* 2. Postulaciones Docentes & Configuración de plataforma */}
       {activeTab === "applications" && (
         <div className="space-y-4">
           <PlatformSettingsCard onNotify={triggerToast} isAdmin={isAdmin} />

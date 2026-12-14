@@ -247,7 +247,7 @@ export default function PendingApprovalPage() {
                 <span>Acceso Restringido por Administración</span>
               </div>
               <p className="text-[11px] text-rose-200/90 leading-relaxed">
-                Tu acceso al portal de autoría y publicación ha sido inhabilitado temporalmente. Si considerás que se trata de un error o deseás solicitar una reconsideración, contactá al equipo institucional.
+                Tu acceso al portal de autoría y publicación ha sido inhabilitado temporalmente. Si considerás que se trata de un error o deseás solicitar una reconsideración, contactá al equipo de soporte.
               </p>
             </div>
           )}
@@ -323,11 +323,11 @@ export default function PendingApprovalPage() {
             </div>
           </div>
 
-          {/* Contacto institucional compacto */}
+          {/* Contacto de soporte compacto */}
           <div className="p-3 rounded-2xl bg-canvas border border-border-default flex items-center justify-between text-left">
             <div className="flex items-center gap-2">
               <Mail className="w-4 h-4 text-emerald-brand flex-shrink-0" />
-              <span className="text-[11px] text-slate-muted">Contacto institucional:</span>
+              <span className="text-[11px] text-slate-muted">Contacto de soporte:</span>
             </div>
             <a
               href={`mailto:${publicSettings?.contact_email || "soporte@wordtap.app"}`}

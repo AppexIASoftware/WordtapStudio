@@ -42,6 +42,10 @@ export function useBuilderSimulation(
   };
 
   const handleSimGameCardClick = (cardId: string, matchId: string) => {
+    if (simGameSelected === cardId) {
+      setSimGameSelected(null);
+      return;
+    }
     if (!simGameSelected) {
       setSimGameSelected(cardId);
       return;

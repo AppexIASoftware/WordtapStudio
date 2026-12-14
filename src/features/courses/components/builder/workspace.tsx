@@ -172,7 +172,11 @@ export function CourseBuilderWorkspace(props: CourseBuilderWorkspaceProps) {
             onOpenAddStepModal={() => props.onOpenModal("addStep")}
           />
           {currentLesson ? (
-            <div className="col-span-12 lg:col-span-8 xl:col-span-9 bg-canvas flex flex-col overflow-y-auto">
+            <div
+              className={`col-span-12 lg:col-span-8 xl:col-span-9 bg-canvas flex flex-col min-h-0 ${
+                activeCanvasTab === CANVAS_TAB.PREVIEW ? "overflow-hidden" : "overflow-y-auto"
+              }`}
+            >
               <div className="px-4 py-3 border-b border-border-default bg-card/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 flex-shrink-0">
                 <div>
                   <div className="flex items-center gap-2">
@@ -199,7 +203,7 @@ export function CourseBuilderWorkspace(props: CourseBuilderWorkspaceProps) {
                     CANVAS_TAB.PREVIEW,
                   ] as const).map((tab) => (
                     <button key={tab} type="button" onClick={() => props.onSetCanvasTab(tab)} className={`px-3 py-1 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${activeCanvasTab === tab ? "bg-emerald-brand text-canvas font-bold shadow-sm" : "text-slate-muted hover:text-white"}`}>
-                      <span>{tab === CANVAS_TAB.CARDS ? "Tarjetas Pedagógicas" : tab === CANVAS_TAB.GAMES ? "Minijuegos" : tab === CANVAS_TAB.JOURNEY ? "Ruta del Estudiante" : "Simulador Móvil"}</span>
+                      <span className="whitespace-nowrap">{tab === CANVAS_TAB.CARDS ? "Tarjetas Pedagógicas" : tab === CANVAS_TAB.GAMES ? "Minijuegos" : tab === CANVAS_TAB.JOURNEY ? "Ruta del Estudiante" : "Simulador Móvil"}</span>
                       {tab === CANVAS_TAB.CARDS ? <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-canvas/30">{currentLesson.items.length}</span> : tab === CANVAS_TAB.JOURNEY ? <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-canvas/30">{currentCourse.lessons.length}</span> : tab === CANVAS_TAB.GAMES ? null : <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-emerald-brand/20 text-emerald-brand">Live</span>}
                     </button>
                   ))}

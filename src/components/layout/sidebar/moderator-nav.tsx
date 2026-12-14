@@ -22,7 +22,7 @@ interface ModeratorNavProps {
 }
 
 export function ModeratorNav({ collapsed = false }: ModeratorNavProps) {
-  const { hasPermission } = useMyPermissions();
+  const { hasPermission, isLoading: isPermissionsLoading } = useMyPermissions();
   const canViewStudents = hasPermission(RBAC_PERMISSION.STUDENTS_VIEW_DIRECTORY);
   const canSendNotifications =
     hasPermission(RBAC_PERMISSION.NOTIFICATIONS_GLOBAL_ANNOUNCEMENTS) ||
@@ -103,23 +103,32 @@ export function ModeratorNav({ collapsed = false }: ModeratorNavProps) {
             collapsed={collapsed}
             roleTheme="moderator"
           />
-          {canViewStudents && (
-            <NavItem
-              href="/moderator/students"
-              label="Alumnos"
-              icon={GraduationCap}
-              collapsed={collapsed}
-              roleTheme="moderator"
-            />
-          )}
-          {canSendNotifications && (
-            <NavItem
-              href="/moderator/notifications"
-              label="Notificaciones"
-              icon={Bell}
-              collapsed={collapsed}
-              roleTheme="moderator"
-            />
+          {isPermissionsLoading ? (
+            <>
+              <div className="h-9 rounded-lg bg-white/5 animate-pulse" aria-hidden="true" />
+              <div className="h-9 rounded-lg bg-white/5 animate-pulse" aria-hidden="true" />
+            </>
+          ) : (
+            <>
+              {canViewStudents && (
+                <NavItem
+                  href="/moderator/students"
+                  label="Alumnos"
+                  icon={GraduationCap}
+                  collapsed={collapsed}
+                  roleTheme="moderator"
+                />
+              )}
+              {canSendNotifications && (
+                <NavItem
+                  href="/moderator/notifications"
+                  label="Notificaciones"
+                  icon={Bell}
+                  collapsed={collapsed}
+                  roleTheme="moderator"
+                />
+              )}
+            </>
           )}
         </nav>
       </div>

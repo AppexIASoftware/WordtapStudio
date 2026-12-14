@@ -80,6 +80,7 @@ export function AdminStudentsView({
       if (res.error) throw new Error(res.error);
       return res.data;
     },
+    staleTime: 60_000,
   });
 
   const globalStudentsState = useGlobalStudents(true);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import {
   getTeacherGlobalStudentsApi,
   ApiGlobalCourseOption,
@@ -108,7 +108,7 @@ export function useGlobalStudents(enabled: boolean) {
   const [courseFilter, setCourseFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState<GlobalStatusFilter>(GLOBAL_STATUS_FILTER.ALL);
   const [page, setPage] = useState(1);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(enabled);
   const [error, setError] = useState<string | null>(null);
 
   const filterKey = `${searchQuery}\0${planFilter}\0${levelFilter}\0${courseFilter}\0${statusFilter}`;
@@ -141,10 +141,15 @@ export function useGlobalStudents(enabled: boolean) {
     setIsLoading(false);
   }, [enabled, searchQuery, planFilter, levelFilter, courseFilter, statusFilter, page]);
 
+  const firstLoadRef = useRef(true);
+
   useEffect(() => {
+    // La primera carga no espera el debounce: solo se debouncean cambios de filtro/búsqueda.
+    const delay = firstLoadRef.current ? 0 : 120;
+    firstLoadRef.current = false;
     const timer = setTimeout(() => {
       void loadStudents();
-    }, 120);
+    }, delay);
     return () => clearTimeout(timer);
   }, [loadStudents]);
 

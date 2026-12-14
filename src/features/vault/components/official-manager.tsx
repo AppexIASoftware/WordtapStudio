@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Search, Plus, ShieldCheck, Sparkles } from "lucide-react";
+import dynamic from "next/dynamic";
 import { VaultSkeleton } from "@/features/vault/components/skeleton";
 import {
   getOfficialVaultItemsApi,
@@ -10,7 +11,11 @@ import {
   ApiVaultItem,
   ApiVaultCategory,
 } from "@/services/api";
-import { NewVaultItemModal } from "./new-item-modal";
+// El editor de ítems es pesado: se carga solo cuando se abre, no en el bundle inicial de la página.
+const NewVaultItemModal = dynamic(
+  () => import("./new-item-modal").then((mod) => mod.NewVaultItemModal),
+  { ssr: false },
+);
 import { DispatchVaultModal } from "./dispatch-modal";
 import { ToastNotification } from "@/components/ui/toast-notification";
 import { ConfirmActionModal, CONFIRM_ACTION_VARIANT } from "@/components/ui/confirm-action-modal";
@@ -129,7 +134,7 @@ export function VaultOfficialManager({
         q: debouncedSearch,
         limit: 60,
       });
-      return res.data?.items || [];
+      return res.data ?? { items: [], total: 0 };
     },
     staleTime: 5 * 60 * 1000,
     placeholderData: (prev) => prev,
@@ -150,7 +155,7 @@ export function VaultOfficialManager({
     isDeleting: isDeletingVaultItem,
   } = useVaultDeleteConfirm(deleteMutation);
 
-  const items: ApiVaultItem[] = data || [];
+  const items: ApiVaultItem[] = data?.items || [];
 
   // Resolve item being edited against cached data, allowing URL-driven intent without duplicated network requests.
   const editingItem =
@@ -185,7 +190,7 @@ export function VaultOfficialManager({
         <div className="flex items-center gap-3">
           {showCounter && (
             <span className="px-3 py-1.5 rounded-xl bg-card border border-border-default text-xs font-mono text-slate-300">
-              Unidades oficiales: <strong className="text-emerald-brand">{items.length}</strong>
+              Unidades oficiales: <strong className="text-emerald-brand">{data?.total ?? items.length}</strong>
             </span>
           )}
 

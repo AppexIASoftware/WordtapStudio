@@ -41,6 +41,7 @@ export interface ApiContentReport {
   reporter_user_id: string | null;
   lesson_id: string | null;
   game_question_id: string | null;
+  game_id: string | null;
   reason: string;
   description: string | null;
   status: "open" | "reviewing" | "resolved" | "dismissed";
@@ -56,6 +57,10 @@ export interface ApiContentReport {
   game_question?: {
     id: string;
     prompt: string;
+  } | null;
+  game?: {
+    id: string;
+    title: string;
   } | null;
 }
 

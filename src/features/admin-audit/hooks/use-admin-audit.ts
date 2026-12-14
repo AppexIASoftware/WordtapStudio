@@ -113,7 +113,12 @@ function mapContentReport(row: ApiContentReport): ContentReport & { course_id?: 
     reporter_name: row.reporter_user?.name || "Estudiante",
     reporter_email: row.reporter_user?.email || "alumno@wordtap.app",
     lesson_id: row.lesson_id || "",
-    lesson_title: row.lesson?.title || "Lección general",
+    game_id: row.game_id || "",
+    // Formato único de la columna: "Lección / Juego" cuando el reporte trae ambos, para reconocer el afectado de un vistazo.
+    lesson_title:
+      row.lesson?.title && row.game?.title
+        ? `${row.lesson.title} / ${row.game.title}`
+        : row.lesson?.title || row.game?.title || "General",
     course_id: row.lesson?.course_id,
     item_affected: row.game_question?.prompt ? `Pregunta: ${row.game_question.prompt}` : undefined,
     reason: row.reason,

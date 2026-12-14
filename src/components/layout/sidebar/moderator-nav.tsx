@@ -5,6 +5,7 @@ import {
   GitPullRequest,
   LayoutDashboard,
   Boxes,
+  Gamepad2,
   Layers,
   AlertTriangle,
   GraduationCap,
@@ -27,6 +28,7 @@ export function ModeratorNav({ collapsed = false }: ModeratorNavProps) {
   const canSendNotifications =
     hasPermission(RBAC_PERMISSION.NOTIFICATIONS_GLOBAL_ANNOUNCEMENTS) ||
     hasPermission(RBAC_PERMISSION.NOTIFICATIONS_CLASSROOM_BROADCAST);
+  const canCreateGames = hasPermission(RBAC_PERMISSION.GAMES_TUNE_LEVELS);
   const { data: reviewsCount = 0 } = useQuery({
     queryKey: ["moderator", "nav", "reviews-count"],
     queryFn: async () => {
@@ -105,11 +107,25 @@ export function ModeratorNav({ collapsed = false }: ModeratorNavProps) {
           />
           {isPermissionsLoading ? (
             <>
-              <div className="h-9 rounded-lg bg-white/5 animate-pulse" aria-hidden="true" />
-              <div className="h-9 rounded-lg bg-white/5 animate-pulse" aria-hidden="true" />
+              {[0, 1, 2].map((skeletonIndex) => (
+                <div
+                  key={skeletonIndex}
+                  className="h-9 rounded-lg bg-white/5 animate-pulse"
+                  aria-hidden="true"
+                />
+              ))}
             </>
           ) : (
             <>
+              {canCreateGames && (
+                <NavItem
+                  href="/moderator/games"
+                  label="Minijuegos"
+                  icon={Gamepad2}
+                  collapsed={collapsed}
+                  roleTheme="moderator"
+                />
+              )}
               {canViewStudents && (
                 <NavItem
                   href="/moderator/students"

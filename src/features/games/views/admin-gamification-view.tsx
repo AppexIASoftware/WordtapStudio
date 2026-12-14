@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Gamepad2, Globe2 } from "lucide-react";
 import { TeacherGameDTO, CreateTeacherGamePayload, ReorderTeacherGameItemPayload } from "@/services/api/types";
 import { OWNER_TYPE } from "@/services/api/owner-type";
@@ -81,6 +81,24 @@ export function AdminGamificationView() {
       active = false;
     };
   }, [fetchGames]);
+
+  // Deep link desde la cola de reportes (?gameId=…): abre la edición de ese juego global ni bien carga el catálogo.
+  const requestedGameIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    requestedGameIdRef.current = new URLSearchParams(window.location.search).get("gameId");
+  }, []);
+
+  useEffect(() => {
+    const targetId = requestedGameIdRef.current;
+    if (!targetId || isLoading) return;
+    const game = games.find((item) => item.id === targetId);
+    if (game) {
+      requestedGameIdRef.current = null;
+      setEditingGame(game);
+      setWorkspaceMode("edit");
+    }
+  }, [games, isLoading]);
 
   // El catálogo llega unificado: los juegos de la plataforma se separan de los
   // que pertenecen a un docente para dar a cada grupo su propio tratamiento.

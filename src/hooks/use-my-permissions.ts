@@ -9,6 +9,7 @@ export const RBAC_PERMISSION = {
   STUDENTS_MANAGE_STATUS: "students:manage_status",
   NOTIFICATIONS_CLASSROOM_BROADCAST: "notifications:classroom_broadcast",
   NOTIFICATIONS_GLOBAL_ANNOUNCEMENTS: "notifications:global_announcements",
+  GAMES_TUNE_LEVELS: "games:tune_levels",
 } as const;
 
 export type RbacPermissionKey =

@@ -11,10 +11,39 @@ interface ContentReportsTableProps {
   reports: ContentReportItem[];
   onRequestTriage: (report: ContentReportItem, action: ReportTriageAction) => void;
   onToast: (message: string) => void;
+  /** Base del builder según el rol (moderador o admin) para el deep link de corrección. */
+  courseBasePath?: string;
+}
+
+/**
+ * Destino de "Corregir" por reporte: builder exacto del curso (pestaña de juegos si trae juego,
+ * tarjetas si no) o el panel de juegos del rol para globales sin curso. Null cuando no hay destino navegable.
+ */
+function buildCorrectionHref(
+  rep: ContentReportItem,
+  courseBasePath: string,
+  fromPath: string,
+): string | null {
+  if (rep.course_id) {
+    return `${courseBasePath}/${rep.course_id}?canvasTab=${rep.game_id ? "games" : "cards"}${
+      rep.lesson_id ? `&lessonId=${rep.lesson_id}` : ""
+    }&from=${encodeURIComponent(fromPath)}`;
+  }
+  if (rep.game_id) {
+    const gamesBasePath = courseBasePath.startsWith("/admin") ? "/admin/games" : "/moderator/games";
+    return `${gamesBasePath}?gameId=${rep.game_id}`;
+  }
+  return null;
 }
 
 /** Reportes de estudiantes con su triaje. */
-export function ContentReportsTable({ reports, onRequestTriage, onToast }: ContentReportsTableProps) {
+export function ContentReportsTable({
+  reports,
+  onRequestTriage,
+  onToast,
+  courseBasePath = "/moderator/courses",
+}: ContentReportsTableProps) {
+  const fromPath = courseBasePath.startsWith("/admin") ? "/admin/audit?tab=reports" : "/moderator/reports";
   return (
     <div className="space-y-4">
       <div className="p-4 rounded-2xl bg-card border border-border-default space-y-1 shadow-card-soft">
@@ -33,7 +62,6 @@ export function ContentReportsTable({ reports, onRequestTriage, onToast }: Conte
           <table className="w-full text-left">
             <thead className="bg-card-hover/80 text-slate-subtle border-b border-border-default font-mono uppercase text-[10px]">
               <tr>
-                <th className="p-3.5">ID Reporte</th>
                 <th className="p-3.5">Alumno Reportante</th>
                 <th className="p-3.5">Lección / Minijuego Afectado</th>
                 <th className="p-3.5">Motivo del Reporte</th>
@@ -46,7 +74,7 @@ export function ContentReportsTable({ reports, onRequestTriage, onToast }: Conte
             <tbody className="divide-y divide-border-default font-medium">
               {reports.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="p-8 text-center text-slate-muted">
+                  <td colSpan={7} className="p-8 text-center text-slate-muted">
                     <div className="flex flex-col items-center gap-2">
                       <CheckCircle2 className="w-6 h-6 text-emerald-brand/70" />
                       <p className="font-semibold text-white">Sin incidencias pendientes</p>
@@ -61,16 +89,13 @@ export function ContentReportsTable({ reports, onRequestTriage, onToast }: Conte
                 const isResolved = rep.status === "resolved";
                 const isReviewing = rep.status === "reviewing";
                 const isOpen = rep.status === "open";
+                const correctionHref = buildCorrectionHref(rep, courseBasePath, fromPath);
 
                 return (
                   <tr
                     key={rep.id}
                     className="hover:bg-card-hover/50 transition-colors"
                   >
-                    <td className="p-3.5 font-mono font-bold text-amber-400">
-                      {rep.id}
-                    </td>
-
                     <td className="p-3.5">
                       <p className="font-bold text-white">{rep.reporter_name}</p>
                       <p className="text-[10px] text-slate-subtle font-mono">
@@ -144,9 +169,9 @@ export function ContentReportsTable({ reports, onRequestTriage, onToast }: Conte
                           Resolver
                         </button>
                       )}
-                      {rep.course_id ? (
+                      {correctionHref ? (
                         <Link
-                          href={`/moderator/courses?courseId=${rep.course_id}&from=/admin/audit?tab=reports`}
+                          href={correctionHref}
                           className="inline-block px-2.5 py-1 rounded-lg bg-canvas border border-border-default hover:border-emerald-brand text-xs font-semibold text-slate-200 transition-colors mr-1.5"
                         >
                           Corregir
@@ -155,7 +180,11 @@ export function ContentReportsTable({ reports, onRequestTriage, onToast }: Conte
                         <button
                           type="button"
                           onClick={() =>
-                            onToast(`Este reporte no tiene un curso asociado para abrir en el visor.`)
+                            onToast(
+                            rep.game_id
+                              ? "Este reporte es de un juego global de la plataforma: lo corrige un administrador desde Minijuegos."
+                              : "Este reporte no tiene un curso asociado para abrir en el visor.",
+                          )
                           }
                           className="px-2.5 py-1 rounded-lg bg-canvas border border-border-default hover:border-emerald-brand text-xs font-semibold text-slate-200 transition-colors cursor-pointer mr-1.5"
                         >

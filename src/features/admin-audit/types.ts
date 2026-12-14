@@ -35,6 +35,7 @@ export interface ContentReport {
   reporter_name: string;
   reporter_email: string;
   lesson_id: string;
+  game_id?: string;
   lesson_title: string;
   item_affected?: string;
   reason: string;

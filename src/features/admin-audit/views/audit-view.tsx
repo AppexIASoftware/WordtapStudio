@@ -153,6 +153,7 @@ export function AuditView() {
             ) : (
               <div className="space-y-4">
                 <ContentReportsTable
+                  courseBasePath="/admin/courses"
                   reports={reports}
                   onRequestTriage={(report, action) =>
                     setTriageTarget({ report, action })

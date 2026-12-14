@@ -15,6 +15,7 @@ import {
   setStoredRole,
 } from "@/lib/api-client";
 import { applyTeacherApi } from "@/services/api/teacher-applications";
+import { markSessionActivity, useIdleSessionTimeout } from "./hooks/use-idle-session-timeout";
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
@@ -98,6 +99,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   ): UserProfile => {
     const profile = mapBackendUserToProfile(backendUser);
     setStoredTokens(accessToken, refreshToken);
+    markSessionActivity();
     setStoredRole(profile.role);
     setUser(profile);
     setCurrentRole(profile.role);
@@ -132,6 +134,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     void logoutApi(refreshToken);
     router.replace("/login");
   };
+
+  // Vencimiento por inactividad (1 h): al cumplirse se ejecuta el mismo logout
+  // (revoca la sesion en el servidor, limpia tokens y vuelve al login).
+  useIdleSessionTimeout({ enabled: isAuthenticated, onTimeout: logout });
 
   const refreshSession = async (): Promise<UserProfile | null> => {
     const token = getStoredAccessToken();

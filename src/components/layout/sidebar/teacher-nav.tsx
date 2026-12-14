@@ -9,6 +9,7 @@ import {
   CreditCard,
   GitPullRequest,
   UserCircle,
+  MessageSquareWarning,
 } from "lucide-react";
 import { NavItem } from "./nav-item";
 
@@ -106,6 +107,13 @@ export function TeacherNav({ collapsed = false }: TeacherNavProps) {
             href="/teacher/approvals"
             label="Mis Solicitudes"
             icon={GitPullRequest}
+            collapsed={collapsed}
+            roleTheme="instructor"
+          />
+          <NavItem
+            href="/teacher/reports"
+            label="Reportes"
+            icon={MessageSquareWarning}
             collapsed={collapsed}
             roleTheme="instructor"
           />

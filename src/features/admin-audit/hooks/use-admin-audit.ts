@@ -100,7 +100,7 @@ function mapAuditLog(row: ApiAuditLog): AuditEvent {
   };
 }
 
-function mapContentReport(row: ApiContentReport): ContentReport & { course_id?: string } {
+export function mapContentReport(row: ApiContentReport): ContentReport & { course_id?: string } {
   const reasonLower = row.reason.toLowerCase();
   const badgeColor: ContentReport["badgeColor"] = reasonLower.includes("pronunci") || reasonLower.includes("audio")
     ? "rose"
@@ -119,7 +119,8 @@ function mapContentReport(row: ApiContentReport): ContentReport & { course_id?: 
       row.lesson?.title && row.game?.title
         ? `${row.lesson.title} / ${row.game.title}`
         : row.lesson?.title || row.game?.title || "General",
-    course_id: row.lesson?.course_id,
+    // Sin lección, el curso puede venir del propio juego (juegos atados a un curso sin lección reportada).
+    course_id: row.lesson?.course_id ?? row.game?.course_id ?? undefined,
     item_affected: row.game_question?.prompt ? `Pregunta: ${row.game_question.prompt}` : undefined,
     reason: row.reason,
     badgeColor,

@@ -158,7 +158,6 @@ export function AuditView() {
                   onRequestTriage={(report, action) =>
                     setTriageTarget({ report, action })
                   }
-                  onToast={triggerToast}
                 />
                 <AuditPagination
                   page={reportsPage}

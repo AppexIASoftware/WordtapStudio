@@ -10,26 +10,37 @@ export type ContentReportItem = ContentReport & { course_id?: string };
 interface ContentReportsTableProps {
   reports: ContentReportItem[];
   onRequestTriage: (report: ContentReportItem, action: ReportTriageAction) => void;
-  onToast: (message: string) => void;
-  /** Base del builder según el rol (moderador o admin) para el deep link de corrección. */
+  /** Base del builder según el rol (admin, moderador o docente) para el deep link de corrección. */
   courseBasePath?: string;
 }
 
 /**
  * Destino de "Corregir" por reporte: builder exacto del curso (pestaña de juegos si trae juego,
- * tarjetas si no) o el panel de juegos del rol para globales sin curso. Null cuando no hay destino navegable.
+ * tarjetas si no) o el editor de juegos del rol para reportes de juego sin curso (aulas/globales).
+ * Null cuando no hay destino navegable.
  */
 function buildCorrectionHref(
   rep: ContentReportItem,
   courseBasePath: string,
   fromPath: string,
 ): string | null {
+  const tab = rep.game_id ? "games" : "cards";
+  const lessonQuery = rep.lesson_id ? `&lessonId=${rep.lesson_id}` : "";
+  const fromQuery = `&from=${encodeURIComponent(fromPath)}`;
+
   if (rep.course_id) {
-    return `${courseBasePath}/${rep.course_id}?canvasTab=${rep.game_id ? "games" : "cards"}${
-      rep.lesson_id ? `&lessonId=${rep.lesson_id}` : ""
-    }&from=${encodeURIComponent(fromPath)}`;
+    // El builder del docente vive en /teacher/builder y recibe el curso por query, no por segmento.
+    if (courseBasePath === "/teacher/builder") {
+      return `${courseBasePath}?courseId=${rep.course_id}&canvasTab=${tab}${lessonQuery}${fromQuery}`;
+    }
+    return `${courseBasePath}/${rep.course_id}?canvasTab=${tab}${lessonQuery}${fromQuery}`;
   }
   if (rep.game_id) {
+    // Juego sin curso (general de aula): el docente lo corrige en su editor de minijuegos,
+    // que abre el juego puntual con ?view=edit&gameId=…; el staff usa su panel de juegos globales.
+    if (courseBasePath.startsWith("/teacher")) {
+      return `/teacher/gamification?view=edit&gameId=${rep.game_id}`;
+    }
     const gamesBasePath = courseBasePath.startsWith("/admin") ? "/admin/games" : "/moderator/games";
     return `${gamesBasePath}?gameId=${rep.game_id}`;
   }
@@ -40,10 +51,13 @@ function buildCorrectionHref(
 export function ContentReportsTable({
   reports,
   onRequestTriage,
-  onToast,
   courseBasePath = "/moderator/courses",
 }: ContentReportsTableProps) {
-  const fromPath = courseBasePath.startsWith("/admin") ? "/admin/audit?tab=reports" : "/moderator/reports";
+  const fromPath = courseBasePath.startsWith("/admin")
+    ? "/admin/audit?tab=reports"
+    : courseBasePath.startsWith("/teacher")
+      ? "/teacher/reports"
+      : "/moderator/reports";
   return (
     <div className="space-y-4">
       <div className="p-4 rounded-2xl bg-card border border-border-default space-y-1 shadow-card-soft">
@@ -169,27 +183,13 @@ export function ContentReportsTable({
                           Resolver
                         </button>
                       )}
-                      {correctionHref ? (
+                      {correctionHref && (
                         <Link
                           href={correctionHref}
                           className="inline-block px-2.5 py-1 rounded-lg bg-canvas border border-border-default hover:border-emerald-brand text-xs font-semibold text-slate-200 transition-colors mr-1.5"
                         >
                           Corregir
                         </Link>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onToast(
-                            rep.game_id
-                              ? "Este reporte es de un juego global de la plataforma: lo corrige un administrador desde Minijuegos."
-                              : "Este reporte no tiene un curso asociado para abrir en el visor.",
-                          )
-                          }
-                          className="px-2.5 py-1 rounded-lg bg-canvas border border-border-default hover:border-emerald-brand text-xs font-semibold text-slate-200 transition-colors cursor-pointer mr-1.5"
-                        >
-                          Corregir
-                        </button>
                       )}
                       {isOpen && (
                         <button

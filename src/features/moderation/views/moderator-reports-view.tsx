@@ -151,7 +151,6 @@ export function ModeratorReportsView() {
             onRequestTriage={(report, action) =>
               setTriageTarget({ report, action })
             }
-            onToast={triggerToast}
           />
 
           <AuditPagination

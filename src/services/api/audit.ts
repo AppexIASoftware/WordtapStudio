@@ -42,6 +42,7 @@ export interface ApiContentReport {
   lesson_id: string | null;
   game_question_id: string | null;
   game_id: string | null;
+  classroom_id: string | null;
   reason: string;
   description: string | null;
   status: "open" | "reviewing" | "resolved" | "dismissed";
@@ -61,6 +62,7 @@ export interface ApiContentReport {
   game?: {
     id: string;
     title: string;
+    course_id?: string | null;
   } | null;
 }
 
@@ -86,30 +88,53 @@ export async function getAdminAuditLogsApi(params?: {
   });
 }
 
-export async function getAdminContentReportsApi(params?: {
+type ContentReportsParams = {
   status?: string;
   limit?: number;
   offset?: number;
-}): Promise<{ data: ApiContentReportsResponse | null; error: string | null }> {
+};
+
+type ContentReportDecisionStatus = "reviewing" | "resolved" | "dismissed";
+
+function fetchContentReportsApi(
+  path: string,
+  params?: ContentReportsParams
+): Promise<{ data: ApiContentReportsResponse | null; error: string | null }> {
   const qs = new URLSearchParams();
-  if (params?.status) qs.set("status", params.status);
+  if (params?.status && params.status !== "all") qs.set("status", params.status);
   if (params?.limit) qs.set("limit", String(params.limit));
   if (params?.offset) qs.set("offset", String(params.offset));
   const query = qs.toString() ? `?${qs.toString()}` : "";
-  return apiRequest<ApiContentReportsResponse>(`${API_V1_URL}/admin/content-reports${query}`, {
+  return apiRequest<ApiContentReportsResponse>(`${API_V1_URL}${path}${query}`, {
     cache: "no-store",
   });
 }
 
-export async function decideContentReportApi(
+function decideContentReportRequest(
+  path: string,
   reportId: string,
-  status: "reviewing" | "resolved" | "dismissed"
+  status: ContentReportDecisionStatus
 ): Promise<{ data: ApiContentReport | null; error: string | null }> {
-  return apiRequest<ApiContentReport>(
-    `${API_V1_URL}/admin/content-reports/${reportId}/decision`,
-    {
-      method: "POST",
-      body: JSON.stringify({ status }),
-    }
-  );
+  return apiRequest<ApiContentReport>(`${API_V1_URL}${path}/${reportId}/decision`, {
+    method: "POST",
+    body: JSON.stringify({ status }),
+  });
+}
+
+/** Cola de plataforma (admin/moderador): scoped server-side al contenido de plataforma. */
+export function getAdminContentReportsApi(params?: ContentReportsParams) {
+  return fetchContentReportsApi("/admin/content-reports", params);
+}
+
+/** Bandeja del docente: scoped server-side a sus cursos, juegos y aulas. */
+export function getTeacherContentReportsApi(params?: ContentReportsParams) {
+  return fetchContentReportsApi("/teacher/content-reports", params);
+}
+
+export function decideContentReportApi(reportId: string, status: ContentReportDecisionStatus) {
+  return decideContentReportRequest("/admin/content-reports", reportId, status);
+}
+
+export function decideTeacherContentReportApi(reportId: string, status: ContentReportDecisionStatus) {
+  return decideContentReportRequest("/teacher/content-reports", reportId, status);
 }

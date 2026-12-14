@@ -2,6 +2,7 @@
 
 import { Smartphone, X, Volume2 } from "lucide-react";
 import { Lesson } from "@/features/courses/types";
+import { PhoneFrame } from "./phone-frame";
 
 interface PlaytestDrawerProps {
   isOpen: boolean;
@@ -36,7 +37,7 @@ export function PlaytestDrawer({
         </div>
 
         <div className="flex-1 flex flex-col items-center justify-center py-2">
-          <div className="w-[300px] h-[540px] bg-slate-950 rounded-[38px] border-[5px] border-slate-800 shadow-2xl overflow-hidden flex flex-col text-slate-900">
+          <PhoneFrame className="w-[300px] h-[540px] rounded-[38px] border-[5px] text-slate-900">
             <div className="bg-[#05B075] pt-6 px-4 pb-4 rounded-b-[24px] text-white space-y-1">
               <div className="flex justify-between items-center text-[10px] text-white/80 font-mono">
                 <span>Vista Previa</span>
@@ -66,7 +67,7 @@ export function PlaytestDrawer({
                 </div>
               ))}
             </div>
-          </div>
+          </PhoneFrame>
         </div>
 
         <div className="pt-2 border-t border-border-default flex justify-between items-center text-xs">

@@ -3,6 +3,7 @@
 import { Volume2, Sparkles, Gamepad2, Play, BookOpen } from "lucide-react";
 import { Lesson } from "@/features/courses/types";
 import { LessonGameDTO } from "@/services/api";
+import { PhoneFrame } from "@/features/games/components/phone-frame";
 
 interface ModeratorLessonInspectorProps {
   currentLesson: Lesson | null;
@@ -120,7 +121,7 @@ export function ModeratorLessonInspector({
 
     return (
       <div className="flex flex-col items-center justify-center p-4">
-        <div className="w-[320px] h-[580px] bg-slate-950 rounded-[42px] border-[6px] border-slate-800 shadow-2xl overflow-hidden flex flex-col text-slate-900">
+        <PhoneFrame className="w-[320px] h-[580px] rounded-[42px] border-[6px] text-slate-900">
           <div className="bg-[#05B075] pt-6 px-4 pb-4 rounded-b-[24px] text-white space-y-1">
             <div className="flex justify-between items-center text-[10px] text-white/80 font-mono">
               <span>Simulador WordTap</span>
@@ -151,7 +152,7 @@ export function ModeratorLessonInspector({
               </div>
             ))}
           </div>
-        </div>
+        </PhoneFrame>
       </div>
     );
   }

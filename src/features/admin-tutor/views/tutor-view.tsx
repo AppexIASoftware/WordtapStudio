@@ -22,8 +22,8 @@ function TutorPolicySkeleton() {
   return (
     <div className="space-y-6 animate-pulse">
       <div className="h-24 rounded-2xl bg-card border border-border-default" />
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-4">
-        {Array.from({ length: 5 }).map((_, idx) => (
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+        {Array.from({ length: 4 }).map((_, idx) => (
           <div key={idx} className="h-72 rounded-2xl bg-card border border-border-default" />
         ))}
       </div>
@@ -159,9 +159,6 @@ export function TutorView() {
               Suscripciones • Aulas • Control de Costos
             </span>
           </div>
-          <p className="text-sm text-slate-muted mt-1 leading-relaxed">
-            Configura el límite diario de mensajes y las capacidades de voz por plan, sin modificar código fuente.
-          </p>
         </div>
       </div>
 
@@ -176,13 +173,13 @@ export function TutorView() {
                   <Bot size={16} />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                  <h2 className="text-sm font-bold text-white flex items-center gap-2">
                     <span>Política Activa de Tutor IA</span>
                     <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-brand/15 text-emerald-brand font-bold">
                       Tiempo Real
                     </span>
-                  </h3>
-                  <p className="text-xs text-slate-muted">
+                  </h2>
+                  <p className="text-xs text-slate-muted mt-0.5">
                     Control único por mensajes diarios en cada plan.
                   </p>
                 </div>
@@ -209,8 +206,27 @@ export function TutorView() {
             </div>
           </div>
 
-          <TutorTierGrid policy={policy} onChangeTier={handleChangeTier} />
-          <TutorGlobalRulesCard policy={policy} onUpdatePolicy={handleUpdateGlobalPolicy} />
+          <section aria-label="Cuotas y voz por plan" className="space-y-3">
+            <div>
+              <h2 className="text-base font-bold text-white">Cuotas y voz por plan</h2>
+              <p className="text-xs text-slate-muted leading-relaxed mt-1">
+                Rige el nivel de mayor prioridad: Suscripción → Cursos comprados → Prueba → Gratuito (si está
+                pausado, baja al siguiente habilitado).
+              </p>
+            </div>
+            <TutorTierGrid policy={policy} onChangeTier={handleChangeTier} />
+          </section>
+
+          <section aria-label="Modelo y protección de costos" className="space-y-3">
+            <div>
+              <h2 className="text-base font-bold text-white">Modelo y protección de costos</h2>
+              <p className="text-xs text-slate-muted leading-relaxed mt-1">
+                Ajustes para todos los planes: cómo responde y recuerda el tutor, y los topes globales de
+                mensajes y audios.
+              </p>
+            </div>
+            <TutorGlobalRulesCard policy={policy} onUpdatePolicy={handleUpdateGlobalPolicy} />
+          </section>
         </>
       )}
 

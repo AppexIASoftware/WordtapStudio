@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { CheckCircle2, RotateCcw, AlertTriangle, Loader2 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { CheckCircle2, RotateCcw, AlertTriangle, Loader2, Gamepad2, XCircle, ListChecks } from "lucide-react";
 import { Course } from "@/features/courses/types";
+import { useCourseLessonGames } from "@/features/courses/hooks/use-course-lesson-games";
 
 interface SubmitReviewModalProps {
   isOpen: boolean;
@@ -26,6 +27,31 @@ export function SubmitReviewModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Checklist de completitud (espejo del gate de la API): cada lección necesita
+  // tarjetas y al menos un minijuego activo para poder enviarse a revisión.
+  const { gamesByLesson, isLoadingGames } = useCourseLessonGames(course);
+  const checklist = useMemo(
+    () =>
+      course.lessons.map((lesson) => {
+        const itemCount = lesson.items?.length ?? 0;
+        const activeGames = (gamesByLesson[lesson.id] ?? []).filter((g) => g.is_active).length;
+        const missing: string[] = [];
+        if (itemCount === 0) missing.push("tarjetas");
+        if (activeGames === 0) missing.push("un minijuego");
+        return { lesson, itemCount, activeGames, missing };
+      }),
+    [course.lessons, gamesByLesson],
+  );
+  const problems = useMemo(() => {
+    if (course.lessons.length === 0) {
+      return ["El curso no tiene lecciones. Agregá al menos una lección con tarjetas y un minijuego."];
+    }
+    return checklist
+      .filter((entry) => entry.missing.length > 0)
+      .map((entry) => `'${entry.lesson.title}' sin ${entry.missing.join(" ni ")}`);
+  }, [checklist, course.lessons.length]);
+  const hasProblems = !isLoadingGames && problems.length > 0;
+
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -33,6 +59,10 @@ export function SubmitReviewModal({
     const cleanSummary = summary.trim();
     if (!cleanSummary) {
       setError("El resumen para el equipo revisor es obligatorio.");
+      return;
+    }
+    if (hasProblems) {
+      setError(`Completá el contenido antes de enviar a revisión: ${problems.join("; ")}.`);
       return;
     }
     setError(null);
@@ -83,6 +113,56 @@ export function SubmitReviewModal({
           </div>
         )}
 
+        <div className="p-3.5 rounded-2xl bg-canvas border border-border-default space-y-2.5">
+          <div className="flex items-center justify-between">
+            <span className="flex items-center gap-1.5 font-bold text-slate-200">
+              <ListChecks size={14} className="text-emerald-brand" />
+              Contenido del curso
+            </span>
+            {isLoadingGames ? (
+              <span className="flex items-center gap-1.5 text-slate-muted">
+                <Loader2 size={12} className="animate-spin" /> Verificando…
+              </span>
+            ) : (
+              <span className={hasProblems ? "text-amber-400 font-semibold" : "text-emerald-brand font-semibold"}>
+                {hasProblems ? "Incompleto" : "Completo"}
+              </span>
+            )}
+          </div>
+
+          {checklist.length > 0 ? (
+            <ul className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+              {checklist.map(({ lesson, itemCount, activeGames }) => (
+                <li key={lesson.id} className="flex items-center justify-between gap-2">
+                  <span className="text-slate-200 font-medium truncate">{lesson.title}</span>
+                  <span className="flex items-center gap-2 shrink-0 font-mono text-[10px]">
+                    <span
+                      className={`flex items-center gap-1 ${itemCount > 0 ? "text-emerald-brand" : "text-rose-400"}`}
+                    >
+                      {itemCount > 0 ? <CheckCircle2 size={12} /> : <XCircle size={12} />}
+                      {itemCount} tarjetas
+                    </span>
+                    <span
+                      className={`flex items-center gap-1 ${activeGames > 0 ? "text-emerald-brand" : "text-rose-400"}`}
+                    >
+                      {activeGames > 0 ? <Gamepad2 size={12} /> : <XCircle size={12} />}
+                      {activeGames === 0 ? "sin minijuego" : `${activeGames} ${activeGames === 1 ? "juego" : "juegos"}`}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-slate-muted">Este curso todavía no tiene lecciones.</p>
+          )}
+
+          {hasProblems && (
+            <p role="alert" className="text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2 leading-relaxed">
+              Completá el contenido antes de enviar a revisión: {problems.join("; ")}.
+            </p>
+          )}
+        </div>
+
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
             <p role="alert" className="text-xs text-rose-400 bg-rose-500/10 px-3 py-2.5 rounded-xl border border-rose-500/20">
@@ -126,8 +206,8 @@ export function SubmitReviewModal({
             </button>
             <button
               type="submit"
-              disabled={isSubmitting || !summary.trim()}
-              className={`px-4 py-2 rounded-xl font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+              disabled={isSubmitting || !summary.trim() || isLoadingGames || hasProblems}
+              className={`px-4 py-2 rounded-xl font-bold transition-all cursor-pointer flex items-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed ${
                 isResubmission
                   ? "bg-amber-500 hover:bg-amber-400 text-canvas shadow-sm"
                   : "bg-emerald-brand hover:bg-mint-brand text-canvas shadow-glow-emerald"

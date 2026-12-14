@@ -9,11 +9,14 @@ import { ToastNotification } from "@/components/ui/toast-notification";
 import { ConfirmActionModal, CONFIRM_ACTION_VARIANT } from "@/components/ui/confirm-action-modal";
 import {
   SpecialtyTagsInput,
-  MAX_SPECIALTY_LENGTH,
   parseSpecialtyTags,
 } from "../components/specialty-tags-input";
+import {
+  MAX_TEACHER_BIO_LENGTH,
+  validateTeacherProfile,
+} from "../utils/teacher-profile-validation";
 
-const MAX_BIO_LENGTH = 500;
+const MAX_BIO_LENGTH = MAX_TEACHER_BIO_LENGTH;
 
 export function TeacherProfileView() {
   const { user, refreshSession } = useAuth();
@@ -32,12 +35,15 @@ export function TeacherProfileView() {
   const [showSaveConfirm, setShowSaveConfirm] = useState(false);
 
   const bioTooLong = trimmedBio.length > MAX_BIO_LENGTH;
-  const specialtyTooLong = trimmedSpecialty.length > MAX_SPECIALTY_LENGTH;
   const previewTags = parseSpecialtyTags(trimmedSpecialty);
+  const validationError = validateTeacherProfile({ specialty, bio });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (bioTooLong || specialtyTooLong) return;
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
     if (!isDirty) return;
     setShowSaveConfirm(true);
   };
@@ -129,7 +135,7 @@ export function TeacherProfileView() {
           <div className="flex justify-end pt-2 border-t border-border-default">
             <button
               type="submit"
-              disabled={isSubmitting || bioTooLong || specialtyTooLong || !isDirty}
+              disabled={isSubmitting || validationError !== null || !isDirty}
               className="flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-brand text-canvas hover:bg-mint-brand transition-colors cursor-pointer disabled:opacity-50"
             >
               <Check size={14} />

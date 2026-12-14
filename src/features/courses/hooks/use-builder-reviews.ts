@@ -31,10 +31,11 @@ export function useBuilderReviews({
   const handleSubmitReview = async (changeSummary?: string) => {
     if (!currentCourse) return;
     const isResubmission = currentCourse.reviewStatus === "changes_requested";
-    const defaultSummary = isResubmission
-      ? "Correcciones aplicadas según las observaciones pedagógicas del revisor."
-      : `Solicitud de revisión para publicación oficial del curso: ${currentCourse.title}`;
-    const summary = changeSummary?.trim() || defaultSummary;
+    const summary = changeSummary?.trim();
+    if (!summary) {
+      triggerToast("Escribí un resumen para el equipo revisor antes de enviar.");
+      return;
+    }
 
     const teacherName = user?.name || currentCourse.author || "Prof. Mateo Silva";
     const teacherEmail = user?.email || "docente@wordtap.app";

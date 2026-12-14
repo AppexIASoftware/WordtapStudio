@@ -70,7 +70,10 @@ export function AnnouncementForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !body.trim()) return;
+    if (!title.trim() || !body.trim()) {
+      setErrorMessage("El título y el mensaje del comunicado son obligatorios.");
+      return;
+    }
 
     setIsSubmitting(true);
     setErrorMessage(null);

@@ -21,19 +21,25 @@ export function ManualCardModal({ isOpen, onClose, onAddCard }: ManualCardModalP
   const [example, setExample] = useState("");
   const [note, setNote] = useState("");
   const [noteType, setNoteType] = useState<"bulb" | "pin">("bulb");
+  const [error, setError] = useState<string | null>(null);
   const handleSpeak = useSpeak();
 
   if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanEn = en.trim() || "new term";
-    const cleanEs = es.trim() || "nuevo término";
+    const cleanEn = en.trim();
+    const cleanEs = es.trim();
+    if (!cleanEn || !cleanEs) {
+      setError("El término en inglés y la traducción en español son obligatorios.");
+      return;
+    }
+    setError(null);
 
     onAddCard({
       en: cleanEn,
       es: cleanEs,
-      ipa: ipa.trim() || "/IPA/",
+      ipa: ipa.trim(),
       pos: pos.trim(),
       itemType: itemType || "word",
       example: example.trim(),
@@ -102,12 +108,17 @@ export function ManualCardModal({ isOpen, onClose, onAddCard }: ManualCardModalP
 
         {/* Formulario en 2 columnas idéntico */}
         <form onSubmit={handleSubmit}>
+          {error && (
+            <p role="alert" className="mx-6 mt-4 text-xs text-rose-400 bg-rose-500/10 px-3 py-2.5 rounded-xl border border-rose-500/20">
+              {error}
+            </p>
+          )}
           <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Columna Izquierda */}
             <div className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                  Término / Palabra en Inglés (Target)
+                  Término / Palabra en Inglés (Target) *
                 </label>
                 <div className="relative">
                   <input
@@ -131,7 +142,7 @@ export function ManualCardModal({ isOpen, onClose, onAddCard }: ManualCardModalP
 
               <div>
                 <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                  Traducción al Español (Prompt)
+                  Traducción al Español (Prompt) *
                 </label>
                 <input
                   type="text"
@@ -241,7 +252,8 @@ export function ManualCardModal({ isOpen, onClose, onAddCard }: ManualCardModalP
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-xl bg-emerald-brand text-canvas font-bold text-xs hover:bg-mint-brand transition-colors flex items-center gap-1.5 shadow-glow-emerald cursor-pointer"
+              disabled={!en.trim() || !es.trim()}
+              className="px-5 py-2 rounded-xl bg-emerald-brand text-canvas font-bold text-xs hover:bg-mint-brand transition-colors flex items-center gap-1.5 shadow-glow-emerald cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Plus className="w-3.5 h-3.5" />
               <span>Añadir Tarjeta a la Lección</span>

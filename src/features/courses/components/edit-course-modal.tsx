@@ -137,7 +137,11 @@ export function EditCourseModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isDirty || sortOrderError || categoriesLoading || categoryLoadError || !title.trim()) return;
+    if (!title.trim()) {
+      setError("El título del curso es obligatorio.");
+      return;
+    }
+    if (!isDirty || sortOrderError || categoriesLoading || categoryLoadError) return;
     setShowSaveConfirm(true);
   };
 
@@ -383,6 +387,8 @@ export function EditCourseModal({
                 disabled={
                   isSubmitting ||
                   !isDirty ||
+                  !title.trim() ||
+                  Boolean(sortOrderError) ||
                   categoriesLoading ||
                   Boolean(categoryLoadError) ||
                   (!isAdmin && accessTier === "course" && price < MIN_TEACHER_COURSE_PRICE)

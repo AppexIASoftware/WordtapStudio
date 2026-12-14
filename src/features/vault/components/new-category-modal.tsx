@@ -38,7 +38,10 @@ export function NewCategoryModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanName = name.trim();
-    if (!cleanName) return;
+    if (!cleanName) {
+      setError("El nombre de la categoría es obligatorio.");
+      return;
+    }
 
     setIsSubmitting(true);
     setError(null);
@@ -129,7 +132,7 @@ export function NewCategoryModal({
             </button>
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || !name.trim()}
               className="px-4 py-2 rounded-xl bg-emerald-brand text-canvas font-bold text-xs hover:bg-mint-brand transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? (

@@ -47,7 +47,6 @@ export function CohortIdentityCard({
               ? "border-border-default/60 opacity-80 cursor-default"
               : "border-border-default focus:border-emerald-brand"
           }`}
-          required
         />
       </div>
 

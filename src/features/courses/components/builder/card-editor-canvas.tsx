@@ -192,7 +192,6 @@ export function CardEditorCanvas({
             </div>
             <div className="relative">
               <AutoResizeTextarea
-                required
                 disabled={readOnly}
                 value={activeEn}
                 onChange={(e) => updateField("en", e.target.value)}
@@ -219,7 +218,6 @@ export function CardEditorCanvas({
               <span className="text-[11px] text-slate-subtle">Requerido</span>
             </div>
             <AutoResizeTextarea
-              required
               disabled={readOnly}
               value={activeEs}
               onChange={(e) => updateField("es", e.target.value)}
@@ -356,7 +354,8 @@ export function CardEditorCanvas({
               <button
                 type="button"
                 onClick={onCreateSubmit}
-                className="px-6 py-2.5 rounded-xl bg-emerald-brand text-canvas font-bold text-xs hover:bg-mint-brand transition-colors flex items-center gap-2 shadow-glow-emerald cursor-pointer"
+                disabled={!activeEn.trim() || !activeEs.trim()}
+                className="px-6 py-2.5 rounded-xl bg-emerald-brand text-canvas font-bold text-xs hover:bg-mint-brand transition-colors flex items-center gap-2 shadow-glow-emerald cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Plus className="w-4 h-4" />
                 <span>Añadir Tarjeta a la Lección</span>

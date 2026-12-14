@@ -85,6 +85,10 @@ export function LegalView() {
   }, [fetchDocuments]);
 
   const handlePublish = async () => {
+    if (!title.trim() || !body.trim()) {
+      setPublishError("Completá el título y el contenido del documento antes de publicar.");
+      return;
+    }
     setIsPublishing(true);
     setPublishError(null);
     const { error } = await publishLegalApi({ slug, title: title.trim(), body_markdown: body.trim() });

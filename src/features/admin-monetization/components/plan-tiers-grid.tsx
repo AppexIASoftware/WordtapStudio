@@ -44,7 +44,7 @@ export function PlanTiersGrid({ config, setConfig }: PlanTiersGridProps) {
               max={10}
               value={config.freeLives}
               onChange={(e) =>
-                setConfig({ ...config, freeLives: parseInt(e.target.value, 10) || 5 })
+                setConfig({ ...config, freeLives: Math.min(10, Math.max(1, parseInt(e.target.value, 10) || 5)) })
               }
               className="w-full bg-canvas border border-border-default rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:border-emerald-brand focus:outline-none"
             />
@@ -80,7 +80,7 @@ export function PlanTiersGrid({ config, setConfig }: PlanTiersGridProps) {
                 max={30}
                 value={config.trialDays}
                 onChange={(e) =>
-                  setConfig({ ...config, trialDays: parseInt(e.target.value, 10) || 7 })
+                  setConfig({ ...config, trialDays: Math.min(30, Math.max(3, parseInt(e.target.value, 10) || 7)) })
                 }
                 className="w-full bg-canvas border border-border-default rounded-lg px-2.5 py-1.5 text-xs text-amber-300 font-mono font-bold focus:border-emerald-brand focus:outline-none"
               />
@@ -125,7 +125,7 @@ export function PlanTiersGrid({ config, setConfig }: PlanTiersGridProps) {
                   max="500.00"
                   value={config.subPrice}
                   onChange={(e) => {
-                    const nextPen = parseFloat(e.target.value) || 29.9;
+                    const nextPen = Math.min(500, Math.max(5, parseFloat(e.target.value) || 29.9));
                     updateSubscriptionRates(nextPen, config.exchangeRatePen);
                   }}
                   className="w-full bg-canvas border border-border-default rounded-lg pl-7 pr-2 py-1.5 text-xs text-white font-mono font-bold focus:border-emerald-brand focus:outline-none"
@@ -143,7 +143,7 @@ export function PlanTiersGrid({ config, setConfig }: PlanTiersGridProps) {
                 max="20.00"
                 value={config.exchangeRatePen}
                 onChange={(e) => {
-                  const nextFx = parseFloat(e.target.value) || 3.75;
+                  const nextFx = Math.min(20, Math.max(1, parseFloat(e.target.value) || 3.75));
                   updateSubscriptionRates(config.subPrice, nextFx);
                 }}
                 className="w-full bg-canvas border border-border-default rounded-lg px-2.5 py-1.5 text-xs text-amber-300 font-mono font-bold focus:border-emerald-brand focus:outline-none"
@@ -182,7 +182,7 @@ export function PlanTiersGrid({ config, setConfig }: PlanTiersGridProps) {
                 onChange={(e) =>
                   setConfig({
                     ...config,
-                    courseMin: parseFloat(e.target.value) || 4.99,
+                    courseMin: Math.max(1, parseFloat(e.target.value) || 4.99),
                   })
                 }
                 className="w-full bg-canvas border border-border-default rounded-lg px-2 py-1.5 text-xs text-white font-mono focus:border-emerald-brand focus:outline-none"
@@ -199,7 +199,7 @@ export function PlanTiersGrid({ config, setConfig }: PlanTiersGridProps) {
                 onChange={(e) =>
                   setConfig({
                     ...config,
-                    courseMax: parseFloat(e.target.value) || 99.99,
+                    courseMax: Math.max(1, parseFloat(e.target.value) || 99.99),
                   })
                 }
                 className="w-full bg-canvas border border-border-default rounded-lg px-2 py-1.5 text-xs text-white font-mono focus:border-emerald-brand focus:outline-none"

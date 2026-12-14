@@ -160,6 +160,10 @@ export function useCardEditor(
       triggerToast("Seleccioná una lección antes de añadir una tarjeta.");
       return;
     }
+    if (!stepData.en.trim() || !stepData.es.trim()) {
+      triggerToast("El término en inglés y la traducción en español son obligatorios.");
+      return;
+    }
 
     const tempId = `temp-${Date.now()}`;
     const optimisticStep: LessonItem = {

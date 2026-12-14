@@ -57,7 +57,10 @@ export function EditLessonModal({
 
   const executeSave = async () => {
     const cleanTitle = title.trim();
-    if (!cleanTitle) return;
+    if (!cleanTitle) {
+      setError("El título de la lección es obligatorio.");
+      return;
+    }
 
     setIsSubmitting(true);
     setError(null);

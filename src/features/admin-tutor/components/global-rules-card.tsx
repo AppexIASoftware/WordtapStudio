@@ -49,7 +49,7 @@ function NumberSettingField({
         value={value}
         onChange={(e) => {
           const parsed = parseInt(e.target.value, 10);
-          onChange(Number.isNaN(parsed) ? fallback : Math.max(min, parsed));
+          onChange(Number.isNaN(parsed) ? fallback : Math.min(max, Math.max(min, parsed)));
         }}
         className={`w-full bg-canvas border border-border-default rounded-lg px-2.5 py-1.5 text-xs font-mono focus:border-emerald-brand focus:outline-none ${valueClass}`}
       />

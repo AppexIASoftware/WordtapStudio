@@ -251,6 +251,20 @@ export function useGameForm({
       return;
     }
 
+    const numericRules = [
+      { value: timeLimit, min: 15, max: 180, label: "el tiempo límite (segundos)" },
+      { value: allowedMistakes, min: 0, max: 5, label: "los fallos permitidos" },
+      { value: rewardXP, min: 5, max: 100, label: "la recompensa XP" },
+      { value: itemCount, min: 4, max: 20, label: "la cantidad de palabras" },
+    ];
+    for (const rule of numericRules) {
+      const numericValue = Number(rule.value);
+      if (!Number.isFinite(numericValue) || numericValue < rule.min || numericValue > rule.max) {
+        setError(`Revisá ${rule.label}: debe estar entre ${rule.min} y ${rule.max}.`);
+        return;
+      }
+    }
+
     const validWordsJson = customWordsText?.trim() || "[]";
     try {
       JSON.parse(validWordsJson);

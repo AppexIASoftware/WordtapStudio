@@ -69,6 +69,10 @@ export function ReinforceModal({
       setError("Selecciona al menos un término para programar el refuerzo.");
       return;
     }
+    if (!title.trim() || !message.trim()) {
+      setError("El título y el mensaje del refuerzo son obligatorios.");
+      return;
+    }
 
     setIsSubmitting(true);
     setError(null);
@@ -260,7 +264,7 @@ export function ReinforceModal({
           </button>
           <button
             type="button"
-            disabled={isSubmitting || terms.length === 0}
+            disabled={isSubmitting || terms.length === 0 || !title.trim() || !message.trim()}
             onClick={() => void handleSubmit()}
             className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-canvas text-xs font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >

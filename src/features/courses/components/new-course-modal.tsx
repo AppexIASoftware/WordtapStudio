@@ -52,7 +52,10 @@ export function NewCourseModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanTitle = title.trim();
-    if (!cleanTitle) return;
+    if (!cleanTitle) {
+      setError("El título del curso es obligatorio.");
+      return;
+    }
 
     if (!isAdmin && price < MIN_TEACHER_COURSE_PRICE) {
       setError(`La tarifa mínima fijada por la administración es S/ ${MIN_TEACHER_COURSE_PRICE.toFixed(2)} PEN.`);
@@ -237,7 +240,7 @@ export function NewCourseModal({
             </button>
             <button
               type="submit"
-              disabled={isSubmitting || (!isAdmin && price < MIN_TEACHER_COURSE_PRICE)}
+              disabled={isSubmitting || !title.trim() || (!isAdmin && price < MIN_TEACHER_COURSE_PRICE)}
               className={`px-5 py-2 text-xs rounded-xl font-bold transition-colors disabled:opacity-50 cursor-pointer flex justify-center items-center gap-1.5 ${
                 accessTier === "subscription"
                   ? "bg-amber-500 text-black hover:bg-amber-400"

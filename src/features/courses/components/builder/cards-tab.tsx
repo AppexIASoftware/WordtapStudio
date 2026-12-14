@@ -74,14 +74,12 @@ export function CardsTab({
   };
 
   const handleCreateSubmit = () => {
-    const cleanEn = newCardForm.en.trim() || "new term";
-    const cleanEs = newCardForm.es.trim() || "nuevo término";
     if (onAddCard) {
       onAddCard({
         ...newCardForm,
-        en: cleanEn,
-        es: cleanEs,
-        ipa: newCardForm.ipa?.trim() || "/IPA/",
+        en: newCardForm.en.trim(),
+        es: newCardForm.es.trim(),
+        ipa: newCardForm.ipa?.trim() || "",
       });
     }
     setNewCardForm(DEFAULT_NEW_CARD);

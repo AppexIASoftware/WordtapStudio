@@ -120,6 +120,17 @@ export function Sm2PolicyCard({
   const [isCollapsed, toggleCollapsed] = usePersistedCollapse("wordtap_ui_collapsed_sm2_policy");
 
   const handleConfirmSave = async () => {
+    const invalidField = NUMERIC_POLICY_FIELDS.find((field) => {
+      const value = Number(draft[field.key]);
+      return !Number.isFinite(value) || value < field.min || value > field.max;
+    });
+    if (invalidField) {
+      setError(
+        `Revisá ${invalidField.label}: debe estar entre ${invalidField.min} y ${invalidField.max}.`
+      );
+      return;
+    }
+
     setIsSubmitting(true);
     setError(null);
     const res = await saveAdminSm2PolicyApi(draft);

@@ -71,7 +71,7 @@ export function CohortAutoReinforceCard({
             step={5}
             disabled={!isEditing || !enabled}
             value={minFail}
-            onChange={(e) => onChangeMinFail(Number(e.target.value) || 40)}
+            onChange={(e) => onChangeMinFail(Math.min(80, Math.max(20, Number(e.target.value) || 40)))}
             className="w-full px-2.5 py-1.5 rounded-lg bg-card border border-border-default text-white font-mono disabled:opacity-50"
           />
         </label>

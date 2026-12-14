@@ -25,13 +25,17 @@ export function RequestChangesModal({
   activePr,
 }: RequestChangesModalProps) {
   const [feedbackNotes, setFeedbackNotes] = useState("");
+  const [error, setError] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
   const handleConfirm = () => {
-    const finalNotes =
-      feedbackNotes.trim() ||
-      "Se solicitan ajustes pedagógicos en el contenido antes de autorizar la publicación.";
+    const finalNotes = feedbackNotes.trim();
+    if (!finalNotes) {
+      setError("Las instrucciones para el docente (feedback pedagógico) son obligatorias.");
+      return;
+    }
+    setError(null);
     onConfirm(finalNotes);
   };
 
@@ -115,6 +119,12 @@ export function RequestChangesModal({
           />
         </div>
 
+        {error && (
+          <p role="alert" className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2.5">
+            {error}
+          </p>
+        )}
+
         <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[11px] flex items-start gap-2">
           <AlertTriangle className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
           <span>
@@ -133,7 +143,8 @@ export function RequestChangesModal({
           <button
             type="button"
             onClick={handleConfirm}
-            className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-canvas font-bold cursor-pointer transition-colors shadow-sm"
+            disabled={!feedbackNotes.trim()}
+            className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-canvas font-bold cursor-pointer transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Enviar Correcciones al Docente
           </button>

@@ -69,7 +69,7 @@ export function TutorTierCard({ tierKey, policy, onChange }: TierCardProps) {
               disabled={!tier.enabled}
               value={tier.daily_turns_limit}
               onChange={(e) =>
-                onChange({ ...tier, daily_turns_limit: Math.max(0, parseInt(e.target.value, 10) || 0) })
+                onChange({ ...tier, daily_turns_limit: Math.min(10000, Math.max(0, parseInt(e.target.value, 10) || 0)) })
               }
               className="w-full bg-canvas border border-border-default rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:border-emerald-brand focus:outline-none disabled:opacity-50"
             />
@@ -88,7 +88,7 @@ export function TutorTierCard({ tierKey, policy, onChange }: TierCardProps) {
               disabled={!tier.enabled}
               value={tier.max_input_chars}
               onChange={(e) => {
-                const nextChars = Math.max(100, parseInt(e.target.value, 10) || 400);
+                const nextChars = Math.min(2000, Math.max(100, parseInt(e.target.value, 10) || 400));
                 onChange({ ...tier, max_input_chars: nextChars });
               }}
               className="w-full bg-canvas border border-border-default rounded-lg px-2.5 py-1.5 text-xs text-white font-mono focus:border-emerald-brand focus:outline-none disabled:opacity-50"

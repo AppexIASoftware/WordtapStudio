@@ -28,6 +28,10 @@ export function DispatchVaultModal({
 
   const handleDispatch = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (audience === "classroom" && !classroomId.trim()) {
+      setErrorMsg("Indicá el ID del aula destino para despachar el reto.");
+      return;
+    }
     setIsSubmitting(true);
     setErrorMsg(null);
     setSuccessResult(null);
@@ -195,7 +199,7 @@ export function DispatchVaultModal({
             </button>
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || (audience === "classroom" && !classroomId.trim())}
               className="px-6 py-2.5 rounded-xl bg-emerald-brand hover:bg-mint-brand text-canvas font-bold text-xs flex items-center gap-2 transition-all cursor-pointer shadow-glow-emerald disabled:opacity-50"
             >
               {isSubmitting ? (

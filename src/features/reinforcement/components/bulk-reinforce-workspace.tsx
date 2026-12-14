@@ -194,9 +194,7 @@ export function BulkReinforceWorkspace({
       target: targetAudience,
       game_key: selectedGame,
       title: `Refuerzo Express (${targetDuration} min) — ${title}`,
-      message:
-        customMessage.trim() ||
-        `Se programaron ${selectedTerms.length} término(s) críticos para repasar hoy.`,
+      message: customMessage.trim(),
     });
 
     setIsSubmitting(false);

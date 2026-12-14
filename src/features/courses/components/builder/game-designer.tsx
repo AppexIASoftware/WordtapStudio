@@ -186,13 +186,31 @@ export function GameDesigner({
   };
 
   const handleSubmit = async () => {
-    setIsSubmitting(true);
-    setError(null);
-
     // Extraer vocabulario directo de las tarjetas de esta lección
     const customWords = lessonItems
-      .filter((item) => item.en && item.es)
+      .filter((item) => item.en?.trim() && item.es?.trim())
       .map((item) => ({ term: item.en.trim(), translation: item.es.trim() }));
+
+    if (customWords.length === 0) {
+      setError("Agregá al menos una tarjeta con término en inglés y traducción a esta lección antes de crear el minijuego.");
+      return;
+    }
+
+    const numericRules = [
+      { value: timeLimit, min: 15, max: 180, label: "el tiempo límite (segundos)" },
+      { value: allowedMistakes, min: 0, max: 5, label: "los fallos permitidos" },
+      { value: rewardXP, min: 5, max: 100, label: "la recompensa XP" },
+    ];
+    for (const rule of numericRules) {
+      const numericValue = Number(rule.value);
+      if (!Number.isFinite(numericValue) || numericValue < rule.min || numericValue > rule.max) {
+        setError(`Revisá ${rule.label}: debe estar entre ${rule.min} y ${rule.max}.`);
+        return;
+      }
+    }
+
+    setIsSubmitting(true);
+    setError(null);
 
     const finalItemCount = availableCardsCount > 0
       ? Math.min(Math.max(minAllowed, Number(itemCount)), availableCardsCount)
@@ -308,7 +326,7 @@ export function GameDesigner({
           <button
             type="button"
             onClick={handleSaveClick}
-            disabled={isSubmitting || (initialGame ? !isDirty : false)}
+            disabled={isSubmitting || availableCardsCount === 0 || (initialGame ? !isDirty : false)}
             className="px-4 py-2 rounded-xl bg-emerald-brand text-canvas font-bold text-xs hover:bg-mint-brand transition-colors flex items-center gap-1.5 cursor-pointer shadow-glow-emerald disabled:opacity-50"
           >
             {isSubmitting ? (

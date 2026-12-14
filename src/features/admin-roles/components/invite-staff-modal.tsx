@@ -25,7 +25,11 @@ export function InviteStaffModal({ isOpen, onClose, onInvite }: InviteStaffModal
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim() || submitting) return;
+    if (submitting) return;
+    if (!email.trim()) {
+      setErrorMsg("El correo electrónico institucional es obligatorio.");
+      return;
+    }
 
     setSubmitting(true);
     setErrorMsg(null);
@@ -146,7 +150,7 @@ export function InviteStaffModal({ isOpen, onClose, onInvite }: InviteStaffModal
             </button>
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || !email.trim()}
               className="px-4 py-2 rounded-xl bg-emerald-brand text-canvas font-bold hover:bg-mint-brand transition-colors cursor-pointer shadow-glow-emerald flex items-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <UserPlus size={14} />

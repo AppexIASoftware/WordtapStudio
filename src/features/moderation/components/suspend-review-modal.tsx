@@ -32,9 +32,7 @@ export function SuspendReviewModal({
   const handleConfirm = async () => {
     setIsSubmitting(true);
     setErrorMessage(null);
-    const finalReason =
-      reason.trim() ||
-      "Publicación suspendida por moderación para re-evaluación curricular.";
+    const finalReason = reason.trim();
     try {
       const result = await onConfirm(finalReason);
       if (!result.ok) {

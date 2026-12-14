@@ -67,6 +67,14 @@ export function PlatformSettingsCard({ onNotify, isAdmin }: PlatformSettingsCard
       onNotify("Solo administradores pueden modificar los datos institucionales");
       return;
     }
+    if (
+      !formSettings.contact_email.trim() ||
+      !formSettings.company_name.trim() ||
+      !formSettings.support_url.trim()
+    ) {
+      setSaveError("Completá el correo de contacto, el nombre de la empresa y el enlace de ayuda: son obligatorios.");
+      return;
+    }
     setSaveError(null);
     setIsConfirmOpen(true);
   };
@@ -77,9 +85,9 @@ export function PlatformSettingsCard({ onNotify, isAdmin }: PlatformSettingsCard
     setSaveError(null);
     try {
       const [resEmail, resName, resUrl] = await Promise.all([
-        updateSettingApi("contact_email", formSettings.contact_email),
-        updateSettingApi("company_name", formSettings.company_name),
-        updateSettingApi("support_url", formSettings.support_url),
+        updateSettingApi("contact_email", formSettings.contact_email.trim()),
+        updateSettingApi("company_name", formSettings.company_name.trim()),
+        updateSettingApi("support_url", formSettings.support_url.trim()),
       ]);
 
       const firstError = resEmail.error || resName.error || resUrl.error;
@@ -119,6 +127,12 @@ export function PlatformSettingsCard({ onNotify, isAdmin }: PlatformSettingsCard
             Visible en /pending-approval
           </span>
         </div>
+
+        {saveError && (
+          <p role="alert" className="text-xs text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2.5">
+            {saveError}
+          </p>
+        )}
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="space-y-1">
@@ -169,6 +183,7 @@ export function PlatformSettingsCard({ onNotify, isAdmin }: PlatformSettingsCard
               <Globe className="w-3.5 h-3.5 text-slate-muted absolute left-3 top-3" />
               <input
                 type="url"
+                required
                 disabled={!isAdmin || !isEditing || isSaving}
                 value={formSettings.support_url}
                 onChange={(e) =>

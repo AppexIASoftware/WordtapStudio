@@ -18,11 +18,17 @@ export function RejectCourseModal({
   activePr,
 }: RejectCourseModalProps) {
   const [feedbackNotes, setFeedbackNotes] = useState("");
+  const [error, setError] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
   const handleConfirm = () => {
-    const finalNotes = feedbackNotes.trim() || "El contenido no cumple las directrices pedagógicas o normativas de Wordtap.";
+    const finalNotes = feedbackNotes.trim();
+    if (!finalNotes) {
+      setError("El feedback pedagógico (motivo del rechazo) es obligatorio.");
+      return;
+    }
+    setError(null);
     onConfirm(finalNotes);
   };
 
@@ -63,6 +69,12 @@ export function RejectCourseModal({
           />
         </div>
 
+        {error && (
+          <p role="alert" className="text-xs text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2.5">
+            {error}
+          </p>
+        )}
+
         <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-[11px] flex items-start gap-2">
           <AlertOctagon className="w-4 h-4 text-rose-400 flex-shrink-0 mt-0.5" />
           <span>
@@ -81,7 +93,8 @@ export function RejectCourseModal({
           <button
             type="button"
             onClick={handleConfirm}
-            className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold cursor-pointer"
+            disabled={!feedbackNotes.trim()}
+            className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Confirmar Rechazo
           </button>

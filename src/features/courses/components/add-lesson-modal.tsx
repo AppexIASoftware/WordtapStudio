@@ -24,12 +24,19 @@ export function AddLessonModal({ isOpen, courseId, onClose, onCreated }: AddLess
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanTitle = title.trim();
-    if (!cleanTitle) return;
+    if (!cleanTitle) {
+      setError("El título de la lección es obligatorio.");
+      return;
+    }
+
+    const minutes = parseInt(duration.replace(/\D/g, ""), 10);
+    if (!duration.trim() || Number.isNaN(minutes) || minutes <= 0) {
+      setError("Indicá una duración estimada válida (por ejemplo, 15 min).");
+      return;
+    }
 
     setIsSubmitting(true);
     setError(null);
-
-    const minutes = parseInt(duration.replace(/\D/g, ""), 10) || 15;
 
     const res = await createLessonApi(courseId, {
       title: cleanTitle,
@@ -136,7 +143,7 @@ export function AddLessonModal({ isOpen, courseId, onClose, onCreated }: AddLess
             </button>
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || !title.trim() || !duration.trim()}
               className="px-4 py-2 rounded-xl bg-emerald-brand text-canvas font-bold hover:bg-mint-brand transition-colors cursor-pointer flex items-center gap-1.5 disabled:opacity-50"
             >
               {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}

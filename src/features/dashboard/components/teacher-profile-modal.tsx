@@ -6,10 +6,14 @@ import { X, GraduationCap, Check, AlertCircle, ExternalLink } from "lucide-react
 import { useAuth } from "@/features/auth/auth-context";
 import { useTeacherProfileDraft } from "../hooks/use-teacher-profile-draft";
 import { updateTeacherProfileApi } from "@/services/api/auth";
-import { SpecialtyTagsInput, MAX_SPECIALTY_LENGTH } from "./specialty-tags-input";
+import { SpecialtyTagsInput } from "./specialty-tags-input";
 import { ConfirmActionModal, CONFIRM_ACTION_VARIANT } from "@/components/ui/confirm-action-modal";
+import {
+  MAX_TEACHER_BIO_LENGTH,
+  validateTeacherProfile,
+} from "../utils/teacher-profile-validation";
 
-const MAX_BIO_LENGTH = 500;
+const MAX_BIO_LENGTH = MAX_TEACHER_BIO_LENGTH;
 
 interface TeacherProfileModalProps {
   isOpen: boolean;
@@ -41,16 +45,12 @@ export function TeacherProfileModal({ isOpen, onClose }: TeacherProfileModalProp
   if (!isOpen) return null;
 
   const bioTooLong = trimmedBio.length > MAX_BIO_LENGTH;
-  const specialtyTooLong = trimmedSpecialty.length > MAX_SPECIALTY_LENGTH;
+  const validationError = validateTeacherProfile({ specialty, bio });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (bioTooLong) {
-      setError(`La biografía académica no puede superar los ${MAX_BIO_LENGTH} caracteres.`);
-      return;
-    }
-    if (specialtyTooLong) {
-      setError(`La especialidad no puede superar los ${MAX_SPECIALTY_LENGTH} caracteres.`);
+    if (validationError) {
+      setError(validationError);
       return;
     }
     if (!isDirty) return;
@@ -159,7 +159,7 @@ export function TeacherProfileModal({ isOpen, onClose }: TeacherProfileModalProp
               </button>
               <button
                 type="submit"
-                disabled={isSubmitting || bioTooLong || specialtyTooLong || !isDirty}
+                disabled={isSubmitting || validationError !== null || !isDirty}
                 className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-brand text-canvas hover:bg-mint-brand transition-colors cursor-pointer disabled:opacity-50"
               >
                 <Check size={14} />

@@ -24,14 +24,21 @@ export function SubmitReviewModal({
 
   const [summary, setSummary] = useState(defaultText);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const cleanSummary = summary.trim();
+    if (!cleanSummary) {
+      setError("El resumen para el equipo revisor es obligatorio.");
+      return;
+    }
+    setError(null);
     setIsSubmitting(true);
     try {
-      await onSubmit(summary.trim() || defaultText);
+      await onSubmit(cleanSummary);
       onClose();
     } finally {
       setIsSubmitting(false);
@@ -77,6 +84,11 @@ export function SubmitReviewModal({
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {error && (
+            <p role="alert" className="text-xs text-rose-400 bg-rose-500/10 px-3 py-2.5 rounded-xl border border-rose-500/20">
+              {error}
+            </p>
+          )}
           <div className="space-y-1.5">
             <label className="block font-semibold text-slate-200">
               {isResubmission
@@ -114,7 +126,7 @@ export function SubmitReviewModal({
             </button>
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || !summary.trim()}
               className={`px-4 py-2 rounded-xl font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                 isResubmission
                   ? "bg-amber-500 hover:bg-amber-400 text-canvas shadow-sm"

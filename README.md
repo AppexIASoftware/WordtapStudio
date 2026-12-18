@@ -1,81 +1,126 @@
 # Wordtap Studio
 
-Portal de Gestión Académica, Autoría Docente y Gobernanza para el ecosistema Wordtap.
+Wordtap Studio reúne la creación, la revisión y la gestión del contenido que los estudiantes usan en Wordtap. Es el portal web de docentes, moderadores y administradores, y se conecta a WordtapAPI.
 
-<p align="center">
-  <img src="docs/assets/login.png" alt="Wordtap Studio Login" width="800" style="border-radius: 12px;" />
-</p>
+**[Documentación técnica](docs/index.md)** · **[Preparación del entorno local](docs/operations/local-setup.md)** · **[Contratos de API](docs/api/contratos-api.md)**
 
-## Vistas del Sistema (Roles Demo)
+![Editor de cursos: estructura de la lección, tarjetas pedagógicas y correcciones solicitadas](docs/assets/docente-admin.png)
 
-### 1. Panel de Docente
-Autoría de cursos y lecciones, seguimiento de cohortes y diagnóstico de errores de alumnos.
+## Qué puede hacer cada rol
 
-<p align="center">
-  <img src="docs/assets/docente-admin.png" alt="Panel de Docente" width="800" style="border-radius: 12px;" />
-</p>
+- **Docencia:** crear cursos y lecciones, reutilizar recursos del Content Vault, gestionar aulas y seguir el progreso de los estudiantes. [Creador de cursos](docs/creador-de-cursos/creador-de-cursos.md)
+- **Moderación:** auditar cambios de cursos, solicitar correcciones y atender reportes de contenido. [Cola de revisiones](docs/cola-de-revisiones/cola-de-revisiones.md)
+- **Administración:** gestionar usuarios, roles y permisos, supervisar el catálogo y consultar indicadores de la plataforma. [Roles y permisos](docs/roles-permisos/roles-permisos.md)
+- **Postulación docente:** consultar el estado de la solicitud y los datos de contacto institucional. [Acceso y roles](docs/auth/auth.md)
 
-### 2. Consola de Moderación
-Cola de revisión de solicitudes (PRs), aprobación pedagógica y control de calidad de contenidos.
+## Otras vistas de Studio
 
-<p align="center">
-  <img src="docs/assets/mod-admin.png" alt="Consola de Moderación" width="800" style="border-radius: 12px;" />
-</p>
+<details>
+<summary>Simulador móvil de lecciones</summary>
 
-### 3. Dashboard Super Administrador
-Supervisión global ejecutiva, analíticas de actividad, métricas y gobernanza de roles (RBAC).
+![Vista previa de una lección dentro del editor, con el acceso simulado para un estudiante del plan gratuito](docs/assets/simulador-movil.png)
 
-<p align="center">
-  <img src="docs/assets/panel-admin.png" alt="Panel de Administración" width="800" style="border-radius: 12px;" />
-</p>
+</details>
 
-### 4. Pantalla de Espera para Postulantes Docentes (`/pending-approval`)
-Acceso para aspirantes registrados con Google OAuth. Muestra estado de revisión en vivo, las tres etapas pedagógicas y datos de contacto institucional configurables desde el panel de administración.
+<details>
+<summary>Aulas y cohortes</summary>
 
----
+![Mapa de progresión de un aula con los cursos asignados y las estaciones de la ruta del estudiante](docs/assets/aulas-cohortes.png)
 
-## Stack Tecnológico
+</details>
 
-- **Framework**: [Next.js](https://nextjs.org/) (App Router, Turbopack)
-- **Lenguaje**: TypeScript
-- **Estilos**: Tailwind CSS v4 (Design tokens OpenDesign)
-- **Gestor de paquetes**: [pnpm](https://pnpm.io/)
-- **Iconografía**: [Lucide React](https://lucide.dev/)
+<details>
+<summary>Content Vault</summary>
 
-## Arquitectura
+![Catálogo de vocabulario oficial con filtros, traducciones, pronunciación y ejemplos](docs/assets/content-vault.png)
 
-El proyecto implementa una arquitectura modular orientada al dominio (**Feature-Driven Architecture**):
+</details>
 
-```text
-src/
-├── app/               # Ruteo y layouts
-│   ├── (auth)/        # Rutas de autenticación
-│   ├── layout.tsx     # Root layout
-│   └── page.tsx       # Redirect raíz
-├── features/          # Módulos aislados por dominio de negocio
-│   └── auth/          # Login, roles y perfiles demo
-├── components/        # Componentes UI transversales
-└── lib/               # Utilidades globales (cn, etc.)
-```
+<details>
+<summary>Diseñador de minijuegos</summary>
 
-## Desarrollo Local
+![Diseñador de un juego global con selección de mecánica y vista previa de tiempo, vidas y recompensa](docs/assets/disenador-minijuegos.png)
 
-Instalar dependencias:
+</details>
+
+<details>
+<summary>Cola de revisiones</summary>
+
+![Bandeja de moderación con solicitudes, estados y acciones de revisión](docs/assets/mod-admin.png)
+
+</details>
+
+<details>
+<summary>Reportes de estudiantes</summary>
+
+![Bandeja de incidencias de contenido con filtros por estado y acciones de resolución](docs/assets/reportes.png)
+
+</details>
+
+<details>
+<summary>Panel de administración</summary>
+
+![Panel de administración con indicadores de usuarios, cursos, aprobaciones y contenido](docs/assets/panel-admin.png)
+
+</details>
+
+<details>
+<summary>Monetización y planes</summary>
+
+![Panel de monetización con modalidades de acceso, configuración de precios y reparto de ingresos](docs/assets/monetizacion.png)
+
+</details>
+
+<details>
+<summary>Tutor IA</summary>
+
+![Configuración de las cuotas de mensajes y las capacidades de voz del Tutor IA por plan](docs/assets/tutor-ia.png)
+
+</details>
+
+<details>
+<summary>Acceso institucional</summary>
+
+![Pantalla de acceso institucional de Wordtap Studio](docs/assets/login.png)
+
+</details>
+
+## Desarrollo local
+
+Usá la misma versión que CI: Node.js 22 y pnpm 12.10.1. Creá `.env.local` a partir de `.env.example` y completá las [variables de configuración](docs/operations/config.md). Para iniciar sesión y probar los flujos completos, Studio necesita acceso a una instancia de WordtapAPI.
 
 ```bash
-pnpm install
-```
-
-Iniciar servidor de desarrollo:
-
-```bash
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
 Abrir [http://localhost:3000](http://localhost:3000) en el navegador.
 
-## Compilación
+## Verificación
+
+Para reproducir las comprobaciones de CI:
 
 ```bash
+pnpm exec next typegen
+pnpm exec tsc --noEmit
+pnpm lint
 pnpm build
 ```
+
+## Estructura del código
+
+Studio está desarrollado con Next.js (App Router), TypeScript y Tailwind CSS.
+
+```text
+src/
+├── app/           # Rutas y diseños de página
+├── components/    # Componentes compartidos
+├── features/      # Módulos por dominio
+├── hooks/         # Hooks compartidos: permisos, tema y parámetros de URL
+├── lib/           # Utilidades comunes
+├── services/api/  # Clientes HTTP y tipos de WordtapAPI
+├── types/         # Declaraciones de tipos, como las de Google Identity Services
+└── utils/         # Directorio reservado; actualmente solo contiene .gitkeep
+```
+
+Para seguir cómo se conectan Studio, la API y la app móvil, consultá el [diagrama de contenedores](docs/architecture/c4-containers.md). El [índice técnico](docs/index.md) reúne las reglas de negocio, los permisos, las decisiones de arquitectura y las guías de operación.

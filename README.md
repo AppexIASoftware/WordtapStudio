@@ -15,75 +15,45 @@ Wordtap Studio reúne la creación, la revisión y la gestión del contenido que
 
 ## Otras vistas de Studio
 
-<details>
-<summary>Simulador móvil de lecciones</summary>
+### Simulador móvil de lecciones
 
 ![Vista previa de una lección dentro del editor, con el acceso simulado para un estudiante del plan gratuito](docs/assets/simulador-movil.png)
 
-</details>
-
-<details>
-<summary>Aulas y cohortes</summary>
+### Aulas y cohortes
 
 ![Mapa de progresión de un aula con los cursos asignados y las estaciones de la ruta del estudiante](docs/assets/aulas-cohortes.png)
 
-</details>
-
-<details>
-<summary>Content Vault</summary>
+### Content Vault
 
 ![Catálogo de vocabulario oficial con filtros, traducciones, pronunciación y ejemplos](docs/assets/content-vault.png)
 
-</details>
-
-<details>
-<summary>Diseñador de minijuegos</summary>
+### Diseñador de minijuegos
 
 ![Diseñador de un juego global con selección de mecánica y vista previa de tiempo, vidas y recompensa](docs/assets/disenador-minijuegos.png)
 
-</details>
-
-<details>
-<summary>Cola de revisiones</summary>
+### Cola de revisiones
 
 ![Bandeja de moderación con solicitudes, estados y acciones de revisión](docs/assets/mod-admin.png)
 
-</details>
-
-<details>
-<summary>Reportes de estudiantes</summary>
+### Reportes de estudiantes
 
 ![Bandeja de incidencias de contenido con filtros por estado y acciones de resolución](docs/assets/reportes.png)
 
-</details>
-
-<details>
-<summary>Panel de administración</summary>
+### Panel de administración
 
 ![Panel de administración con indicadores de usuarios, cursos, aprobaciones y contenido](docs/assets/panel-admin.png)
 
-</details>
-
-<details>
-<summary>Monetización y planes</summary>
+### Monetización y planes
 
 ![Panel de monetización con modalidades de acceso, configuración de precios y reparto de ingresos](docs/assets/monetizacion.png)
 
-</details>
-
-<details>
-<summary>Tutor IA</summary>
+### Tutor IA
 
 ![Configuración de las cuotas de mensajes y las capacidades de voz del Tutor IA por plan](docs/assets/tutor-ia.png)
 
-</details>
-
-<details>
-<summary>Acceso institucional</summary>
+### Acceso institucional
 
 ![Pantalla de acceso institucional de Wordtap Studio](docs/assets/login.png)
-
-</details>
 
 ## Desarrollo local
 

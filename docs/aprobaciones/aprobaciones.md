@@ -104,7 +104,6 @@ Todos los archivos del feature en el código fuente, agrupados por capa. Los ya 
 - `features/moderation/components/approval-audit-drawer.tsx` — panel lateral.
 - `features/moderation/components/approvals-table.tsx` — tabla de datos.
 - `features/moderation/components/curriculum-preview-tab.tsx` — vista principal de la sección.
-- `features/moderation/components/moderator-lesson-inspector.tsx` — inspector.
 - `features/moderation/components/publish-course-modal.tsx` — modal de gestión/confirmación.
 - `features/moderation/components/reassign-reviewer-modal.tsx` — modal de gestión/confirmación.
 - `features/moderation/components/reject-course-modal.tsx` — modal de gestión/confirmación.
@@ -122,10 +121,6 @@ Todos los archivos del feature en el código fuente, agrupados por capa. Los ya 
 
 - `features/moderation/utils/diff-inspector.ts` — inspector.
 
-### Datos
-
-- `features/moderation/data/mock-moderator-data.ts` — utilidad, tipos o datos de apoyo.
-
 ### Tipos
 
 - `features/moderation/types/index.ts` — utilidad, tipos o datos de apoyo.
@@ -139,3 +134,4 @@ Todos los archivos del feature en el código fuente, agrupados por capa. Los ya 
 | 2026-12-18 | Actualizado: anexo de inventario completo de archivos (vistas, componentes, hooks y utilidades) verificado contra el repositorio. |
 | 2026-12-18 | Actualizado: uso separado por rol, inventario funcional completo desde el código fuente y formato Markdown normalizado. |
 | 2026-12-18 | Actualizado: diagramas de flujo/estados y reglas ampliadas. |
+| 2026-12-19 | Actualizado: inventario depurado tras retirar el inspector y los datos mock sin uso. |

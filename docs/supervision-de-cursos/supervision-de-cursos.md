@@ -38,7 +38,6 @@ Es el Creador de Cursos del administrador visto con ojos de moderador: mismo cat
 |---|---|---|
 | Web | `src/features/courses/components/builder/` | Workspace compartido del editor con flags de capacidad |
 | Web | `src/features/moderation/components/approval-audit-drawer.tsx` | Inspección curricular durante la revisión |
-| Web | `src/features/moderation/components/moderator-lesson-inspector.tsx` | Inspección de lecciones del curso |
 | Web | `src/features/moderation/hooks/use-moderator-approvals.ts` | Datos de la cola y del catálogo supervisado |
 
 ## Uso por rol
@@ -65,10 +64,11 @@ Es el Creador de Cursos del administrador visto con ojos de moderador: mismo cat
 
 - Ruta: `/moderator/courses`. Reutiliza el catálogo y el editor del administrador con capacidad de auditoría.
 - Dictámenes vía `src/services/api/courses.ts` (`/admin/course-reviews/{id}/decision`).
-- Inspección curricular en `src/features/moderation/components/moderator-lesson-inspector.tsx`.
+- Inspección curricular en el workspace compartido del editor (`src/features/courses/components/builder/`).
 
 ## Historial
 
 | Fecha | Cambio |
 |---|---|
 | 2026-12-18 | Creado: supervisión del catálogo en modo auditoría para el moderador. |
+| 2026-12-19 | Actualizado: la inspección curricular se describe sobre el workspace compartido del editor. |

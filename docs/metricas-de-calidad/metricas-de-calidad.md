@@ -2,8 +2,8 @@
 title: Métricas de calidad: portada del moderador
 owner: TBD
 sources:
-  - src/features/dashboard/components/moderator-dashboard.tsx
-  - src/features/dashboard/views/moderator-metrics-view.tsx
+  - src/features/dashboard/components/admin-dashboard.tsx
+  - src/features/moderation/hooks/use-moderator-approvals.ts
 verified: 4b890d3
 status: current
 ---
@@ -34,8 +34,7 @@ Es la portada del moderador (`/moderator`): indicadores de solicitudes pendiente
 
 | Capa | Archivo | Qué hace |
 |---|---|---|
-| Web | `src/features/dashboard/components/moderator-dashboard.tsx` | Vista de métricas del moderador |
-| Web | `src/features/dashboard/data/mock-moderator-kpis.ts` | Datos base de indicadores |
+| Web | `src/features/dashboard/components/admin-dashboard.tsx` | Dashboard de plataforma en modo solo lectura (`readOnly`) |
 | Web | `src/features/moderation/hooks/use-moderator-approvals.ts` | Pendientes de revisión |
 
 ## Uso por rol
@@ -60,7 +59,7 @@ Es la portada del moderador (`/moderator`): indicadores de solicitudes pendiente
 
 ## Detalles técnicos
 
-- Ruta: `/moderator`. Vista: `src/features/dashboard/views/moderator-metrics-view.tsx`.
+- Ruta: `/moderator`. Vista: `src/features/dashboard/components/admin-dashboard.tsx` en modo solo lectura (`readOnly`).
 - Insignias del menú con conteos en vivo de revisiones y reportes abiertos.
 - Sin escritura: solo lectura y accesos directos.
 
@@ -69,3 +68,4 @@ Es la portada del moderador (`/moderator`): indicadores de solicitudes pendiente
 | Fecha | Cambio |
 |---|---|
 | 2026-12-18 | Creado: indicadores y accesos del moderador. |
+| 2026-12-19 | Actualizado: la portada `/moderator` reutiliza `AdminDashboard` en modo solo lectura. |

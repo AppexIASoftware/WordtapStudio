@@ -52,7 +52,7 @@ Es la pantalla de entrada de cada rol. Administrador, moderador y docente ven el
 
 ### Moderador
 
-- Ve **Métricas de Calidad** (`moderator-metrics-view.tsx`): pendientes de revisión y reportes abiertos, con insignias en el menú.
+- Ve el dashboard de plataforma en modo solo lectura (`admin-dashboard.tsx` con `readOnly`): indicadores globales, pendientes de revisión y reportes abiertos, con insignias en el menú.
 
 ### Docente
 
@@ -62,14 +62,13 @@ Es la pantalla de entrada de cada rol. Administrador, moderador y docente ven el
 
 - Indicadores por rol con esqueletos de carga dedicados (`admin-dashboard-skeleton.tsx`).
 - Pipeline docente por estados del curso y grilla de KPIs (`teacher-kpi-grid.tsx`).
-- Mapa de calor de dificultad de términos (`teacher-difficulty-heatmap.tsx`).
 - Borrador y validación del perfil docente (`use-teacher-profile-draft.ts`, `teacher-profile-validation.ts`).
 
 ## Detalles técnicos
 
 - Rutas: `/admin/dashboard`, `/moderator`, `/teacher`.
 - Servicio `src/services/api/dashboard.ts`: `GET /admin/dashboard`, `GET /teacher/dashboard?period=`, `GET /teacher/global-students` y estado del estudiante `POST /admin/students/{id}/status`.
-- Vistas por rol en `src/features/dashboard/views/` (métricas del moderador y perfil docente) y componentes en `src/features/dashboard/components/`.
+- Vistas por rol en `src/features/dashboard/views/` (perfil docente) y componentes en `src/features/dashboard/components/`.
 - Mientras cargan los datos se muestran esqueletos de página completa, sin saltos de layout.
 
 ## Anexo: inventario completo de archivos
@@ -78,7 +77,6 @@ Todos los archivos del feature en el código fuente, agrupados por capa. Los ya 
 
 ### Vistas
 
-- `features/dashboard/views/moderator-metrics-view.tsx` — vista principal de la sección.
 - `features/dashboard/views/teacher-profile-view.tsx` — vista principal de la sección.
 
 ### Componentes
@@ -89,7 +87,6 @@ Todos los archivos del feature en el código fuente, agrupados por capa. Los ya 
 - `features/dashboard/components/instructor-dashboard.tsx` — componente: instructor dashboard.
 - `features/dashboard/components/moderator-dashboard.tsx` — componente: moderator dashboard.
 - `features/dashboard/components/specialty-tags-input.tsx` — componente: specialty tags input.
-- `features/dashboard/components/teacher-difficulty-heatmap.tsx` — componente: teacher difficulty heatmap.
 - `features/dashboard/components/teacher-kpi-grid.tsx` — grilla.
 - `features/dashboard/components/teacher-pipeline.tsx` — componente: teacher pipeline.
 - `features/dashboard/components/teacher-profile-modal.tsx` — modal de gestión/confirmación.
@@ -102,17 +99,9 @@ Todos los archivos del feature en el código fuente, agrupados por capa. Los ya 
 
 - `features/dashboard/utils/teacher-profile-validation.ts` — utilidad, tipos o datos de apoyo.
 
-### Datos
-
-- `features/dashboard/data/mock-moderator-kpis.ts` — utilidad, tipos o datos de apoyo.
-- `features/dashboard/data/mock-teacher-metrics.ts` — utilidad, tipos o datos de apoyo.
-
-### Tipos
-
-- `features/dashboard/types/index.ts` — utilidad, tipos o datos de apoyo.
-
 ## Historial
 
 | Fecha | Cambio |
 |---|---|
 | 2026-12-18 | Creado: dashboards por rol e indicadores principales. |
+| 2026-12-19 | Actualizado: inventario depurado tras retirar componentes y datos sin uso. |

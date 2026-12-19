@@ -4,93 +4,32 @@ Wordtap Studio reúne la creación, la revisión y la gestión del contenido que
 
 **[Documentación técnica](docs/index.md)** · **[Preparación del entorno local](docs/operations/local-setup.md)** · **[Contratos de API](docs/api/contratos-api.md)**
 
-![Editor de cursos: estructura de la lección, tarjetas pedagógicas y correcciones solicitadas](docs/assets/docente-admin.png)
+## 🔧 Configuración del entorno
 
-## Qué puede hacer cada rol
+Para iniciar Studio, copie `.env.example` a `.env.local` en la raíz del proyecto y ajuste las variables de configuración.
 
-- **Docencia:** crear cursos y lecciones, reutilizar recursos del Content Vault, gestionar aulas y seguir el progreso de los estudiantes. [Creador de cursos](docs/creador-de-cursos/creador-de-cursos.md)
-- **Moderación:** auditar cambios de cursos, solicitar correcciones y atender reportes de contenido. [Cola de revisiones](docs/cola-de-revisiones/cola-de-revisiones.md)
-- **Administración:** gestionar usuarios, roles y permisos, supervisar el catálogo y consultar indicadores de la plataforma. [Roles y permisos](docs/roles-permisos/roles-permisos.md)
-- **Postulación docente:** consultar el estado de la solicitud y los datos de contacto institucional. [Acceso y roles](docs/auth/auth.md)
+El archivo `.env.example` contiene las variables públicas necesarias para el correcto funcionamiento de Studio en producción. Las variables `NEXT_PUBLIC_*` viajan incrustadas en el bundle del cliente al compilar con `pnpm build`.
 
-## Otras vistas de Studio
+### Variables de entorno públicas
 
-### Simulador móvil de lecciones
+| Variable | Para qué sirve | Valor de ejemplo |
+|---|---|---|
+| `NEXT_PUBLIC_API_URL` | URL base de WordtapAPI; el cliente deriva `API_V1_URL` quitando el sufijo `/api/v1` | `http://localhost:8080` |
+| `NEXT_PUBLIC_STUDIO_URL` | URL pública de Studio para OAuth y redirecciones | `http://localhost:3000` |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Client ID de Google Identity Services para el botón de ingreso | `your-google-client-id.apps.googleusercontent.com` |
 
-![Vista previa de una lección dentro del editor, con el acceso simulado para un estudiante del plan gratuito](docs/assets/simulador-movil.png)
-
-### Aulas y cohortes
-
-![Mapa de progresión de un aula con los cursos asignados y las estaciones de la ruta del estudiante](docs/assets/aulas-cohortes.png)
-
-### Content Vault
-
-![Catálogo de vocabulario oficial con filtros, traducciones, pronunciación y ejemplos](docs/assets/content-vault.png)
-
-### Diseñador de minijuegos
-
-![Diseñador de un juego global con selección de mecánica y vista previa de tiempo, vidas y recompensa](docs/assets/disenador-minijuegos.png)
-
-### Cola de revisiones
-
-![Bandeja de moderación con solicitudes, estados y acciones de revisión](docs/assets/mod-admin.png)
-
-### Reportes de estudiantes
-
-![Bandeja de incidencias de contenido con filtros por estado y acciones de resolución](docs/assets/reportes.png)
-
-### Panel de administración
-
-![Panel de administración con indicadores de usuarios, cursos, aprobaciones y contenido](docs/assets/panel-admin.png)
-
-### Monetización y planes
-
-![Panel de monetización con modalidades de acceso, configuración de precios y reparto de ingresos](docs/assets/monetizacion.png)
-
-### Tutor IA
-
-![Configuración de las cuotas de mensajes y las capacidades de voz del Tutor IA por plan](docs/assets/tutor-ia.png)
-
-### Acceso institucional
-
-![Pantalla de acceso institucional de Wordtap Studio](docs/assets/login.png)
+Para iniciar sesión y probar los flujos completos, Studio necesita acceso a una instancia de WordtapAPI.
 
 ## Desarrollo local
 
-Usá la misma versión que CI: Node.js 22 y pnpm 12.10.1. Creá `.env.local` a partir de `.env.example` y completá las [variables de configuración](docs/operations/config.md). Para iniciar sesión y probar los flujos completos, Studio necesita acceso a una instancia de WordtapAPI.
+1. **Instalar dependencias:**
+   ```bash
+   pnpm install --frozen-lockfile
+   ```
 
-```bash
-pnpm install --frozen-lockfile
-pnpm dev
-```
+2. **Servir en modo desarrollo:**
+   ```bash
+   pnpm dev
+   ```
 
-Abrir [http://localhost:3000](http://localhost:3000) en el navegador.
-
-## Verificación
-
-Para reproducir las comprobaciones de CI:
-
-```bash
-pnpm exec next typegen
-pnpm exec tsc --noEmit
-pnpm lint
-pnpm build
-```
-
-## Estructura del código
-
-Studio está desarrollado con Next.js (App Router), TypeScript y Tailwind CSS.
-
-```text
-src/
-├── app/           # Rutas y diseños de página
-├── components/    # Componentes compartidos
-├── features/      # Módulos por dominio
-├── hooks/         # Hooks compartidos: permisos, tema y parámetros de URL
-├── lib/           # Utilidades comunes
-├── services/api/  # Clientes HTTP y tipos de WordtapAPI
-├── types/         # Declaraciones de tipos, como las de Google Identity Services
-└── utils/         # Directorio reservado; actualmente solo contiene .gitkeep
-```
-
-Para seguir cómo se conectan Studio, la API y la app móvil, consultá el [diagrama de contenedores](docs/architecture/c4-containers.md). El [índice técnico](docs/index.md) reúne las reglas de negocio, los permisos, las decisiones de arquitectura y las guías de operación.
+3. **Abrir [http://localhost:3000](http://localhost:3000) en el navegador.**
